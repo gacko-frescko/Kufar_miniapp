@@ -1,43 +1,214 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kufar Mini App</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <style>
-        body {
-            background-color: var(--tg-theme-bg-color, #fff);
-            color: var(--tg-theme-text-color, #000);
-            font-family: sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            margin: 0;
-        }
-        button {
-            padding: 15px 30px;
-            font-size: 18px;
-            background-color: var(--tg-theme-button-color, #3390ec);
-            color: var(--tg-theme-button-text-color, #fff);
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kufar Search</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--tg-theme-bg-color, #1a1a1a);
+  color: var(--tg-theme-text-color, #ffffff);
+  padding: 20px;
+  min-height: 100vh;
+}
+
+.container { max-width: 500px; margin: 0 auto; }
+
+h1 {
+  font-size: 24px;
+  margin-bottom: 20px;
+  color: var(--tg-theme-text-color, #fff);
+}
+
+.form-group { margin-bottom: 20px; }
+
+label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 8px;
+  color: var(--tg-theme-hint-color, #999);
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  border: 1px solid var(--tg-theme-hint-color, #444);
+  border-radius: 8px;
+  background-color: var(--tg-theme-secondary-bg-color, #2a2a2a);
+  color: var(--tg-theme-text-color, #fff);
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: #4caf50;
+}
+
+.price-row {
+  display: flex;
+  gap: 10px;
+}
+
+.price-row input { flex: 1; }
+
+.checkbox-group {
+  display: flex;
+  gap: 15px;
+  margin-top: 10px;
+}
+
+.checkbox-group label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  color: var(--tg-theme-text-color, #fff);
+  cursor: pointer;
+}
+
+.checkbox-group input[type="checkbox"] {
+  width: auto;
+  accent-color: #4caf50;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 15px;
+  font-size: 16px;
+  font-weight: bold;
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-top: 20px;
+}
+
+.submit-btn:hover { background-color: #45a049; }
+
+.submit-btn:active { transform: scale(0.98); }
+
+.suggestions {
+  position: absolute;
+  background: var(--tg-theme-secondary-bg-color, #2a2a2a);
+  border: 1px solid var(--tg-theme-hint-color, #444);
+  border-radius: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 100;
+  width: calc(100% - 40px);
+}
+
+.suggestion-item {
+  padding: 10px;
+  cursor: pointer;
+  color: var(--tg-theme-text-color, #fff);
+}
+
+.suggestion-item:hover { background: var(--tg-theme-button-color, #4caf50); }
+</style>
 </head>
 <body>
-    <h1>Привет из Mini App! 🚀</h1>
-    <button onclick="sendData()">Отправить данные боту</button>
-    <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
-        function sendData() {
-            tg.sendData("Пользователь нажал кнопку в Mini App!");
-            tg.close();
-        }
-    </script>
+<div class="container">
+  <h1>Новый поиск</h1>
+  
+  <div class="form-group">
+    <label>Что вы ищете?</label>
+    <input type="text" id="search" placeholder="Например: iPhone 11">
+  </div>
+
+  <div class="form-group">
+    <label>Категория</label>
+    <select id="category">
+      <option value="">Все категории</option>
+      <option value="electronics">Электроника</option>
+      <option value="computers">Компьютерная техника</option>
+      <option value="phones">Телефоны и планшеты</option>
+      <option value="auto">Авто и запчасти</option>
+      <option value="realty">Недвижимость</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>Местоположение</label>
+    <input type="text" id="location" placeholder="Введите город" autocomplete="off">
+    <div id="suggestions" class="suggestions" style="display:none;"></div>
+  </div>
+
+  <div class="form-group">
+    <label>Цена (BYN)</label>
+    <div class="price-row">
+      <input type="number" id="priceFrom" placeholder="От">
+      <input type="number" id="priceTo" placeholder="До">
+    </div>
+    <div class="checkbox-group">
+      <label><input type="checkbox" id="free"> Бесплатно</label>
+      <label><input type="checkbox" id="negotiable"> Договорная</label>
+    </div>
+  </div>
+
+  <button class="submit-btn" onclick="saveSearch()">Сохранить и начать</button>
+</div>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand();
+
+// Список городов для автодополнения
+const cities = ['Минск', 'Брест', 'Гомель', 'Гродно', 'Витебск', 'Могилёв', 'Бобруйск', 'Барановичи', 'Борисов', 'Пинск', 'Орша', 'Мозырь', 'Слуцк', 'Солигорск', 'Молодечно', 'Полоцк', 'Речица', 'Жлобин', 'Светлогорск', 'Кобрин'];
+
+const locationInput = document.getElementById('location');
+const suggestionsDiv = document.getElementById('suggestions');
+
+locationInput.addEventListener('input', function() {
+  const value = this.value.toLowerCase();
+  if (value.length < 1) {
+    suggestionsDiv.style.display = 'none';
+    return;
+  }
+  
+  const filtered = cities.filter(city => city.toLowerCase().includes(value));
+  
+  if (filtered.length > 0) {
+    suggestionsDiv.innerHTML = filtered.map(city => 
+      `<div class="suggestion-item" onclick="selectCity('${city}')">${city}</div>`
+    ).join('');
+    suggestionsDiv.style.display = 'block';
+  } else {
+    suggestionsDiv.style.display = 'none';
+  }
+});
+
+function selectCity(city) {
+  locationInput.value = city;
+  suggestionsDiv.style.display = 'none';
+}
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('#location')) {
+    suggestionsDiv.style.display = 'none';
+  }
+});
+
+function saveSearch() {
+  const searchData = {
+    search: document.getElementById('search').value,
+    category: document.getElementById('category').value,
+    location: document.getElementById('location').value,
+    priceFrom: document.getElementById('priceFrom').value,
+    priceTo: document.getElementById('priceTo').value,
+    free: document.getElementById('free').checked,
+    negotiable: document.getElementById('negotiable').checked
+  };
+
+  // Отправляем данные боту
+  tg.sendData(JSON.stringify(searchData));
+  tg.close();
+}
+</script>
 </body>
 </html>
