@@ -929,6 +929,7 @@
         var hits = pool.filter(function (x) { return x.name.toLowerCase().indexOf(q)>-1 || x.path.join(" ").toLowerCase().indexOf(q)>-1; });
         html = hits.length ? hits.map(function (x) { return row(x.id, x.name, "pick-category", x.path.slice(0,-1).join(" › ")); }).join("") : emptyState("Ничего не найдено", "по запросу «" + entry.query + "»");
       } else if (depth===0) {
+        html += '<button class="row green" style="--i:0" data-action="pick-all-categories"><span class="name">Все категории Kufar<span class="hint">Искать объявления во всех разделах</span></span></button>';
         CATEGORIES.forEach(function (top) { html += row(top.id, top.name, top.children.length ? "open-category-node" : "pick-category", top.note); });
       } else {
         html += '<button class="row green" style="--i:0" data-action="pick-category" data-id="' + node.id + '"><span class="name">Все объявления категории</span></button>';
@@ -1383,6 +1384,7 @@
         if (node) openCategories(node, (entry?entry.depth:0)+1);
         break;
       case "pick-category": pickCategory(target.getAttribute("data-id")); break;
+      case "pick-all-categories": state.category = null; state.filters = defaultFilters(); closeAll(); updateMain(); recount(); persist(); haptic("sel"); break;
       case "open-region-node": var rg = regionById(target.getAttribute("data-id")); if (rg) openLocations(rg, 1); break;
       case "location-toggle": if (entry && entry.toggle) entry.toggle(target.getAttribute("data-token")); break;
       case "locations-clear": if (entry) { entry.draft = ["all"]; entry.refresh(); } break;
