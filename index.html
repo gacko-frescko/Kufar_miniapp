@@ -765,9 +765,11 @@
     var selectedTopId = snapshot.categoryTop || (snapshot.category && snapshot.category.top) || null;
     if (catName && catName !== "Все категории" && !(selectedCatId && CAT_IDS[selectedCatId]) && !(selectedTopId && CAT_IDS[selectedTopId])) parts.push(catName);
     var filters = snapshot.filters || {};
-    ["brand","vendor","type","rooms","body"].forEach(function (k) {
+    Object.keys(filters).forEach(function (k) {
+      // Text fallback for selected values; non-search controls are deliberately omitted.
+      if (k === "sort" || k === "media" || k === "seller") return;
       var v = filters[k];
-      if (v && v.values && v.values.length) parts.push(v.values.join(" "));
+      if (v && Array.isArray(v.values) && v.values.length) parts.push(v.values.join(" "));
     });
     var rgnMapped = singleRgn(snapshot);
     (snapshot.locations || []).forEach(function (l) {
