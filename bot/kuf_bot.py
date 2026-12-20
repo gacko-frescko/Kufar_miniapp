@@ -86,7 +86,12 @@ def region_id(r):
     x=locs[0]
     if isinstance(x,dict):
         token=str(x.get("token") or "")
-        if token.startswith("ob:"): return {"brest":"1","gomel":"2","grodno":"3","mogilev":"4","minsk_obl":"5","vitebsk":"6","minsk":"7"}.get(token)
+        # Mini App stores both oblast (ob:) and city (ci:) tokens.
+        # Kufar's API expects the numeric region id for either token type.
+        if ":" in token:
+            key=token.split(":",1)[1].lower()
+            mapped={"brest":"1","gomel":"2","grodno":"3","mogilev":"4","minsk_obl":"5","vitebsk":"6","minsk":"7"}.get(key)
+            if mapped: return mapped
         label=x.get("label","")
     else: label=str(x)
     for k,v in REGIONS.items():
@@ -116,7 +121,9 @@ def query_and_params(r):
         if locs:
             x=locs[0]; label=x.get("label","") if isinstance(x,dict) else str(x)
             if label and label.lower() not in ("вся беларусь","неважно","all"): parts.append(label)
-    params={"lang":"ru","size":str(PAGE_SIZE),"query":" ".join(dict.fromkeys(p.strip() for p in parts if p.strip())),"cur":"BYR","sort":"lst.d","cursor":""}
+    # Kufar expects a non-empty query even when category/region filters do all the narrowing.
+    query_text=" ".join(dict.fromkeys(p.strip() for p in parts if p.strip())) or " "
+    params={"lang":"ru","size":str(PAGE_SIZE),"query":query_text,"cur":"BYR","sort":"lst.d","cursor":""}
     if cat: params["cat"]=str(cat)
     if rg: params["rgn"]=rg
     lo=r.get("priceFrom"); hi=r.get("priceTo")
