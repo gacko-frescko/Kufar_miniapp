@@ -1,6 +1,3 @@
-// api/kufar.js — серверный прокси к публичному search-api Куфара (ESM).
-// Перебирает варианты запроса, пока один не ответит 200; отдаёт total/ads и отчёт.
-// Ходит через node:https, поэтому не зависит от наличия global fetch в рантайме.
 import https from "node:https";
 
 const HEADERS = {
@@ -10,6 +7,8 @@ const HEADERS = {
   Origin: "https://www.kufar.by",
   Referer: "https://www.kufar.by/",
 };
+
+const REGIONS = { 1: "Брест", 2: "Гомель", 3: "Гродно", 4: "Могилев", 5: "Минская область", 6: "Витебск", 7: "Минск" };
 
 function getJson(url) {
   return new Promise(function (resolve, reject) {
@@ -27,8 +26,8 @@ function getJson(url) {
   });
 }
 
-function candidates(query, size) {
-  const base = { lang: "ru", size: String(size), query: query || " " };
+function candidates(query, size, extra) {
+  const base = Object.assign({ lang: "ru", size: String(size), query: query || " " }, extra || {});
   const hosts = [
     "https://api.kufar.by/search-api/v2/search/rendered-paginated",
     "https://www.kufar.by/l/api/search-api/v2/search/rendered-paginated",
@@ -58,6 +57,15 @@ async function tryFetch(url) {
   return { status: 200, total: total, ads: ads };
 }
 
+function adRegionName(ad) {
+  const params = ad.ad_parameters || [];
+  for (let i = 0; i < params.length; i++) {
+    const p = params[i];
+    if (p && p.p === "region") return String(p.vl || p.v || "");
+  }
+  return ad.region || ad.area || "";
+}
+
 function normalizeAd(ad) {
   const id = ad.ad_id || ad.list_id || ad.id;
   const images = ad.images || [];
@@ -72,15 +80,15 @@ function normalizeAd(ad) {
     id: String(id),
     subject: ad.subject || ad.title || "Объявление",
     price: Number(rawPrice) / 100,
-    region: ad.region || ad.area || "",
+    region: adRegionName(ad),
     url: "https://www.kufar.by/item/" + id,
     image: image,
   };
 }
 
-async function run(query, size) {
+async function run(query, size, extra) {
   const tried = [];
-  const urls = candidates(query, size);
+  const urls = candidates(query, size, extra);
   for (let i = 0; i < urls.length; i++) {
     try {
       const r = await tryFetch(urls[i]);
@@ -98,9 +106,23 @@ export default async function handler(req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   const q = (req.query && req.query.q ? String(req.query.q) : "").slice(0, 200);
   const mode = req.query && req.query.mode ? String(req.query.mode) : "count";
+
+  const extra = {};
+  const pf = parseFloat(req.query && req.query.price_from);
+  const pt = parseFloat(req.query && req.query.price_to);
+  if (isFinite(pf) || isFinite(pt)) {
+    const lo = isFinite(pf) ? Math.round(pf * 100) : 0;
+    const hi = isFinite(pt) ? Math.round(pt * 100) : 1000000000;
+    extra.prc = "r:" + lo + "," + hi;
+  }
+  const rgn = req.query && req.query.rgn ? String(req.query.rgn).replace(/\D/g, "") : "";
+  if (rgn) extra.rgn = rgn;
+  const cat = req.query && req.query.cat ? String(req.query.cat).replace(/\D/g, "") : "";
+  if (cat) extra.cat = cat;
+
   let result;
   try {
-    result = await run(q, mode === "preview" ? 8 : 1);
+    result = await run(q, mode === "preview" ? 8 : 1, extra);
   } catch (err) {
     res.status(200).json({ ok: false, total: 0, ads: [], tried: [], error: String((err && err.message) || err) });
     return;
@@ -110,7 +132,14 @@ export default async function handler(req, res) {
     return;
   }
   if (mode === "preview") {
-    res.status(200).json({ ok: result.ok, total: result.total, ads: result.ads.map(normalizeAd), error: result.ok ? undefined : "все попытки не удались" });
+    let ads = result.ads.map(normalizeAd);
+    ads = ads.filter(function (a) {
+      if (isFinite(pf) && a.price < pf) return false;
+      if (isFinite(pt) && a.price > pt) return false;
+      if (rgn && REGIONS[Number(rgn)] && a.region.toLowerCase().indexOf(REGIONS[Number(rgn)].toLowerCase()) === -1) return false;
+      return true;
+    });
+    res.status(200).json({ ok: result.ok, total: result.total, ads: ads, error: result.ok ? undefined : "все попытки не удались" });
     return;
   }
   res.status(200).json({ ok: result.ok, total: result.total, error: result.ok ? undefined : "все попытки не удались" });
