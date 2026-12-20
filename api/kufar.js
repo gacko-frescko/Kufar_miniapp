@@ -48,13 +48,27 @@ function candidates(query, size, extra) {
 
 async function tryFetch(url) {
   const r = await getJson(url);
-  if (r.status !== 200) return { status: r.status, error: "HTTP " + r.status };
-  if (!r.json) return { status: r.status, error: "ответ не JSON" };
-  const ads = r.json.ads || r.json.items || [];
-  const rawTotal = r.json.total != null ? r.json.total : (r.json.pagination && r.json.pagination.total != null ? r.json.pagination.total : ads.length);
-  const total = Number(rawTotal);
-  if (!isFinite(total)) return { status: r.status, error: "нет total в ответе" };
-  return { status: 200, total: total, ads: ads };
+  if (r.status !== 200) return { status: r.status, ok: false, error: "HTTP " + r.status };
+  if (!r.json || typeof r.json !== "object") {
+    return { status: r.status, ok: false, error: "ответ не JSON-объект" };
+  }
+
+  // У Kufar в выдаче используется массив ads и объект pagination.
+  // HTTP 200 сам по себе не означает, что это корректный ответ поиска.
+  if (!Array.isArray(r.json.ads) || !r.json.pagination || typeof r.json.pagination !== "object") {
+    return { status: r.status, ok: false, error: "неожиданная структура ответа Kufar" };
+  }
+
+  const rawTotal = r.json.total != null
+    ? r.json.total
+    : r.json.pagination.total;
+  const total = rawTotal == null ? null : Number(rawTotal);
+  if (total !== null && (!Number.isFinite(total) || total < 0)) {
+    return { status: r.status, ok: false, error: "некорректное поле total" };
+  }
+
+  // Не подменяем общее число объявлений количеством элементов на одной странице.
+  return { status: r.status, ok: true, total: total, ads: r.json.ads };
 }
 
 function adRegionName(ad) {
@@ -93,7 +107,7 @@ async function run(query, size, extra) {
     try {
       const r = await tryFetch(urls[i]);
       tried.push({ url: urls[i], status: r.status, total: r.total, error: r.error });
-      if (r.status === 200) return { ok: true, total: r.total, ads: r.ads, tried: tried };
+      if (r.ok) return { ok: true, total: r.total, ads: r.ads, tried: tried };
     } catch (err) {
       tried.push({ url: urls[i], status: 0, error: String((err && err.message) || err) });
     }
