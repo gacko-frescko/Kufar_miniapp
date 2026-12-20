@@ -256,10 +256,19 @@ def web_data(m):
         log.exception("Ошибка обработки данных Mini App")
         bot.send_message(m.chat.id,"Не удалось сохранить поиск. Проверь журнал бота.")
 
-@bot.callback_query_handler(func=lambda c:c.data=="clear" or c.data.startswith(("del:","run:","profile:")))
+@bot.callback_query_handler(func=lambda c:c.data in ("clear","clear_yes","clear_no") or c.data.startswith(("del:","run:","profile:")))
 def callbacks(c):
     try:
         if c.data=="clear":
+            k=types.InlineKeyboardMarkup()
+            k.add(types.InlineKeyboardButton("Да, удалить всё",callback_data="clear_yes"),types.InlineKeyboardButton("Отмена",callback_data="clear_no"))
+            bot.answer_callback_query(c.id)
+            bot.send_message(c.message.chat.id,"Точно удалить все профили поиска? Это нельзя отменить.",reply_markup=k)
+            return
+        if c.data=="clear_no":
+            bot.answer_callback_query(c.id,"Отменено")
+            return
+        if c.data=="clear_yes":
             with lock:
                 d=load_db(); ud=d["users"].setdefault(str(c.from_user.id),{"searches":[]})
                 ud["searches"]=[]; ud.pop("selected_profile",None); save_db(d)
