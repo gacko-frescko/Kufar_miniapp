@@ -734,12 +734,16 @@
   /* ---------- live count ---------- */
   var shownCount = null, countRaf = null, countTimer = null, countReq = 0, lastCountError = "";
   // Confirmed Kufar category IDs. Parent IDs include their child categories.
+  // Kufar section/category IDs. Only leaf IDs used here are explicitly mapped.
   var CAT_IDS = {
     "realty": 1000, "realty/1": 1010,
     "auto": 2000, "auto/0": 2010,
-    "computers": 5030, "computers/0": 16040,
+    "electronics": 5000,
+    "appliances": 15000,
+    "computers": 16000, "computers/0": 16040,
     "phones": 17000, "phones/0": 17010,
-    "services": 13000, "construction": 14000
+    "kids": 12000,
+    "furniture": 21000
   };
   function locTokenToRgn(token) {
     var p = String(token).split(":");
