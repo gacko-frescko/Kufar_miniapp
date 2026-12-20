@@ -396,7 +396,7 @@
   var REGIONS_MAP = { minsk: 7, minsk_obl: 5, brest: 1, vitebsk: 6, gomel: 2, grodno: 3, mogilev: 4 };
 
   var BRANDS = ["AC","AM General","Abarth","Acura","Aeolus","Aito","Alfa Romeo","Apal","Arcfox","Ariel","Audi","Austin Healey","Autobianchi","Avatr","BAIC","BAW","BMW","BYD","Bajaj","Baojun","BelGee","Bentley","Brilliance","Buick","Cadillac","Changan","Chery","Chevrolet","Chrysler","Citroen","DFSK","DS","Dacia","Daewoo","Daihatsu","Datsun","Denza","Derways","Dodge","DongFeng","Dongfeng Honda","EXEED","Epai","FAW","FangChengBao","Fiat","Ford","Foton","GAC","GMC","Geely","Genesis","Geo","Gonow","Great Wall","Hafei","Haima","Haval","Hispano-Suiza","Honda","Hongqi","Hozon","HuangHai","Hummer","Hycan","Hyundai","Infiniti","Iran Khodro","Isuzu","Iveco","JAC","JMC","Jaguar","Jeep","Jensen","Jetour","Jetta","Jmev","KGM","Kaiyi","Kia","LADA (ВАЗ)","Lancia","Land Rover","Leapmotor","Lexus","Li Auto","Lifan","Lincoln","Lotus","Lynk","M-Hero","MG","MINI","Maextro","Maserati","Maxus","Mazda","Mercedes-Benz","Mercury","Microcar","Mitsubishi","Nissan","ORA","Oldsmobile","Omoda","Opel","Oting","PUCH","Peugeot","Piaggio","Plymouth","Polestar","Pontiac","Porsche","Premier","Proton","RAM","Ravon","Reliant","Renault","Renault Samsung","Roewe","Rover","SEAT","Saab","Saturn","Scion","Shenlan (Deepal)","Shineray","Skoda","Skywell","Smart","SsangYong","Stelato","Subaru","Suzuki","TATA","Tank","Tesla","Toyota","Trabant","Volkswagen","Volvo","Vortex","Voyah","Wartburg","Weltmeister","Wuling","Xiaomi","Xpeng","ZX","Zastava","Zeekr","Zotye","ГАЗ","Гоночный Автомобиль","ЗАЗ","ИЖ","ЛуАЗ","Москвич","СМЗ","ТагАЗ","УАЗ"];
-  var DEVELOPERS = ["А-100","ГП \"Главное управление капитального строительства\"","ГП \"УКС города Витебска\"","ГП \"УКС Ленинского района\"","ГП \"УКС Смолевичского района\"","ГП \"УКС Советского района\"","ГПО \"Минскстрой\"","Гомельский домостроительный комбинат","ДРУП \"ГосСтройИнжиниринг\"","ЗАО \"Апартмент Три\"","ЗАО \"ПМК-55\"","ИООО \"Босфор-Строй\"","ИООО \"Дана Астра\"","ИП Рачицкий","КУДП \"УКС г. Бобруйска\"","КУДП \"УКС Заводского района г.Минска\"","КУП Брестское областное УКС","ОАО \"10УНР-инвест\"","ОАО \"Бобруйский завод КПД\"","ОАО \"Мапид\"","ОАО \"Гродножилстрой\"","ОАО \"Могилевский домостроительный комбинат\"","ОАО \"Полесьежилстрой\"","ОАО \"Пинское РСУ\"","ОАО «БелАТЭП»","ОДО \"АЙРОН\"","ОДО \"Ингрант\"","ОДО \"МакроИнжиниринг\"","ООО \"АгроСтаф Групп\"","ООО \"АйронИнвестПроект\"","ООО \"Акватерминал\"","ООО \"Альбивита\"","ООО \"АМКОДОР-Промстрой\"","ООО \"Артес-Стройинвест\"","ООО \"Астострой\"","ООО \"Атомжилстрой\" (простое товарищество)","ООО \"БелБизнесРесурс\"","ООО \"БелКитСтрой и Ко\"","ООО \"Белпрок Строй Групп\"","ООО \"Бир Бай\"","ООО \"Бобруйский инвестиционный центр\"","ООО \"Дана Астра\"","ООО \"Деватрейд\"","ООО \"ДомСтройАгент\"","ООО \"Жилстройкомплект\"","ООО \"КМК-Инвест\"","ООО \"Лайбари Лэйн\"","ООО \"Люкслизинг\"","ООО \"Металлстройпрофиль\"","ООО \"Миллениум Сити\"","ООО \"ММК-Фанинвест\"","ООО \"Монолитсбытстрой\"","ООО \"Миракш Инвест\"","ООО \"НикаПроект\"","ООО \"Нордкомстрой\""];
+  var DEVELOPERS = ["А-100","ГП \"Главное управление капитального строительства\"","ГП \"УКС города Витебска\"","ГП \"УКС Ленинского района\"","ГП \"УКС Смолевичского района\"","ГП \"УКС Советского района\"","ГПО \"Минскстрой\"","Гомельский домостроительный комбинат","ДРУП \"ГосСтройИнжиниринг\"","ЗАО \"Апартмент Три\"","ЗАО \"ПМК-55\"","ИООО \"Босфор-Строй\"","ИООО \"Дана Астра\"","ИП Рачицкий","КУДП \"УКС г. Бобруйска\"","КУДП \"УКС Заводского района г.Минска\"","КУП Брестское областное УКС","ОАО \"10УНР-инвест\"","ОАО \"Бобруйский завод КПД\"","ОАО \"Мапид\"","ОАО \"Гродножилстрой\"","ОАО \"Могилевский домостроительный комбинат\"","ОАО \"Полесьежилстрой\"","ОАО \"Пинское РСУ\"","ОАО «БелАТЭП»","ОДО \"АЙРОН\"","ОДО \"Ингрант\"","ОДО \"МакроИнжиниринг\"","ООО \"АгроСтаф Групп\"","ООО \"АйронИнвестПроект\"","ООО \"Акватерминал\"","ООО \"Альбивита\"","ООО \"АМКОДОР-Промстрой\"","ООО \"Артес-Стройинвест\"","ООО \"Астострой\"","ООО \"Атомжилстрой\" (простое товарищество)","ООО \"БелБизнесРесурс","ООО \"БелКитСтрой и Ко\"","ООО \"Белпрок Строй Групп\"","ООО \"Бир Бай\"","ООО \"Бобруйский инвестиционный центр\"","ООО \"Дана Астра\"","ООО \"Деватрейд\"","ООО \"ДомСтройАгент\"","ООО \"Жилстройкомплект\"","ООО \"КМК-Инвест\"","ООО \"Лайбари Лэйн\"","ООО \"Люкслизинг\"","ООО \"Металлстройпрофиль\"","ООО \"Миллениум Сити\"","ООО \"ММК-Фанинвест\"","ООО \"Монолитсбытстрой\"","ООО \"Миракш Инвест\"","ООО \"НикаПроект\"","ООО \"Нордкомстрой\""];
   var COMPLEXES = ["Дом № 4 по ул. Пролетарской - Щорса","Дом № 603Б в мкр. №6 жилого района Аэропорт","Дом № 615А в мкр. №6 жилого района Аэропорт","Дом №1 по ул. Комсомольская","Дом №1 по ул. Курчатова","Дом №11 по ул.Суворова ЖК Колбасино","Дом №2 по ул. Ленина","Дом №2 по ул. Пролетарской - Щорса","Дом №28 в мкрн. Спутник","Дом №312А по ул.Суворова ЖК Колбасино","Дом №34 в мкрн. Спутник","Дом №35 по ул. Труда","Дом №4 в мкр. Лошица-6","Дом №41 по ул. Огинского","Дом №56","Дом №6 по ул. Пролетарской - Щорса","Дом «Амстердам» в квартале «Западная Европа» (Minsk World)","Дом «Бангкок» в квартале «Азия» (Minsk World)","Дом «Белград» в квартале «Центральная Европа» (Minsk World)","Дом «Берлин» в квартале «Западная Европа» (Minsk World)","Дом «Бразилиа» в квартале «Южная Америка» (Minsk World)","Дом «Бухарест» в квартале «Центральная Европа» (Minsk World)","Дом «Варшава» в квартале «Центральная Европа» (Minsk World)","Дом «Гайд Парк» в квартале «Happy Planet» (Minsk World)","Дом «Голден Гейт Парк» в квартале «Happy Planet» (Minsk World)","Дом «Ёёги Парк» (Minsk World)","Дом «Лима» в квартале «Южная Америка» (Minsk World)","Дом «Лимасол» в квартале «Средиземноморский» (Minsk World)","Дом «Лиссабон» в квартале «Западная Европа» (Minsk World)","Дом «Лондон» в квартале «Западная Европа» (Minsk World)","Дом «Мадрид» в квартале «Западная Европа» (Minsk World)","Дом «Манчестер» в квартале «Западная Европа» (Minsk World)","Дом «Марсель» в квартале «Западная Европа» (Minsk World)","Дом «Мехико-Сити» в квартале «Южная Америка» (Minsk World)","Дом «Монтевидео» в квартале «Южная Америка» (Minsk World)","Дом «Мюнхен» в квартале «Западная Европа» (Minsk World)"];
   var QUARTERS = ["Сдан"];
   (function () { for (var y = 2020; y <= 2026; y++) for (var q = 1; q <= 4; q++) { if (y === 2020 && q < 3) continue; if (y === 2026 && q > 2) continue; QUARTERS.push(q + " квартал " + y); } })();
@@ -731,7 +731,7 @@
     setTimeout(function () { el.classList.add("bye"); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320); }, undoAction ? 6000 : 3200);
   }
 
-  /* ---------- live count: честные параметры запроса ---------- */
+  /* ---------- live count ---------- */
   var shownCount = null, countRaf = null, countTimer = null, countReq = 0, lastCountError = "";
   var CAT_IDS = { "computers/0": 16040 };
   function locTokenToRgn(token) {
@@ -750,9 +750,8 @@
     var parts = [];
     if (snapshot.query) parts.push(snapshot.query);
     if (snapshot.search) parts.push(snapshot.search);
-    var catId = snapshot.categoryId || (snapshot.category && snapshot.category.id) || null;
     var catName = snapshot.category ? snapshot.category.name : snapshot.categoryName || snapshot.category;
-    if (catName && catName !== "Все категории" && !CAT_IDS[catId]) parts.push(catName);
+    if (catName && catName !== "Все категории") parts.push(catName);
     var filters = snapshot.filters || {};
     ["brand","vendor","type","rooms","body"].forEach(function (k) {
       var v = filters[k];
@@ -760,8 +759,9 @@
     });
     var rgnMapped = singleRgn(snapshot);
     (snapshot.locations || []).forEach(function (l) {
-      if (rgnMapped) return;
+      var token = typeof l === "string" ? l : (l.token || "");
       var label = typeof l === "string" ? locationLabel(l) : (l.label || "");
+      if (rgnMapped && token.indexOf("ob:") === 0) return;
       if (label && label !== "Неважно" && label !== "Вся Беларусь") parts.push(label);
     });
     var seen = {}, out = [];
@@ -1295,7 +1295,7 @@
     var entry = openSheet("Синхронизация", null, '<button class="apply" data-action="copy-json">Скопировать JSON</button>');
     window.__lastJson = json;
     entry.list.innerHTML = '<div class="sumrow"><span class="k">Поисков</span><span class="v">' + records.length + '</span></div>' +
-      '<div class="sumrow"><span class="k">Активных</span><span class="v">' + records.filter(function (r) { return r.active; }).length + '</div>' +
+      '<div class="sumrow"><span class="k">Активных</span><span class="v">' + records.filter(function (r) { return r.active; }).length + '</span></div>' +
       '<pre class="json">' + esc(json) + '</pre>';
     toast("Вне Telegram: JSON готов к отправке");
   }
