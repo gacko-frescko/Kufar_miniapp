@@ -4,6 +4,8 @@ import json, os, time, logging, shutil
 from pathlib import Path
 from threading import Lock
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 import telebot
 from telebot import types
 
@@ -15,9 +17,16 @@ DB=Path(os.getenv("KUFAR_DB_PATH","searches.json"))
 API="https://cre-api.kufar.by/ads-search/v1/engine/v1/search/rendered-paginated"
 HEADERS={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36","Accept":"application/json","Accept-Language":"ru","Origin":"https://www.kufar.by","Referer":"https://www.kufar.by/"}
 # IDs verified against publicly available Kufar category references; unknown leaf IDs use known parent where possible.
-CAT_IDS={"realty":1000,"realty/1":1010,"auto":2000,"auto/0":2010,"computers":5030,"computers/0":16040,"phones":17000,"phones/0":17010,"services":13000,"construction":14000}
+CAT_IDS={"realty":1000,"realty/1":1010,"auto":2000,"auto/0":2010,"electronics":5000,"appliances":15000,"kids":12000,"furniture":21000,"construction":14000,"computers":16000,"computers/0":16040,"computers/1":16020,"computers/2":16030,"computers/3":16010,"phones":17000,"phones/0":17010}
 REGIONS={"Брест":1,"Брестская область":1,"Гомель":2,"Гомельская область":2,"Гродно":3,"Гродненская область":3,"Могилев":4,"Могилевская область":4,"Минская область":5,"Витебск":6,"Витебская область":6,"Минск":7}
 lock=Lock()
+http=requests.Session()
+retry=Retry(total=3,connect=3,read=3,status=3,backoff_factor=1,
+            status_forcelist=(429,500,502,503,504),allowed_methods=frozenset(["GET"]),
+            respect_retry_after_header=True)
+adapter=HTTPAdapter(max_retries=retry,pool_connections=4,pool_maxsize=4)
+http.mount("https://",adapter)
+http.mount("http://",adapter)
 logging.basicConfig(level=os.getenv("LOG_LEVEL","INFO"),format="%(asctime)s %(levelname)s %(message)s")
 log=logging.getLogger("kufar")
 if not TOKEN: raise SystemExit("Не задан TELEGRAM_BOT_TOKEN в .env")
@@ -62,6 +71,7 @@ def clean_record(r):
     if not isinstance(r,dict): return None
     r=dict(r)
     r["name"]=str(r.get("name") or r.get("query") or "Поиск Kufar")[:100]
+    r["active"]=bool(r.get("active",True))
     r["seen"]=list(dict.fromkeys(str(x) for x in r.get("seen",[]) if x))[-3000:]
     return r
 
@@ -117,7 +127,7 @@ def get_price(ad):
 
 def fetch(r):
     params=query_and_params(r)
-    resp=requests.get(API,params=params,headers=HEADERS,timeout=20)
+    resp=http.get(API,params=params,headers=HEADERS,timeout=(8,20))
     resp.raise_for_status()
     j=resp.json()
     ads=j.get("ads") if isinstance(j,dict) else None
@@ -147,30 +157,45 @@ def ad_message(a):
 def monitor():
     while True:
         try:
-            with lock: data=load_db()
-            changed=False
-            for uid,ud in list(data["users"].items()):
-                for r in ud.get("searches",[]):
-                    try:
-                        ads,total,_=fetch(r)
-                        fresh=[]
-                        seen=set(r.get("seen",[]))
-                        for a in ads:
-                            aid=ad_id(a)
-                            if aid and aid not in seen: fresh.append(a); seen.add(aid)
-                        if not r.get("initialized"):
-                            r["seen"]=list(seen)[-3000:]; r["initialized"]=True; changed=True
+            # Serialize polling and DB writes so Mini App sync/delete cannot be
+            # overwritten by a stale snapshot while network requests are running.
+            with lock:
+                data=load_db()
+                changed=False
+                for uid,ud in list(data["users"].items()):
+                    for r in ud.get("searches",[]):
+                        if not r.get("active",True):
                             continue
-                        for a in fresh[:5]:
-                            bot.send_message(int(uid),ad_message(a),disable_web_page_preview=False)
-                        if fresh: log.info("Для %s найдено %s новых объявлений",r.get("name"),len(fresh))
-                        r["seen"]=list(seen)[-3000:]; r["last_total"]=total; r["last_error"]=None; changed=True
-                    except Exception as e:
-                        r["last_error"]=str(e)[:250]; changed=True
-                        log.exception("Ошибка поиска %s",r.get("name"))
-            if changed:
-                with lock: save_db(data)
-        except Exception: log.exception("Ошибка цикла мониторинга")
+                        try:
+                            ads,total,_=fetch(r)
+                            fresh=[]
+                            seen=set(r.get("seen",[]))
+                            for ad in ads:
+                                aid=ad_id(ad)
+                                if aid and aid not in seen:
+                                    fresh.append(ad)
+                                    seen.add(aid)
+                            if not r.get("initialized"):
+                                r["seen"]=list(seen)[-3000:]
+                                r["initialized"]=True
+                                changed=True
+                                continue
+                            for ad in fresh[:5]:
+                                bot.send_message(int(uid),ad_message(ad),disable_web_page_preview=False)
+                            if fresh:
+                                log.info("Для %s найдено %s новых объявлений",r.get("name"),len(fresh))
+                            r["seen"]=list(seen)[-3000:]
+                            r["last_total"]=total
+                            r["last_error"]=None
+                            changed=True
+                        except Exception as e:
+                            r["last_error"]=str(e)[:250]
+                            changed=True
+                            log.exception("Ошибка поиска %s",r.get("name"))
+                if changed:
+                    save_db(data)
+        except Exception:
+            log.exception("Ошибка цикла мониторинга")
         time.sleep(INTERVAL)
 
 @bot.message_handler(commands=["start","help"])
@@ -228,10 +253,11 @@ def callbacks(c):
         with lock:
             d=load_db(); rows=user_searches(d,c.from_user.id)
             if idx<0 or idx>=len(rows): raise IndexError()
+            selected=dict(rows[idx])
             if kind=="del": rows.pop(idx); save_db(d); bot.answer_callback_query(c.id,"Удалено")
             else: bot.answer_callback_query(c.id,"Проверяю Kufar…")
         if kind=="run":
-            a,t,p=fetch(rows[idx]); bot.send_message(c.message.chat.id,f"Проверка успешна: объявлений на странице {len(a)}, всего {t if t is not None else 'не определено'}.")
+            a,t,p=fetch(selected); bot.send_message(c.message.chat.id,f"Проверка успешна: объявлений на странице {len(a)}, всего {t if t is not None else 'не определено'}.")
     except Exception as e: bot.answer_callback_query(c.id,"Ошибка: "+str(e)[:150],show_alert=True)
 
 @bot.message_handler(func=lambda m:True)
