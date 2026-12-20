@@ -4,221 +4,231 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b100e">
-<title>Радар Куфара — фильтры поиска</title>
+<title>Радар Куфара</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
-    --bg: #0b100e; --bg2: #0f1512; --sf: #141b17; --sf2: #1a231e;
-    --ln: #233029; --ln2: #31413a;
-    --tx: #eaf4ee; --hn: #93a89c; --dm: #6d8177;
-    --gr: #2fd575; --gr2: #19b45f; --mn: #7cf5b0;
-    --am: #ffb454; --bl: #4cc3ff; --rd: #ff5d5d; --mg: #ff6ac2;
-    --sc: rgba(3, 7, 5, .66);
-    --sh: 0 12px 34px rgba(0, 0, 0, .42);
-    --eo: cubic-bezier(.22, .61, .36, 1);
-    --sp: cubic-bezier(.32, .72, .28, 1);
+    --bg:#0b100e; --bg2:#0f1512; --sf:#141b17; --sf2:#1a231e;
+    --ln:#233029; --ln2:#31413a;
+    --tx:#eaf4ee; --hn:#93a89c; --dm:#6d8177;
+    --gr:#2fd575; --gr2:#19b45f; --mn:#7cf5b0;
+    --am:#ffb454; --bl:#4cc3ff; --rd:#ff5d5d; --mg:#ff6ac2;
+    --sc:rgba(3,7,5,.66); --sh:0 12px 34px rgba(0,0,0,.42);
+    --eo:cubic-bezier(.22,.61,.36,1); --sp:cubic-bezier(.32,.72,.28,1);
   }
   [data-theme="light"] {
-    --bg: #f2f4f3; --bg2: #eceeed; --sf: #ffffff; --sf2: #f4f6f5;
-    --ln: #e3e7e5; --ln2: #cfd6d3;
-    --tx: #161a18; --hn: #6b7470; --dm: #98a29e;
-    --gr: #00a651; --gr2: #008f47; --mn: #00c268;
-    --am: #b26a00; --bl: #0077c8; --rd: #d43c3c; --mg: #c22f92;
-    --sc: rgba(18, 28, 23, .42);
-    --sh: 0 12px 28px rgba(30, 50, 40, .12);
+    --bg:#f2f4f3; --bg2:#eceeed; --sf:#fff; --sf2:#f4f6f5;
+    --ln:#e3e7e5; --ln2:#cfd6d3;
+    --tx:#161a18; --hn:#6b7470; --dm:#98a29e;
+    --gr:#00a651; --gr2:#008f47; --mn:#00c268;
+    --am:#b26a00; --bl:#0077c8; --rd:#d43c3c; --mg:#c22f92;
+    --sc:rgba(18,28,23,.42); --sh:0 12px 28px rgba(30,50,40,.12);
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { scroll-behavior: smooth; }
-  body {
-    min-height: 100vh; background: var(--bg); color: var(--tx);
-    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    overflow-x: hidden; transition: background .4s var(--eo), color .4s var(--eo);
-  }
-  body.locked { overflow: hidden; }
-  body::before {
-    content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
-    background:
-      radial-gradient(50rem 28rem at 88% -12%, rgba(47, 213, 117, .13), transparent 60%),
-      radial-gradient(38rem 24rem at -12% 28%, rgba(76, 195, 255, .09), transparent 60%),
-      radial-gradient(34rem 22rem at 62% 112%, rgba(255, 180, 84, .07), transparent 60%),
-      linear-gradient(180deg, var(--bg2), var(--bg) 42%);
-  }
-  body::after {
-    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .05;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
-  }
-  * { scrollbar-width: thin; scrollbar-color: var(--gr2) transparent; }
-  ::-webkit-scrollbar { width: 9px; height: 9px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--gr), var(--gr2)); border-radius: 99px; border: 2px solid var(--bg); }
-  ::-webkit-scrollbar-thumb:hover { background: var(--mn); }
-  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-  input { font: inherit; color: inherit; }
-  svg { display: block; flex: none; }
-  :focus-visible { outline: 2px solid var(--bl); outline-offset: 2px; }
-
-  .wrap { max-width: 560px; margin: 0 auto; padding: 0 14px calc(150px + env(safe-area-inset-bottom)); }
-  .top {
-    position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px;
-    padding: 12px 2px; background: linear-gradient(180deg, var(--bg) 78%, transparent);
-  }
-  .top .title { flex: 1; font-size: 19px; font-weight: 800; }
-  .top .reset { color: var(--hn); font-size: 15px; font-weight: 600; padding: 8px 6px; border-radius: 10px; transition: color .2s var(--eo), background .2s var(--eo); }
-  .top .reset:active { background: var(--sf2); color: var(--rd); }
-  .iconbtn {
-    width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
-    color: var(--hn); transition: background .2s var(--eo), transform .2s var(--eo), color .2s var(--eo);
-  }
-  .iconbtn:active { background: var(--sf2); transform: scale(.9); }
-  .iconbtn:hover { color: var(--tx); }
-  .brand { display: flex; align-items: center; gap: 9px; padding: 2px 2px 10px; }
-  .radar .sweep { transform-origin: 16px 16px; animation: sweep 5s linear infinite; }
-  @keyframes sweep { to { transform: rotate(360deg); } }
-  .brandname { font-size: 11px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--hn); }
-  .brandname b { color: var(--gr); }
-  .beta { margin-left: auto; font-size: 10px; font-weight: 800; letter-spacing: .14em; padding: 4px 9px; border-radius: 99px; color: var(--am); border: 1px solid var(--ln2); background: var(--sf); }
-  .themebtn { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--ln2); background: var(--sf); display: none; align-items: center; justify-content: center; color: var(--hn); transition: transform .2s var(--eo); }
-  .themebtn:active { transform: scale(.92); }
-  body.demo .themebtn { display: flex; }
-  [data-theme="dark"] .sun { display: none; }
-  [data-theme="light"] .moon { display: none; }
-
-  .card { background: var(--sf); border: 1px solid var(--ln); border-radius: 16px; box-shadow: var(--sh); padding: 16px 14px; margin-bottom: 12px; transition: border-color .25s var(--eo); }
-  .label { font-size: 15px; font-weight: 800; margin-bottom: 9px; }
-  .select {
-    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
-    padding: 13px 12px; border: 1px solid var(--ln2); border-radius: 12px;
-    background: var(--sf); color: var(--hn); font-size: 15px;
-    transition: border-color .25s var(--eo), background .2s var(--eo);
-  }
-  .select:active { background: var(--sf2); }
-  .select.on { color: var(--tx); font-weight: 600; }
-  .select .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .select .lead { color: var(--hn); }
-  .searchbox { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; background: var(--sf2); color: var(--hn); }
-  .searchbox input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: var(--tx); font-size: 15px; }
-  .searchbox input::placeholder { color: var(--dm); }
-
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip {
-    padding: 9px 15px; border-radius: 99px; border: 1px solid var(--ln2); background: var(--sf);
-    font-size: 14px; font-weight: 600; color: var(--tx);
-    transition: background .22s var(--eo), color .22s var(--eo), border-color .22s var(--eo), transform .18s var(--eo);
-  }
-  .chip:active { transform: scale(.94); }
-  .chip.on { background: #3a403d; border-color: #3a403d; color: #fff; }
-  [data-theme="light"] .chip.on { background: #4a4f4c; border-color: #4a4f4c; }
-  .chip.remove { display: flex; align-items: center; gap: 7px; background: var(--sf2); border-color: var(--ln2); color: var(--hn); font-weight: 600; }
-  .chip.remove i { font-style: normal; width: 17px; height: 17px; border-radius: 99px; background: var(--ln2); color: var(--tx); display: flex; align-items: center; justify-content: center; font-size: 11px; }
-  .check { display: flex; align-items: center; gap: 10px; padding: 9px 2px; font-size: 15px; cursor: pointer; width: 100%; text-align: left; }
-  .box { width: 21px; height: 21px; border-radius: 6px; border: 1.5px solid var(--ln2); background: var(--sf); display: flex; align-items: center; justify-content: center; color: transparent; transition: all .22s var(--eo); }
-  .check.on .box { background: var(--gr); border-color: var(--gr); color: #04140b; }
-
-  .pricerow { display: flex; gap: 8px; }
-  .priceinputs { flex: 1; display: flex; border: 1px solid var(--ln2); border-radius: 12px; overflow: hidden; background: var(--sf); }
-  .priceinputs input { flex: 1; min-width: 0; background: none; border: 0; outline: none; padding: 13px 12px; font-size: 15px; }
-  .priceinputs input + input { border-left: 1px solid var(--ln); }
-  .priceinputs input::placeholder { color: var(--dm); }
-  .currency { flex: none; width: 74px; display: flex; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--ln2); border-radius: 12px; background: var(--sf2); font-weight: 700; font-size: 14px; color: var(--tx); }
-  .range { display: flex; border: 1px solid var(--ln2); border-radius: 12px; overflow: hidden; }
-  .range button { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 13px 12px; font-size: 15px; color: var(--hn); background: var(--sf); transition: background .2s var(--eo); }
-  .range button + button { border-left: 1px solid var(--ln); }
-  .range button.on { color: var(--tx); font-weight: 600; }
-  .range button:active { background: var(--sf2); }
-
-  .bar {
-    position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: min(560px, 100%); z-index: 30;
-    padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
-    background: linear-gradient(180deg, transparent, var(--bg) 30%);
-    display: flex; flex-direction: column; gap: 8px;
-  }
-  .bar .savelink { align-self: center; display: flex; align-items: center; gap: 7px; color: var(--gr); font-weight: 700; font-size: 15px; padding: 4px 10px; }
-  .bar .go {
-    display: flex; align-items: center; justify-content: center; gap: 9px; padding: 16px; border-radius: 14px;
-    font-weight: 800; font-size: 16px; color: #fff;
-    background: linear-gradient(135deg, var(--mn), var(--gr) 45%, var(--gr2));
-    box-shadow: 0 8px 26px rgba(0, 166, 81, .35);
-    transition: transform .2s var(--eo), box-shadow .3s var(--eo);
-  }
-  .bar .go:active { transform: scale(.97); }
-  .bar .count { font-size: 11px; color: var(--hn); display: flex; align-items: center; gap: 6px; justify-content: center; }
-  .pulse { width: 7px; height: 7px; border-radius: 99px; background: var(--gr); animation: pulse 2s var(--eo) infinite; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(47, 213, 117, .45); } 100% { box-shadow: 0 0 0 10px rgba(47, 213, 117, 0); } }
-  .countnum { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--tx); }
-  .shimmer { display: inline-block; width: 70px; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--sf2) 25%, var(--ln2) 50%, var(--sf2) 75%); background-size: 200% 100%; animation: shim 1.4s var(--eo) infinite; }
-  @keyframes shim { to { background-position: -200% 0; } }
-
-  #panels { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
-  .panel {
-    position: absolute; inset: 0; background: var(--bg); pointer-events: auto; display: flex; flex-direction: column;
-    transform: translateX(103%); opacity: .4;
-    transition: transform .42s var(--sp), opacity .32s var(--eo);
-    will-change: transform, opacity; backface-visibility: hidden;
-  }
-  .panel.in { transform: none; opacity: 1; }
-  .panel.out { transform: translateX(103%); opacity: .4; }
-  .panelhead { display: flex; align-items: center; gap: 6px; padding: 12px 10px; border-bottom: 1px solid var(--ln); }
-  .panelhead .title { flex: 1; font-size: 17px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .panelsearch { padding: 12px 16px 4px; }
-  .panellist { flex: 1; overflow-y: auto; padding: 4px 16px 20px; -webkit-overflow-scrolling: touch; }
-  .row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 15px 4px; border-bottom: 1px solid var(--ln); font-size: 15px; transition: background .18s var(--eo); }
-  .panellist.anim .row, .sheetbody.anim .row { animation: rowin .34s var(--eo) both; animation-delay: calc(var(--i) * 13ms); }
-  @keyframes rowin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .row:active { background: var(--sf2); }
-  .row .name { flex: 1; min-width: 0; }
-  .row .hint { font-size: 12px; color: var(--dm); display: block; }
-  .row.green .name { color: var(--gr); font-weight: 700; }
-  .row .lead { color: var(--hn); }
-  .panelfoot { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ln); display: flex; gap: 10px; }
-  .panelfoot .clear { flex: 1; padding: 14px; border-radius: 12px; background: var(--sf2); color: var(--hn); font-weight: 700; }
-  .panelfoot .apply, .sheetfoot .apply { flex: 1.4; padding: 14px; border-radius: 12px; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--mn), var(--gr) 55%, var(--gr2)); transition: transform .2s var(--eo); }
-  .panelfoot .apply:active, .sheetfoot .apply:active { transform: scale(.96); }
-  .empty { padding: 44px 20px; text-align: center; color: var(--hn); animation: rowin .4s var(--eo) both; }
-  .empty b { display: block; color: var(--tx); margin-bottom: 4px; }
-  .empty button { margin-top: 12px; color: var(--gr); font-weight: 700; }
-
-  #sheets { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
-  .sheetwrap { position: absolute; inset: 0; pointer-events: auto; }
-  .scrim { position: absolute; inset: 0; background: var(--sc); opacity: 0; transition: opacity .32s var(--eo); }
-  .sheet {
-    position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 102%); width: min(560px, 100%); max-height: 86vh;
-    display: flex; flex-direction: column; background: var(--sf); border-radius: 20px 20px 0 0; box-shadow: var(--sh);
-    transition: transform .4s var(--sp); will-change: transform;
-  }
-  .sheetwrap.in .scrim { opacity: 1; }
-  .sheetwrap.in .sheet { transform: translate(-50%, 0); }
-  .sheetwrap.out .scrim { opacity: 0; }
-  .sheetwrap.out .sheet { transform: translate(-50%, 102%); }
-  .grab { width: 40px; height: 4px; border-radius: 99px; background: var(--ln2); margin: 10px auto 2px; }
-  .sheethead { display: flex; align-items: center; padding: 6px 14px 10px; }
-  .sheethead .title { flex: 1; font-weight: 800; font-size: 18px; }
-  .sheetbody { overflow-y: auto; padding: 0 16px 12px; -webkit-overflow-scrolling: touch; }
-  .sheetfoot { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ln); display: flex; gap: 10px; }
-  .sheetfoot .clear { flex: 1; padding: 14px; border-radius: 12px; background: var(--sf2); color: var(--hn); font-weight: 700; }
-
-  pre.json { margin: 12px 0; padding: 12px; border-radius: 12px; background: var(--bg2); border: 1px solid var(--ln); font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--hn); overflow: auto; max-height: 34vh; white-space: pre-wrap; word-break: break-word; }
-  .sumrow { display: flex; justify-content: space-between; gap: 12px; padding: 9px 2px; border-bottom: 1px solid var(--ln); font-size: 14px; }
-  .sumrow .k { color: var(--hn); }
-  .sumrow .v { font-weight: 600; text-align: right; }
-
-  #toasts { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 80; width: min(520px, calc(100% - 32px)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
-  .toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--sf); border: 1px solid var(--ln2); box-shadow: var(--sh); font-size: 14px; animation: toastin .34s var(--eo) both; }
-  .toast .msg { flex: 1; }
-  .toast button { color: var(--gr); font-weight: 800; font-size: 13px; }
-  .toast.bye { animation: toastout .3s var(--eo) both; }
-  @keyframes toastin { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  @keyframes toastout { to { opacity: 0; transform: translateY(14px); } }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { scroll-behavior:smooth; }
+  body { min-height:100vh; background:var(--bg); color:var(--tx); font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; overflow-x:hidden; transition:background .4s var(--eo),color .4s var(--eo); }
+  body.locked { overflow:hidden; }
+  body::before { content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
+    background: radial-gradient(50rem 28rem at 88% -12%, rgba(47,213,117,.13), transparent 60%),
+      radial-gradient(38rem 24rem at -12% 28%, rgba(76,195,255,.09), transparent 60%),
+      radial-gradient(34rem 22rem at 62% 112%, rgba(255,180,84,.07), transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 42%); }
+  body::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E"); }
+  * { scrollbar-width:thin; scrollbar-color:var(--gr2) transparent; }
+  ::-webkit-scrollbar { width:9px; height:9px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:linear-gradient(180deg,var(--gr),var(--gr2)); border-radius:99px; border:2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background:var(--mn); }
+  button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+  input { font:inherit; color:inherit; }
+  svg { display:block; flex:none; }
+  :focus-visible { outline:2px solid var(--bl); outline-offset:2px; }
+  .wrap { max-width:560px; margin:0 auto; padding:0 14px calc(150px + env(safe-area-inset-bottom)); }
+  .top { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:8px; padding:12px 2px; background:linear-gradient(180deg,var(--bg) 78%,transparent); }
+  .top .title { flex:1; font-size:19px; font-weight:800; }
+  .top .reset { color:var(--hn); font-size:15px; font-weight:600; padding:8px 6px; border-radius:10px; transition:color .2s var(--eo),background .2s var(--eo); }
+  .top .reset:active { background:var(--sf2); color:var(--rd); }
+  .iconbtn { width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; color:var(--hn); transition:background .2s var(--eo),transform .2s var(--eo),color .2s var(--eo); }
+  .iconbtn:active { background:var(--sf2); transform:scale(.9); }
+  .iconbtn:hover { color:var(--tx); }
+  .tabs { display:flex; gap:6px; padding:2px 2px 12px; }
+  .tab { flex:1; display:flex; align-items:center; justify-content:center; gap:7px; padding:11px 10px; border-radius:12px; border:1px solid var(--ln2); background:var(--sf); font-weight:700; font-size:14px; color:var(--hn); transition:all .25s var(--eo); }
+  .tab.on { background:linear-gradient(135deg,var(--mn),var(--gr) 60%,var(--gr2)); color:#04140b; border-color:transparent; box-shadow:0 6px 18px rgba(0,166,81,.28); }
+  [data-theme="light"] .tab.on { color:#fff; }
+  .tab .n { min-width:20px; height:20px; padding:0 6px; border-radius:99px; background:rgba(0,0,0,.18); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .brand { display:flex; align-items:center; gap:9px; padding:2px 2px 10px; }
+  .radar .sweep { transform-origin:16px 16px; animation:sweep 5s linear infinite; }
+  @keyframes sweep { to { transform:rotate(360deg); } }
+  .brandname { font-size:11px; font-weight:800; letter-spacing:.22em; text-transform:uppercase; color:var(--hn); }
+  .brandname b { color:var(--gr); }
+  .beta { margin-left:auto; font-size:10px; font-weight:800; letter-spacing:.14em; padding:4px 9px; border-radius:99px; color:var(--am); border:1px solid var(--ln2); background:var(--sf); }
+  .themebtn { width:32px; height:32px; border-radius:10px; border:1px solid var(--ln2); background:var(--sf); display:none; align-items:center; justify-content:center; color:var(--hn); transition:transform .2s var(--eo); }
+  .themebtn:active { transform:scale(.92); }
+  body.demo .themebtn { display:flex; }
+  [data-theme="dark"] .sun { display:none; }
+  [data-theme="light"] .moon { display:none; }
+  .card { background:var(--sf); border:1px solid var(--ln); border-radius:16px; box-shadow:var(--sh); padding:16px 14px; margin-bottom:12px; transition:border-color .25s var(--eo); }
+  .label { font-size:15px; font-weight:800; margin-bottom:9px; }
+  .select { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:13px 12px; border:1px solid var(--ln2); border-radius:12px; background:var(--sf); color:var(--hn); font-size:15px; transition:border-color .25s var(--eo),background .2s var(--eo); }
+  .select:active { background:var(--sf2); }
+  .select.on { color:var(--tx); font-weight:600; }
+  .select .grow { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .select .lead { color:var(--hn); }
+  .searchbox { display:flex; align-items:center; gap:10px; padding:12px; border-radius:12px; background:var(--sf2); color:var(--hn); }
+  .searchbox input { flex:1; min-width:0; background:none; border:0; outline:none; color:var(--tx); font-size:15px; }
+  .searchbox input::placeholder { color:var(--dm); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { padding:9px 15px; border-radius:99px; border:1px solid var(--ln2); background:var(--sf); font-size:14px; font-weight:600; color:var(--tx); transition:background .22s var(--eo),color .22s var(--eo),border-color .22s var(--eo),transform .18s var(--eo); }
+  .chip:active { transform:scale(.94); }
+  .chip.on { background:#3a403d; border-color:#3a403d; color:#fff; }
+  [data-theme="light"] .chip.on { background:#4a4f4c; border-color:#4a4f4c; }
+  .chip.small { padding:6px 11px; font-size:12px; }
+  .chip.remove { display:flex; align-items:center; gap:7px; background:var(--sf2); border-color:var(--ln2); color:var(--hn); font-weight:600; }
+  .chip.remove i { font-style:normal; width:17px; height:17px; border-radius:99px; background:var(--ln2); color:var(--tx); display:flex; align-items:center; justify-content:center; font-size:11px; }
+  .check { display:flex; align-items:center; gap:10px; padding:9px 2px; font-size:15px; cursor:pointer; width:100%; text-align:left; }
+  .box { width:21px; height:21px; border-radius:6px; border:1.5px solid var(--ln2); background:var(--sf); display:flex; align-items:center; justify-content:center; color:transparent; transition:all .22s var(--eo); }
+  .check.on .box { background:var(--gr); border-color:var(--gr); color:#04140b; }
+  .pricerow { display:flex; gap:8px; }
+  .priceinputs { flex:1; display:flex; border:1px solid var(--ln2); border-radius:12px; overflow:hidden; background:var(--sf); }
+  .priceinputs input { flex:1; min-width:0; background:none; border:0; outline:none; padding:13px 12px; font-size:15px; }
+  .priceinputs input + input { border-left:1px solid var(--ln); }
+  .priceinputs input::placeholder { color:var(--dm); }
+  .currency { flex:none; width:74px; display:flex; align-items:center; justify-content:center; gap:4px; border:1px solid var(--ln2); border-radius:12px; background:var(--sf2); font-weight:700; font-size:14px; color:var(--tx); }
+  .range { display:flex; border:1px solid var(--ln2); border-radius:12px; overflow:hidden; }
+  .range button { flex:1; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:13px 12px; font-size:15px; color:var(--hn); background:var(--sf); transition:background .2s var(--eo); }
+  .range button + button { border-left:1px solid var(--ln); }
+  .range button.on { color:var(--tx); font-weight:600; }
+  .range button:active { background:var(--sf2); }
+  .bar { position:fixed; left:50%; transform:translateX(-50%); bottom:0; width:min(560px,100%); z-index:30; padding:10px 14px calc(12px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,transparent,var(--bg) 30%); display:flex; flex-direction:column; gap:8px; }
+  .bar .rowline { display:flex; gap:8px; }
+  .bar .savelink { flex:1; display:flex; align-items:center; justify-content:center; gap:7px; color:var(--gr); font-weight:700; font-size:14px; padding:10px; border:1px solid var(--ln2); border-radius:12px; background:var(--sf); }
+  .bar .go { flex:1.5; display:flex; align-items:center; justify-content:center; gap:9px; padding:14px; border-radius:12px; font-weight:800; font-size:15px; color:#fff; background:linear-gradient(135deg,var(--mn),var(--gr) 45%,var(--gr2)); box-shadow:0 8px 26px rgba(0,166,81,.35); transition:transform .2s var(--eo),box-shadow .3s var(--eo); }
+  .bar .go:active { transform:scale(.97); }
+  .bar .count { font-size:11px; color:var(--hn); display:flex; align-items:center; gap:6px; justify-content:center; }
+  .src { padding:2px 8px; border-radius:99px; font-size:10px; font-weight:800; letter-spacing:.06em; }
+  .src.live { color:var(--gr); border:1px solid var(--gr2); }
+  .src.est { color:var(--am); border:1px solid var(--ln2); }
+  .pulse { width:7px; height:7px; border-radius:99px; background:var(--gr); animation:pulse 2s var(--eo) infinite; }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(47,213,117,.45); } 100% { box-shadow:0 0 0 10px rgba(47,213,117,0); } }
+  .countnum { font-weight:800; font-variant-numeric:tabular-nums; color:var(--tx); }
+  .shimmer { display:inline-block; width:70px; height:12px; border-radius:6px; background:linear-gradient(90deg,var(--sf2) 25%,var(--ln2) 50%,var(--sf2) 75%); background-size:200% 100%; animation:shim 1.4s var(--eo) infinite; }
+  @keyframes shim { to { background-position:-200% 0; } }
+  #panels { position:fixed; inset:0; z-index:40; pointer-events:none; }
+  .panel { position:absolute; inset:0; background:var(--bg); pointer-events:auto; display:flex; flex-direction:column; transform:translateX(103%); opacity:.4; transition:transform .42s var(--sp),opacity .32s var(--eo); will-change:transform,opacity; backface-visibility:hidden; }
+  .panel.in { transform:none; opacity:1; }
+  .panel.out { transform:translateX(103%); opacity:.4; }
+  .panelhead { display:flex; align-items:center; gap:6px; padding:12px 10px; border-bottom:1px solid var(--ln); }
+  .panelhead .title { flex:1; font-size:17px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .panelsearch { padding:12px 16px 4px; }
+  .panellist { flex:1; overflow-y:auto; padding:4px 16px 20px; -webkit-overflow-scrolling:touch; }
+  .row { display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:15px 4px; border-bottom:1px solid var(--ln); font-size:15px; transition:background .18s var(--eo); }
+  .panellist.anim .row, .sheetbody.anim .row { animation:rowin .34s var(--eo) both; animation-delay:calc(var(--i)*13ms); }
+  @keyframes rowin { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+  .row:active { background:var(--sf2); }
+  .row .name { flex:1; min-width:0; }
+  .row .hint { font-size:12px; color:var(--dm); display:block; }
+  .row.green .name { color:var(--gr); font-weight:700; }
+  .row .lead { color:var(--hn); }
+  .panelfoot { padding:12px 16px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--ln); display:flex; gap:10px; }
+  .panelfoot .clear, .sheetfoot .clear { flex:1; padding:14px; border-radius:12px; background:var(--sf2); color:var(--hn); font-weight:700; }
+  .panelfoot .apply, .sheetfoot .apply { flex:1.4; padding:14px; border-radius:12px; font-weight:800; color:#fff; background:linear-gradient(135deg,var(--mn),var(--gr) 55%,var(--gr2)); transition:transform .2s var(--eo); }
+  .panelfoot .apply:active, .sheetfoot .apply:active { transform:scale(.96); }
+  .empty { padding:44px 20px; text-align:center; color:var(--hn); animation:rowin .4s var(--eo) both; }
+  .empty b { display:block; color:var(--tx); margin-bottom:4px; }
+  .empty button { margin-top:12px; color:var(--gr); font-weight:700; }
+  #sheets { position:fixed; inset:0; z-index:60; pointer-events:none; }
+  .sheetwrap { position:absolute; inset:0; pointer-events:auto; }
+  .scrim { position:absolute; inset:0; background:var(--sc); opacity:0; transition:opacity .32s var(--eo); }
+  .sheet { position:absolute; left:50%; bottom:0; transform:translate(-50%,102%); width:min(560px,100%); max-height:86vh; display:flex; flex-direction:column; background:var(--sf); border-radius:20px 20px 0 0; box-shadow:var(--sh); transition:transform .4s var(--sp); will-change:transform; }
+  .sheetwrap.in .scrim { opacity:1; }
+  .sheetwrap.in .sheet { transform:translate(-50%,0); }
+  .sheetwrap.out .scrim { opacity:0; }
+  .sheetwrap.out .sheet { transform:translate(-50%,102%); }
+  .grab { width:40px; height:4px; border-radius:99px; background:var(--ln2); margin:10px auto 2px; }
+  .sheethead { display:flex; align-items:center; padding:6px 14px 10px; }
+  .sheethead .title { flex:1; font-weight:800; font-size:18px; }
+  .sheetbody { overflow-y:auto; padding:0 16px 12px; -webkit-overflow-scrolling:touch; }
+  .sheetfoot { padding:12px 16px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--ln); display:flex; gap:10px; }
+  pre.json { margin:12px 0; padding:12px; border-radius:12px; background:var(--bg2); border:1px solid var(--ln); font:12px/1.5 ui-monospace,Consolas,monospace; color:var(--hn); overflow:auto; max-height:34vh; white-space:pre-wrap; word-break:break-word; }
+  .sumrow { display:flex; justify-content:space-between; gap:12px; padding:9px 2px; border-bottom:1px solid var(--ln); font-size:14px; }
+  .sumrow .k { color:var(--hn); }
+  .sumrow .v { font-weight:600; text-align:right; }
+  #toasts { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(150px + env(safe-area-inset-bottom)); z-index:80; width:min(520px,calc(100% - 32px)); display:flex; flex-direction:column; gap:8px; pointer-events:none; }
+  .toast { pointer-events:auto; display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:12px; background:var(--sf); border:1px solid var(--ln2); box-shadow:var(--sh); font-size:14px; animation:toastin .34s var(--eo) both; }
+  .toast .msg { flex:1; }
+  .toast button { color:var(--gr); font-weight:800; font-size:13px; }
+  .toast.bye { animation:toastout .3s var(--eo) both; }
+  @keyframes toastin { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  @keyframes toastout { to { opacity:0; transform:translateY(14px); } }
+  /* manager */
+  body[data-view="config"] #manager { display:none; }
+  body[data-view="manager"] #configurator, body[data-view="manager"] #config-bar { display:none; }
+  .toolbar { display:flex; flex-direction:column; gap:9px; }
+  .toolbar .line { display:flex; gap:8px; }
+  .toolbar .line .searchbox { flex:1; }
+  .toolbtn { flex:none; display:flex; align-items:center; gap:6px; padding:12px; border:1px solid var(--ln2); border-radius:12px; background:var(--sf); color:var(--hn); font-weight:700; font-size:13px; transition:all .2s var(--eo); }
+  .toolbtn.on { color:var(--gr); border-color:var(--gr2); }
+  .rcard { background:var(--sf); border:1px solid var(--ln); border-radius:16px; box-shadow:var(--sh); padding:14px; margin-bottom:10px; transition:border-color .2s var(--eo),transform .2s var(--eo),opacity .2s var(--eo); animation:rowin .34s var(--eo) both; animation-delay:calc(var(--i)*40ms); }
+  .rcard.dragging { opacity:.45; transform:scale(.98); }
+  .rcard.over { border-color:var(--gr); }
+  .rcard .rhead { display:flex; align-items:center; gap:9px; }
+  .dot { width:9px; height:9px; border-radius:99px; background:var(--gr); box-shadow:0 0 0 3px rgba(47,213,117,.18); }
+  .dot.paused { background:var(--am); box-shadow:0 0 0 3px rgba(255,180,84,.18); }
+  .rname { flex:1; min-width:0; text-align:left; font-weight:800; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .grip { color:var(--dm); cursor:grab; padding:4px; }
+  .rmeta { font-size:12px; color:var(--hn); margin:6px 0 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rfoot { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:9px; font-size:11px; color:var(--dm); }
+  .rcount { font-weight:800; color:var(--tx); font-variant-numeric:tabular-nums; }
+  .bulkbar { position:fixed; left:50%; transform:translateX(-50%); bottom:0; width:min(560px,100%); z-index:35; padding:12px 14px calc(12px + env(safe-area-inset-bottom)); background:var(--sf); border-top:1px solid var(--ln2); display:flex; gap:8px; align-items:center; box-shadow:var(--sh); }
+  .bulkbar .n { flex:1; font-weight:800; font-size:14px; }
+  .bulkbar button { padding:11px 13px; border-radius:11px; font-weight:700; font-size:13px; background:var(--sf2); color:var(--tx); }
+  .bulkbar button.danger { color:var(--rd); }
+  .syncbtn { width:100%; display:flex; align-items:center; justify-content:center; gap:8px; padding:14px; border-radius:12px; font-weight:800; font-size:14px; color:#04140b; background:linear-gradient(135deg,var(--mn),var(--gr) 55%,var(--gr2)); margin-top:4px; }
+  [data-theme="light"] .syncbtn { color:#fff; }
+  .syncbtn.idle { background:var(--sf2); color:var(--hn); }
+  .adcard { display:flex; gap:11px; padding:11px 2px; border-bottom:1px solid var(--ln); animation:rowin .3s var(--eo) both; animation-delay:calc(var(--i)*40ms); }
+  .adcard img { width:74px; height:74px; object-fit:cover; border-radius:11px; background:var(--sf2); flex:none; }
+  .adcard .noimg { width:74px; height:74px; border-radius:11px; background:var(--sf2); display:flex; align-items:center; justify-content:center; color:var(--dm); flex:none; }
+  .adcard .body { flex:1; min-width:0; }
+  .adcard .subj { font-weight:700; font-size:14px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .adcard .price { color:var(--gr); font-weight:800; font-size:14px; margin-top:3px; }
+  .adcard .reg { color:var(--dm); font-size:12px; margin-top:2px; }
+  .adcard a { color:var(--bl); font-size:12px; font-weight:700; text-decoration:none; }
+  .skel { display:flex; gap:11px; padding:11px 2px; border-bottom:1px solid var(--ln); }
+  .skel .a { width:74px; height:74px; border-radius:11px; background:linear-gradient(90deg,var(--sf2) 25%,var(--ln2) 50%,var(--sf2) 75%); background-size:200% 100%; animation:shim 1.4s var(--eo) infinite; }
+  .skel .b { flex:1; display:flex; flex-direction:column; gap:8px; padding-top:6px; }
+  .skel .b i { height:12px; border-radius:6px; background:linear-gradient(90deg,var(--sf2) 25%,var(--ln2) 50%,var(--sf2) 75%); background-size:200% 100%; animation:shim 1.4s var(--eo) infinite; }
+  .skel .b i:last-child { width:60%; }
+  .editbanner { display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:14px; border:1px solid var(--gr2); background:var(--sf); margin-bottom:12px; }
+  .editbanner .t { flex:1; min-width:0; font-size:13px; font-weight:700; color:var(--gr); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .editbanner button { color:var(--hn); font-weight:700; font-size:13px; }
+  .drawer-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:12px 0 4px; }
+  .drawer-actions button { padding:12px; border-radius:11px; background:var(--sf2); font-weight:700; font-size:13px; color:var(--tx); }
+  .drawer-actions button.danger { color:var(--rd); }
+  .drawer-actions button.wide { grid-column:1 / -1; }
+  @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
 </style>
 </head>
-<body>
+<body data-view="config">
 <main class="wrap">
   <div class="top">
     <button class="iconbtn" data-action="back-noop" aria-label="Назад">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
     </button>
-    <div class="title">Фильтры</div>
-    <button class="reset" data-action="reset-all">Сбросить</button>
+    <div class="title" id="top-title">Фильтры</div>
+    <button class="reset" data-action="reset-all" id="top-reset">Сбросить</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" id="tab-config" data-action="view-config">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>
+      Новый поиск
+    </button>
+    <button class="tab" id="tab-manager" data-action="view-manager">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      Мои поиски <span class="n" id="tab-count">0</span>
+    </button>
   </div>
 
   <div class="brand">
@@ -237,54 +247,100 @@
     </button>
   </div>
 
-  <div class="card" id="selected-card" hidden>
-    <div class="label">Выбрано в фильтрах:</div>
-    <div class="chips" id="selected-chips"></div>
-  </div>
-
-  <div class="card">
-    <div class="searchbox">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="query-input" placeholder="Поиск объявлений" autocomplete="off">
+  <section id="configurator">
+    <div class="editbanner" id="edit-banner" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gr)" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>
+      <span class="t" id="edit-name"></span>
+      <button data-action="cancel-edit">Отменить</button>
     </div>
-    <div class="label" style="margin-top:14px">Категории</div>
-    <button class="select" id="category-select" data-action="open-categories">
-      <svg class="lead" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-      <span class="grow" id="category-value">Выберите категорию</span>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
-    <div class="label" style="margin-top:14px">Регион</div>
-    <button class="select" id="location-select" data-action="open-locations">
-      <svg class="lead" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
-      <span class="grow" id="location-value">Неважно</span>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
-  </div>
 
-  <div class="card">
-    <div class="label">Цена</div>
-    <div class="pricerow">
-      <div class="priceinputs">
-        <input id="price-from" type="number" min="0" inputmode="decimal" placeholder="от">
-        <input id="price-to" type="number" min="0" inputmode="decimal" placeholder="до">
+    <div class="card" id="selected-card" hidden>
+      <div class="label">Выбрано в фильтрах:</div>
+      <div class="chips" id="selected-chips"></div>
+    </div>
+
+    <div class="card">
+      <div class="searchbox">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="query-input" placeholder="Поиск объявлений" autocomplete="off">
       </div>
-      <button class="currency" data-action="open-currency">
-        <span id="currency-value">Б</span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+      <div class="label" style="margin-top:14px">Категории</div>
+      <button class="select" id="category-select" data-action="open-categories">
+        <svg class="lead" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span class="grow" id="category-value">Выберите категорию</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="label" style="margin-top:14px">Регион</div>
+      <button class="select" id="location-select" data-action="open-locations">
+        <svg class="lead" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        <span class="grow" id="location-value">Неважно</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
       </button>
     </div>
-  </div>
 
-  <div id="filter-cards"></div>
+    <div class="card">
+      <div class="label">Цена</div>
+      <div class="pricerow">
+        <div class="priceinputs">
+          <input id="price-from" type="number" min="0" inputmode="decimal" placeholder="от">
+          <input id="price-to" type="number" min="0" inputmode="decimal" placeholder="до">
+        </div>
+        <button class="currency" data-action="open-currency">
+          <span id="currency-value">Б</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="filter-cards"></div>
+
+    <div class="card">
+      <button class="select" data-action="open-preview">
+        <svg class="lead" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="grow">Предпросмотр выдачи Куфара</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <section id="manager">
+    <div class="card toolbar">
+      <div class="line">
+        <div class="searchbox">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="manager-search" placeholder="Найти поиск" autocomplete="off">
+        </div>
+        <button class="toolbtn" data-action="open-sort" id="sort-btn">Сортировка</button>
+        <button class="toolbtn" data-action="bulk-mode" id="bulk-btn">Выбрать</button>
+      </div>
+      <div class="chips" id="manager-filters">
+        <button class="chip small on" data-action="manager-filter" data-value="all">Все</button>
+        <button class="chip small" data-action="manager-filter" data-value="active">Активные</button>
+        <button class="chip small" data-action="manager-filter" data-value="paused">На паузе</button>
+      </div>
+    </div>
+    <div id="records-list"></div>
+    <button class="syncbtn idle" id="sync-btn" data-action="sync-bot">Синхронизировать с ботом</button>
+  </section>
 </main>
 
-<div class="bar">
-  <div class="count"><span class="pulse"></span><span id="count-label">Найдено объявлений</span><span class="countnum" id="count-num">0</span></div>
-  <button class="savelink" data-action="save-search">
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6M8 11h6"/></svg>
-    Сохранить поиск
-  </button>
-  <button class="go" data-action="save-search" id="go-button">Показать объявления</button>
+<div class="bar" id="config-bar">
+  <div class="count"><span class="pulse"></span><span id="count-label">Найдено объявлений</span><span class="countnum" id="count-num">0</span><span class="src est" id="count-src">оценка</span></div>
+  <div class="rowline">
+    <button class="savelink" data-action="save-search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6M8 11h6"/></svg>
+      Сохранить
+    </button>
+    <button class="go" data-action="save-search" id="go-button">Показать объявления</button>
+  </div>
+</div>
+
+<div class="bulkbar" id="bulk-bar" hidden>
+  <span class="n" id="bulk-count">0 выбрано</span>
+  <button data-action="bulk-pause">Пауза</button>
+  <button data-action="bulk-resume">Возобновить</button>
+  <button class="danger" data-action="bulk-delete">Удалить</button>
+  <button data-action="bulk-mode">Отмена</button>
 </div>
 
 <div id="panels"></div>
@@ -294,298 +350,309 @@
 <script>
 (function () {
   "use strict";
-
-  /* ================= Telegram bridge ================= */
   var TG = (window.Telegram && window.Telegram.WebApp) || null;
-
   function haptic(kind) {
     try {
       if (!TG || !TG.HapticFeedback) return;
       if (kind === "ok") TG.HapticFeedback.notificationOccurred("success");
       else if (kind === "sel") TG.HapticFeedback.selectionChanged();
       else TG.HapticFeedback.impactOccurred("light");
-    } catch (e) { /* вне Telegram молча */ }
+    } catch (e) {}
   }
-
-  /* ================= helpers ================= */
   function byId(id) { return document.getElementById(id); }
-  function esc(s) {
-    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
+  function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
   function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
   function nums(a, b, step) { var out = []; for (var i = a; i <= b; i += step) out.push(String(i)); return out; }
-
+  function ago(ts) {
+    if (!ts) return "ещё не проверялся";
+    var m = Math.max(0, Math.round((Date.now() - ts) / 60000));
+    if (m < 1) return "проверен только что";
+    if (m < 60) return "проверен " + m + " мин назад";
+    var h = Math.round(m / 60);
+    if (h < 24) return "проверен " + h + " ч назад";
+    return "проверен " + Math.round(h / 24) + " дн назад";
+  }
   var CHEV_DOWN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>';
   var CHEV_RIGHT = '<svg class="lead" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg>';
   var CHECK_GREEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gr)" stroke-width="2.6"><path d="m4.5 12.5 5 5 10-11"/></svg>';
   var RADIO_EMPTY = '<span style="width:18px;height:18px;border-radius:99px;border:1.5px solid var(--ln2)"></span>';
-  function checkBox(on) {
-    return '<span class="box" style="' + (on ? 'background:var(--gr);border-color:var(--gr);color:#04140b' : '') + '">' +
-      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="m4.5 12.5 5 5 10-11"/></svg></span>';
-  }
-  function iconBack() {
-    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>';
-  }
-  function iconClose() {
-    return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  }
-  function iconSearch() {
-    return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
-  }
+  function checkBox(on) { return '<span class="box" style="' + (on ? 'background:var(--gr);border-color:var(--gr);color:#04140b' : '') + '"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="m4.5 12.5 5 5 10-11"/></svg></span>'; }
+  function iconBack() { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>'; }
+  function iconClose() { return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg>'; }
+  function iconSearch() { return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'; }
 
-  /* ================= DATA: справочник Куфара ================= */
+  /* ---------- DATA ---------- */
   var BRANDS = ["AC","AM General","Abarth","Acura","Aeolus","Aito","Alfa Romeo","Apal","Arcfox","Ariel","Audi","Austin Healey","Autobianchi","Avatr","BAIC","BAW","BMW","BYD","Bajaj","Baojun","BelGee","Bentley","Brilliance","Buick","Cadillac","Changan","Chery","Chevrolet","Chrysler","Citroen","DFSK","DS","Dacia","Daewoo","Daihatsu","Datsun","Denza","Derways","Dodge","DongFeng","Dongfeng Honda","EXEED","Epai","FAW","FangChengBao","Fiat","Ford","Foton","GAC","GMC","Geely","Genesis","Geo","Gonow","Great Wall","Hafei","Haima","Haval","Hispano-Suiza","Honda","Hongqi","Hozon","HuangHai","Hummer","Hycan","Hyundai","Infiniti","Iran Khodro","Isuzu","Iveco","JAC","JMC","Jaguar","Jeep","Jensen","Jetour","Jetta","Jmev","KGM","Kaiyi","Kia","LADA (ВАЗ)","Lancia","Land Rover","Leapmotor","Lexus","Li Auto","Lifan","Lincoln","Lotus","Lynk","M-Hero","MG","MINI","Maextro","Maserati","Maxus","Mazda","Mercedes-Benz","Mercury","Microcar","Mitsubishi","Nissan","ORA","Oldsmobile","Omoda","Opel","Oting","PUCH","Peugeot","Piaggio","Plymouth","Polestar","Pontiac","Porsche","Premier","Proton","RAM","Ravon","Reliant","Renault","Renault Samsung","Roewe","Rover","SEAT","Saab","Saturn","Scion","Shenlan (Deepal)","Shineray","Skoda","Skywell","Smart","SsangYong","Stelato","Subaru","Suzuki","TATA","Tank","Tesla","Toyota","Trabant","Volkswagen","Volvo","Vortex","Voyah","Wartburg","Weltmeister","Wuling","Xiaomi","Xpeng","ZX","Zastava","Zeekr","Zotye","ГАЗ","Гоночный Автомобиль","ЗАЗ","ИЖ","ЛуАЗ","Москвич","СМЗ","ТагАЗ","УАЗ"];
-  var DEVELOPERS = ["А-100","ГП \"Главное управление капитального строительства\"","ГП \"УКС города Витебска\"","ГП \"УКС Ленинского района\"","ГП \"УКС Смолевичского района\"","ГП \"УКС Советского района\"","ГПО \"Минскстрой\"","Гомельский домостроительный комбинат","ДРУП \"ГосСтройИнжиниринг\"","ЗАО \"Апартмент Три\"","ЗАО \"ПМК-55\"","ИООО \"Босфор-Строй\"","ИООО \"Дана Астра\"","ИООО \"Пекинско-Минская компания по развитию недвижимости БиЮСиСи\"","ИП Рачицкий","КУДП \"УКС г. Бобруйска\"","КУДП \"УКС Заводского района г.Минска\"","КУП Брестское областное УКС","ОАО \"10УНР-инвест\"","ОАО \"Бобруйский завод КПД\"","ОАО \"Мапид\"","ОАО \"Гродножилстрой\"","ОАО \"Могилевский домостроительный комбинат\"","ОАО \"Полесьежилстрой\"","ОАО \"Пинское РСУ\"","ОАО «БелАТЭП»","ОДО \"АЙРОН\"","ОДО \"Ингрант\"","ОДО \"МакроИнжиниринг\"","ООО \"АгроСтаф Групп\"","ООО \"АйронИнвестПроект\"","ООО \"Акватерминал\"","ООО \"Альбивита\"","ООО \"АМКОДОР-Промстрой\"","ООО \"Артес-Стройинвест\"","ООО \"Астострой\"","ООО \"Атомжилстрой\" (простое товарищество)","ООО \"БелБизнесРесурс\"","ООО \"БелКитСтрой и Ко\"","ООО \"Белпрок Строй Групп\"","ООО \"Бир Бай\"","ООО \"Бобруйский инвестиционный центр\"","ООО \"Дана Астра\"","ООО \"Деватрейд\"","ООО \"ДомСтройАгент\"","ООО \"Жилстройкомплект\"","ООО \"КМК-Инвест\"","ООО \"Лайбари Лэйн\"","ООО \"Люкслизинг\"","ООО \"Металлстройпрофиль\"","ООО \"Миллениум Сити\"","ООО \"ММК-Фанинвест\"","ООО \"Монолитсбытстрой\"","ООО \"Миракш Инвест\"","ООО \"НикаПроект\"","ООО \"Нордкомстрой\""];
+  var DEVELOPERS = ["А-100","ГП \"Главное управление капитального строительства\"","ГП \"УКС города Витебска\"","ГП \"УКС Ленинского района\"","ГП \"УКС Смолевичского района\"","ГП \"УКС Советского района\"","ГПО \"Минскстрой\"","Гомельский домостроительный комбинат","ДРУП \"ГосСтройИнжиниринг\"","ЗАО \"Апартмент Три\"","ЗАО \"ПМК-55\"","ИООО \"Босфор-Строй\"","ИООО \"Дана Астра\"","ИП Рачицкий","КУДП \"УКС г. Бобруйска\"","КУДП \"УКС Заводского района г.Минска\"","КУП Брестское областное УКС","ОАО \"10УНР-инвест\"","ОАО \"Бобруйский завод КПД\"","ОАО \"Мапид\"","ОАО \"Гродножилстрой\"","ОАО \"Могилевский домостроительный комбинат\"","ОАО \"Полесьежилстрой\"","ОАО \"Пинское РСУ\"","ОАО «БелАТЭП»","ОДО \"АЙРОН\"","ОДО \"Ингрант\"","ОДО \"МакроИнжиниринг\"","ООО \"АгроСтаф Групп\"","ООО \"АйронИнвестПроект\"","ООО \"Акватерминал\"","ООО \"Альбивита\"","ООО \"АМКОДОР-Промстрой\"","ООО \"Артес-Стройинвест\"","ООО \"Астострой\"","ООО \"Атомжилстрой\" (простое товарищество)","ООО \"БелБизнесРесурс\"","ООО \"БелКитСтрой и Ко\"","ООО \"Белпрок Строй Групп\"","ООО \"Бир Бай\"","ООО \"Бобруйский инвестиционный центр\"","ООО \"Дана Астра\"","ООО \"Деватрейд\"","ООО \"ДомСтройАгент\"","ООО \"Жилстройкомплект\"","ООО \"КМК-Инвест\"","ООО \"Лайбари Лэйн\"","ООО \"Люкслизинг\"","ООО \"Металлстройпрофиль\"","ООО \"Миллениум Сити\"","ООО \"ММК-Фанинвест\"","ООО \"Монолитсбытстрой\"","ООО \"Миракш Инвест\"","ООО \"НикаПроект\"","ООО \"Нордкомстрой\""];
   var COMPLEXES = ["Дом № 4 по ул. Пролетарской - Щорса","Дом № 603Б в мкр. №6 жилого района Аэропорт","Дом № 615А в мкр. №6 жилого района Аэропорт","Дом №1 по ул. Комсомольская","Дом №1 по ул. Курчатова","Дом №11 по ул.Суворова ЖК Колбасино","Дом №2 по ул. Ленина","Дом №2 по ул. Пролетарской - Щорса","Дом №28 в мкрн. Спутник","Дом №312А по ул.Суворова ЖК Колбасино","Дом №34 в мкрн. Спутник","Дом №35 по ул. Труда","Дом №4 в мкр. Лошица-6","Дом №41 по ул. Огинского","Дом №56","Дом №6 по ул. Пролетарской - Щорса","Дом «Амстердам» в квартале «Западная Европа» (Minsk World)","Дом «Бангкок» в квартале «Азия» (Minsk World)","Дом «Белград» в квартале «Центральная Европа» (Minsk World)","Дом «Берлин» в квартале «Западная Европа» (Minsk World)","Дом «Бразилиа» в квартале «Южная Америка» (Minsk World)","Дом «Бухарест» в квартале «Центральная Европа» (Minsk World)","Дом «Варшава» в квартале «Центральная Европа» (Minsk World)","Дом «Гайд Парк» в квартале «Happy Planet» (Minsk World)","Дом «Голден Гейт Парк» в квартале «Happy Planet» (Minsk World)","Дом «Ёёги Парк» (Minsk World)","Дом «Лима» в квартале «Южная Америка» (Minsk World)","Дом «Лимасол» в квартале «Средиземноморский» (Minsk World)","Дом «Лиссабон» в квартале «Западная Европа» (Minsk World)","Дом «Лондон» в квартале «Западная Европа» (Minsk World)","Дом «Мадрид» в квартале «Западная Европа» (Minsk World)","Дом «Манчестер» в квартале «Западная Европа» (Minsk World)","Дом «Марсель» в квартале «Западная Европа» (Minsk World)","Дом «Мехико-Сити» в квартале «Южная Америка» (Minsk World)","Дом «Монтевидео» в квартале «Южная Америка» (Minsk World)","Дом «Мюнхен» в квартале «Западная Европа» (Minsk World)"];
   var QUARTERS = ["Сдан"];
-  (function () {
-    for (var y = 2020; y <= 2026; y++) {
-      for (var q = 1; q <= 4; q++) {
-        if (y === 2020 && q < 3) continue;
-        if (y === 2026 && q > 2) continue;
-        QUARTERS.push(q + " квартал " + y);
-      }
-    }
-  })();
+  (function () { for (var y = 2020; y <= 2026; y++) for (var q = 1; q <= 4; q++) { if (y === 2020 && q < 3) continue; if (y === 2026 && q > 2) continue; QUARTERS.push(q + " квартал " + y); } })();
   var YEARS = nums(1950, 2026, 1).reverse();
-
   var TREE = [
-    ["realty", "Недвижимость", "", ["Новостройки","Квартиры","Комнаты","Дома, агроусадьбы, коттеджи","Гаражи и стоянки","Участки","Коммерческая"]],
-    ["travel", "Путешествия", "Онлайн-бронирование жилья", []],
-    ["auto", "Авто и запчасти", "", ["Легковые авто","Запчасти","Грузовики и автобусы","Мототехника","Шины, диски","Аксессуары","Сельхозтехника","Спецтехника","Прицепы","Водный транспорт","Инструмент, оборудование","Автохимия и автомасла","Услуги для авто"]],
-    ["services", "Услуги", "", ["Услуги для авто","Бытовые услуги","Компьютерные услуги, интернет","Ремонт техники и электроники","Красота","Здоровье","Няни и сиделки","Образовательные услуги","Грузоперевозки","Пассажирские перевозки","Услуги грузчиков","Услуги эвакуатора","Вывоз мусора","Полиграфия, наружная реклама","Строительные работы","Ремонт квартиры, дома","Ремонт, сборка, перетяжка мебели","Ремонт и пошив одежды","Сад, благоустройство","Услуги для животных","Услуги для торжеств","Фото и видеосъемка","Деловые услуги","Впечатления","Аренда и прокат","Аренда бань и беседок","Прочие услуги","Ритуальные товары и услуги"]],
-    ["appliances", "Бытовая техника", "", ["Техника для кухни","Крупная техника для кухни","Техника для уборки","Техника для стирки и ухода за одеждой","Климатическая техника","Техника для красоты и здоровья"]],
-    ["computers", "Компьютерная техника", "", ["Ноутбуки","Компьютеры / системные блоки","Мониторы","Комплектующие","Оргтехника","Периферия и аксессуары","Сетевое оборудование","Прочие компьютерные товары"]],
-    ["phones", "Телефоны и планшеты", "", ["Мобильные телефоны","Комплектующие для телефонов","Аксессуары для телефонов","Телефония и связь","Планшеты","Комплектующие для планшетов","Графические планшеты","Электронные книги","Умные часы и фитнес-браслеты","Аксессуары для планшетов, книг, часов","Наушники"]],
-    ["electronics", "Электроника", "", ["Аудиотехника","Наушники","ТВ и видеотехника","Фототехника и оптика","Игры и приставки","Безопасность и умный дом"]],
-    ["women", "Женский гардероб", "", ["Премиум одежда","Женская одежда","Женская обувь","Женские аксессуары","Ремонт и пошив одежды","Одежда для беременных"]],
-    ["men", "Мужской гардероб", "", ["Мужская одежда","Мужская обувь","Мужские аксессуары"]],
-    ["beauty", "Красота и здоровье", "", ["Декоративная косметика","Уходовая косметика","Парфюмерия","Товары для маникюра и педикюра","Средства для волос","Средства гигиены, депиляция","Товары для ресниц, бровей и татуажа","Косметические аксессуары","Медицинские товары","Техника для красоты и здоровья","Услуги: красота","Услуги: здоровье"]],
-    ["kids", "Все для детей и мам", "", ["Одежда до 1 года","Одежда для девочек","Одежда для мальчиков","Аксессуары для детей","Детская обувь","Ходунки, шезлонги, качели","Коляски","Автокресла и бустеры","Кормление и уход","Текстиль для детей","Сумки-кенгуру и слинги","Игрушки и книги","Детский транспорт","Товары для мам","Одежда для беременных","Прочие товары для детей","Детская мебель"]],
-    ["furniture", "Мебель", "", ["Банкетки, пуфики","Вешалки, прихожие","Детская мебель","Комоды","Кровати, матрасы","Кухни","Кухонные уголки","Мягкая мебель","Полки, стеллажи, шкафчики","Спальные гарнитуры","Стенки, секции, модули","Столы и обеденные группы","Стулья","Тумбы, буфеты","Шкафы","Мебельная фурнитура и составляющие","Прочая мебель"]],
-    ["home", "Все для дома", "", ["Предметы интерьера, зеркала","Шторы, жалюзи, карнизы","Текстиль и ковры","Освещение","Хозяйственные товары","Посуда и кухонные аксессуары","Комнатные растения","Бытовые услуги","Ремонт, сборка, перетяжка мебели"]],
-    ["construction", "Ремонт и стройка", "", ["Строительный инструмент","Строительное оборудование","Сантехника и отопление","Стройматериалы","Отделочные материалы","Окна и двери","Дома, срубы и сооружения","Ворота, заборы","Электроснабжение","Средства индивидуальной защиты","Строительные работы","Ремонт квартиры, дома","Прочее для ремонта и стройки"]],
-    ["garden", "Сад и огород", "", ["Садовая мебель и бассейны","Мангалы, аксессуары, топливо","Мотоблоки и культиваторы","Садовая техника","Садовый инвентарь","Теплицы и парники","Растения, рассада и семена","Удобрения и агрохимия","Все для пчеловода","Бани, хозблоки, санузлы","Прочее для сада и огорода"]],
-    ["hobby", "Хобби, спорт и туризм", "", ["CD, DVD, пластинки","Антиквариат","Коллекционирование","Билеты","Книги и журналы","Металлоискатели","Музыкальные инструменты","Настольные игры и пазлы","Охота и рыбалка","Туристические товары","Радиоуправляемые модели","Рукоделие","Спорттовары","Велоспорт","Электротранспорт","Туристические услуги","Прочее в Хобби, спорт и туризм"]],
-    ["wedding", "Свадьба и праздники", "", ["Свадебные платья","Свадебные костюмы","Свадебная обувь","Свадебные аксессуары","Подарки и праздничные товары","Карнавальные костюмы","Услуги для торжеств"]],
-    ["animals", "Животные", "", ["Питомцы в дар","Домашние питомцы","Сельхоз животные","Товары для животных","Вязка животных","Услуги для животных"]],
-    ["business", "Готовый бизнес и оборудование", "", ["Готовый бизнес","Оборудование для бизнеса"]],
-    ["work", "Работа", "", ["Вакансии","Ищу сотрудников"]],
-    ["other", "Прочее", "", ["Бюро находок","Кальяны","Канцелярские товары","Продукты питания","Ритуальные товары и услуги","Электронные парогенераторы","Спрос","Все остальное"]]
+    ["realty","Недвижимость","",["Новостройки","Квартиры","Комнаты","Дома, агроусадьбы, коттеджи","Гаражи и стоянки","Участки","Коммерческая"]],
+    ["travel","Путешествия","Онлайн-бронирование жилья",[]],
+    ["auto","Авто и запчасти","",["Легковые авто","Запчасти","Грузовики и автобусы","Мототехника","Шины, диски","Аксессуары","Сельхозтехника","Спецтехника","Прицепы","Водный транспорт","Инструмент, оборудование","Автохимия и автомасла","Услуги для авто"]],
+    ["services","Услуги","",["Услуги для авто","Бытовые услуги","Компьютерные услуги, интернет","Ремонт техники и электроники","Красота","Здоровье","Няни и сиделки","Образовательные услуги","Грузоперевозки","Пассажирские перевозки","Услуги грузчиков","Услуги эвакуатора","Вывоз мусора","Полиграфия, наружная реклама","Строительные работы","Ремонт квартиры, дома","Ремонт, сборка, перетяжка мебели","Ремонт и пошив одежды","Сад, благоустройство","Услуги для животных","Услуги для торжеств","Фото и видеосъемка","Деловые услуги","Впечатления","Аренда и прокат","Аренда бань и беседок","Прочие услуги","Ритуальные товары и услуги"]],
+    ["appliances","Бытовая техника","",["Техника для кухни","Крупная техника для кухни","Техника для уборки","Техника для стирки и ухода за одеждой","Климатическая техника","Техника для красоты и здоровья"]],
+    ["computers","Компьютерная техника","",["Ноутбуки","Компьютеры / системные блоки","Мониторы","Комплектующие","Оргтехника","Периферия и аксессуары","Сетевое оборудование","Прочие компьютерные товары"]],
+    ["phones","Телефоны и планшеты","",["Мобильные телефоны","Комплектующие для телефонов","Аксессуары для телефонов","Телефония и связь","Планшеты","Комплектующие для планшетов","Графические планшеты","Электронные книги","Умные часы и фитнес-браслеты","Аксессуары для планшетов, книг, часов","Наушники"]],
+    ["electronics","Электроника","",["Аудиотехника","Наушники","ТВ и видеотехника","Фототехника и оптика","Игры и приставки","Безопасность и умный дом"]],
+    ["women","Женский гардероб","",["Премиум одежда","Женская одежда","Женская обувь","Женские аксессуары","Ремонт и пошив одежды","Одежда для беременных"]],
+    ["men","Мужской гардероб","",["Мужская одежда","Мужская обувь","Мужские аксессуары"]],
+    ["beauty","Красота и здоровье","",["Декоративная косметика","Уходовая косметика","Парфюмерия","Товары для маникюра и педикюра","Средства для волос","Средства гигиены, депиляция","Товары для ресниц, бровей и татуажа","Косметические аксессуары","Медицинские товары","Техника для красоты и здоровья","Услуги: красота","Услуги: здоровье"]],
+    ["kids","Все для детей и мам","",["Одежда до 1 года","Одежда для девочек","Одежда для мальчиков","Аксессуары для детей","Детская обувь","Ходунки, шезлонги, качели","Коляски","Автокресла и бустеры","Кормление и уход","Текстиль для детей","Сумки-кенгуру и слинги","Игрушки и книги","Детский транспорт","Товары для мам","Одежда для беременных","Прочие товары для детей","Детская мебель"]],
+    ["furniture","Мебель","",["Банкетки, пуфики","Вешалки, прихожие","Детская мебель","Комоды","Кровати, матрасы","Кухни","Кухонные уголки","Мягкая мебель","Полки, стеллажи, шкафчики","Спальные гарнитуры","Стенки, секции, модули","Столы и обеденные группы","Стулья","Тумбы, буфеты","Шкафы","Мебельная фурнитура и составляющие","Прочая мебель"]],
+    ["home","Все для дома","",["Предметы интерьера, зеркала","Шторы, жалюзи, карнизы","Текстиль и ковры","Освещение","Хозяйственные товары","Посуда и кухонные аксессуары","Комнатные растения","Бытовые услуги","Ремонт, сборка, перетяжка мебели"]],
+    ["construction","Ремонт и стройка","",["Строительный инструмент","Строительное оборудование","Сантехника и отопление","Стройматериалы","Отделочные материалы","Окна и двери","Дома, срубы и сооружения","Ворота, заборы","Электроснабжение","Средства индивидуальной защиты","Строительные работы","Ремонт квартиры, дома","Прочее для ремонта и стройки"]],
+    ["garden","Сад и огород","",["Садовая мебель и бассейны","Мангалы, аксессуары, топливо","Мотоблоки и культиваторы","Садовая техника","Садовый инвентарь","Теплицы и парники","Растения, рассада и семена","Удобрения и агрохимия","Все для пчеловода","Бани, хозблоки, санузлы","Прочее для сада и огорода"]],
+    ["hobby","Хобби, спорт и туризм","",["CD, DVD, пластинки","Антиквариат","Коллекционирование","Билеты","Книги и журналы","Металлоискатели","Музыкальные инструменты","Настольные игры и пазлы","Охота и рыбалка","Туристические товары","Радиоуправляемые модели","Рукоделие","Спорттовары","Велоспорт","Электротранспорт","Туристические услуги","Прочее в Хобби, спорт и туризм"]],
+    ["wedding","Свадьба и праздники","",["Свадебные платья","Свадебные костюмы","Свадебная обувь","Свадебные аксессуары","Подарки и праздничные товары","Карнавальные костюмы","Услуги для торжеств"]],
+    ["animals","Животные","",["Питомцы в дар","Домашние питомцы","Сельхоз животные","Товары для животных","Вязка животных","Услуги для животных"]],
+    ["business","Готовый бизнес и оборудование","",["Готовый бизнес","Оборудование для бизнеса"]],
+    ["work","Работа","",["Вакансии","Ищу сотрудников"]],
+    ["other","Прочее","",["Бюро находок","Кальяны","Канцелярские товары","Продукты питания","Ритуальные товары и услуги","Электронные парогенераторы","Спрос","Все остальное"]]
   ];
-  var CATEGORIES = TREE.map(function (t) {
-    return {
-      id: t[0], name: t[1], note: t[2],
-      children: t[3].map(function (n, i) { return { id: t[0] + "/" + i, name: n }; })
-    };
-  });
+  var CATEGORIES = TREE.map(function (t) { return { id:t[0], name:t[1], note:t[2], children:t[3].map(function (n,i) { return { id:t[0]+"/"+i, name:n }; }) }; });
   var CATEGORY_MAP = {};
   CATEGORIES.forEach(function (top) {
-    CATEGORY_MAP[top.id] = { name: top.name, top: top.id, path: [top.name] };
-    top.children.forEach(function (child) {
-      CATEGORY_MAP[child.id] = { name: child.name, top: top.id, path: [top.name, child.name] };
-    });
+    CATEGORY_MAP[top.id] = { name:top.name, top:top.id, path:[top.name] };
+    top.children.forEach(function (c) { CATEGORY_MAP[c.id] = { name:c.name, top:top.id, path:[top.name, c.name] }; });
   });
-
-  function field(key, label, type, options) { return { key: key, label: label, type: type, options: options || [] }; }
-  var SORT3 = ["По новизне", "Сначала дешевле", "Сначала дороже"];
-  var SORT6 = SORT3.concat(["По году: новее", "По году: старше", "Сначала с наименьшим пробегом"]);
-  var SPECIAL = ["Акция", "Хит продаж", "Новое", "Выгодная цена", "Цена снижена", "Срочно"];
+  function field(key,label,type,options) { return { key:key, label:label, type:type, options:options||[] }; }
+  var SORT3 = ["По новизне","Сначала дешевле","Сначала дороже"];
+  var SORT6 = SORT3.concat(["По году: новее","По году: старше","Сначала с наименьшим пробегом"]);
+  var SPECIAL = ["Акция","Хит продаж","Новое","Выгодная цена","Цена снижена","Срочно"];
   var UNIVERSAL = [
-    field("cond", "Состояние", "chips", ["Любое", "Новое", "Б/у"]),
-    field("seller", "Продавец", "chips", ["Любой", "Частное лицо", "Компания"]),
-    field("media", "Медиа", "checks", ["Только с фото", "Только с видео"]),
-    field("spec", "Специальное предложение", "sheet-single", SPECIAL),
-    field("sort", "Сортировка", "chips", SORT3)
+    field("cond","Состояние","chips",["Любое","Новое","Б/у"]),
+    field("seller","Продавец","chips",["Любой","Частное лицо","Компания"]),
+    field("media","Медиа","checks",["Только с фото","Только с видео"]),
+    field("spec","Специальное предложение","sheet-single",SPECIAL),
+    field("sort","Сортировка","chips",SORT3)
   ];
   var MARKET_CHECKS = [
-    field("market", "Товары от Куфар Маркета", "checks", ["Товары от Куфар Маркета"]),
-    field("part", "Запчасть", "checks", ["Запчасть"]),
-    field("smart", "Интеграция в умный дом", "checks", ["Интеграция в умный дом"]),
-    field("delivery", "Товары с Куфар Доставкой", "checks", ["Товары с Куфар Доставкой"]),
-    field("payment", "Товары с Куфар Оплатой", "checks", ["Товары с Куфар Оплатой"]),
-    field("installment", "Товары с Куфар Рассрочкой", "checks", ["Товары с Куфар Рассрочкой"])
+    field("market","Товары от Куфар Маркета","checks",["Товары от Куфар Маркета"]),
+    field("part","Запчасть","checks",["Запчасть"]),
+    field("smart","Интеграция в умный дом","checks",["Интеграция в умный дом"]),
+    field("delivery","Товары с Куфар Доставкой","checks",["Товары с Куфар Доставкой"]),
+    field("payment","Товары с Куфар Оплатой","checks",["Товары с Куфар Оплатой"]),
+    field("installment","Товары с Куфар Рассрочкой","checks",["Товары с Куфар Рассрочкой"])
   ];
   var SCHEMAS = {
     "realty/0": [
-      field("deal", "Тип сделки", "chips", ["Покупка"]),
-      field("rooms", "Комнат", "sheet-multi", ["Студия", "1", "2", "3", "4", "5+"]),
-      field("price_m2", "Цена за м²", "range", nums(100, 5000, 100)),
-      field("term", "Срок сдачи", "sheet-multi", QUARTERS),
-      field("seller", "Продавец", "chips", ["Любой", "Собственник", "Агент/Застройщик"]),
-      field("ceil", "Высота потолков", "chips-multi", ["от 2.5 м", "от 2.7 м", "от 3 м", "от 3.5 м", "от 4 м"]),
-      field("plan", "Вид планировки", "sheet-multi", ["Свободная планировка", "Студия"]),
-      field("floors", "Этажность дома", "range", nums(1, 25, 1)),
-      field("wall", "Материал стен", "chips-multi", ["Панельный", "Монолитный", "Кирпичный", "Блочный", "Каркасный", "Каркасно-блочный"]),
-      field("developer", "Застройщик", "sheet-multi", DEVELOPERS),
-      field("complex", "Жилой комплекс", "sheet-single", COMPLEXES),
-      field("media", "Медиа", "checks", ["Только с фото", "Только с видео", "С отделкой", "Долевое строительство"])
+      field("deal","Тип сделки","chips",["Покупка"]),
+      field("rooms","Комнат","sheet-multi",["Студия","1","2","3","4","5+"]),
+      field("price_m2","Цена за м²","range",nums(100,5000,100)),
+      field("term","Срок сдачи","sheet-multi",QUARTERS),
+      field("seller","Продавец","chips",["Любой","Собственник","Агент/Застройщик"]),
+      field("ceil","Высота потолков","chips-multi",["от 2.5 м","от 2.7 м","от 3 м","от 3.5 м","от 4 м"]),
+      field("plan","Вид планировки","sheet-multi",["Свободная планировка","Студия"]),
+      field("floors","Этажность дома","range",nums(1,25,1)),
+      field("wall","Материал стен","chips-multi",["Панельный","Монолитный","Кирпичный","Блочный","Каркасный","Каркасно-блочный"]),
+      field("developer","Застройщик","sheet-multi",DEVELOPERS),
+      field("complex","Жилой комплекс","sheet-single",COMPLEXES),
+      field("media","Медиа","checks",["Только с фото","Только с видео","С отделкой","Долевое строительство"])
     ],
     "realty/1": [
-      field("deal", "Тип сделки", "chips", ["Покупка", "Долгосрочная аренда"]),
-      field("cond", "Состояние", "chips", ["Любое", "Новое", "Вторичное"]),
-      field("rooms", "Комнат", "chips-multi", ["1", "2", "3", "4", "5+"]),
-      field("price_m2", "Цена за м²", "range", nums(100, 5000, 100)),
-      field("seller", "Продавец", "chips", ["Любой", "Агент/Застройщик"]),
-      field("area", "Общая площадь, м²", "range", nums(10, 300, 10)),
-      field("live_area", "Жилая площадь, м²", "range", nums(5, 200, 5)),
-      field("kitchen_area", "Площадь кухни, м²", "range", nums(3, 60, 1)),
-      field("floor", "Этаж", "range", nums(1, 25, 1)),
-      field("last_floor", "Последний этаж", "chips", ["Не важно", "Не последний этаж", "Последний этаж"]),
-      field("not_first", "Не первый этаж", "checks", ["Не первый этаж"]),
-      field("repair", "Ремонт", "chips-multi", ["Косметический", "Евро", "Дизайнерский", "Строительная отделка", "Без отделки", "Требуется ремонт", "Аварийное состояние"]),
-      field("pass_room", "Есть проходная комната", "checks", ["Есть проходная комната"]),
-      field("balcony", "Балкон", "chips-multi", ["Есть", "Нет", "Лоджия", "Два"]),
-      field("bath", "Санузел", "chips-multi", ["Раздельный", "Совмещенный", "Два", "Три"]),
-      field("ceil", "Высота потолков", "chips-multi", ["от 2.5 м", "от 2.7 м", "от 3 м", "от 3.5 м", "от 4 м"]),
-      field("windows", "Окна выходят", "chips-multi", ["Во двор", "На речку", "В парк", "На улицу", "Юг", "Север", "Восток", "Запад"]),
-      field("year", "Год постройки", "range", YEARS),
-      field("new_build", "В новостройке", "checks", ["В новостройке"]),
-      field("floors", "Количество этажей", "range", nums(1, 25, 1)),
-      field("wall", "Материал стен", "chips-multi", ["Панельный", "Монолитный", "Кирпичный", "Блочный", "Каркасный", "Каркасно-блочный"]),
-      field("amenities", "Обустройство дома", "chips-multi", ["Лифт", "Пандус", "Мусоропровод", "Огороженная территория", "Парковка крытая", "Стояночное место", "Домофон", "Видеонаблюдение"]),
-      field("complex", "Жилой комплекс", "sheet-single", COMPLEXES),
-      field("media", "Медиа", "checks", ["Только с фото", "Только с видео", "Возможен обмен", "Через аукцион/конкурс"])
+      field("deal","Тип сделки","chips",["Покупка","Долгосрочная аренда"]),
+      field("cond","Состояние","chips",["Любое","Новое","Вторичное"]),
+      field("rooms","Комнат","chips-multi",["1","2","3","4","5+"]),
+      field("price_m2","Цена за м²","range",nums(100,5000,100)),
+      field("seller","Продавец","chips",["Любой","Агент/Застройщик"]),
+      field("area","Общая площадь, м²","range",nums(10,300,10)),
+      field("live_area","Жилая площадь, м²","range",nums(5,200,5)),
+      field("kitchen_area","Площадь кухни, м²","range",nums(3,60,1)),
+      field("floor","Этаж","range",nums(1,25,1)),
+      field("last_floor","Последний этаж","chips",["Не важно","Не последний этаж","Последний этаж"]),
+      field("not_first","Не первый этаж","checks",["Не первый этаж"]),
+      field("repair","Ремонт","chips-multi",["Косметический","Евро","Дизайнерский","Строительная отделка","Без отделки","Требуется ремонт","Аварийное состояние"]),
+      field("pass_room","Есть проходная комната","checks",["Есть проходная комната"]),
+      field("balcony","Балкон","chips-multi",["Есть","Нет","Лоджия","Два"]),
+      field("bath","Санузел","chips-multi",["Раздельный","Совмещенный","Два","Три"]),
+      field("ceil","Высота потолков","chips-multi",["от 2.5 м","от 2.7 м","от 3 м","от 3.5 м","от 4 м"]),
+      field("windows","Окна выходят","chips-multi",["Во двор","На речку","В парк","На улицу","Юг","Север","Восток","Запад"]),
+      field("year","Год постройки","range",YEARS),
+      field("new_build","В новостройке","checks",["В новостройке"]),
+      field("floors","Количество этажей","range",nums(1,25,1)),
+      field("wall","Материал стен","chips-multi",["Панельный","Монолитный","Кирпичный","Блочный","Каркасный","Каркасно-блочный"]),
+      field("amenities","Обустройство дома","chips-multi",["Лифт","Пандус","Мусоропровод","Огороженная территория","Парковка крытая","Стояночное место","Домофон","Видеонаблюдение"]),
+      field("complex","Жилой комплекс","sheet-single",COMPLEXES),
+      field("media","Медиа","checks",["Только с фото","Только с видео","Возможен обмен","Через аукцион/конкурс"])
     ],
     "auto/0": [
-      field("brand", "Марка", "sheet-multi", BRANDS),
-      field("year", "Год", "range", YEARS),
-      field("mileage", "Пробег, км", "range", nums(0, 500000, 10000)),
-      field("engine", "Тип двигателя", "sheet-single", ["Бензин", "Бензин (пропан-бутан)", "Бензин (метан)", "Бензин (гибрид)", "Дизель", "Дизель (гибрид)", "Электричество"]),
-      field("volume", "Объем, л", "range", ["0.7", "1.0", "1.2", "1.4", "1.6", "1.8", "2.0", "2.2", "2.5", "3.0", "3.5", "4.0", "5.0", "6.0"]),
-      field("power", "Мощность двигателя, л.с.", "range", nums(50, 800, 25)),
-      field("gear", "Коробка передач", "chips", ["Любая", "Автоматическая", "Механика"]),
-      field("body", "Тип кузова", "sheet-multi", ["Седан", "Универсал", "Хэтчбек", "Минивэн", "Внедорожник", "Купе", "Кабриолет", "Микроавтобус", "Фургон", "Пикап", "Лимузин", "Лифтбек"]),
-      field("drive", "Привод", "chips-multi", ["Передний", "Задний", "Полный"]),
-      field("seats", "Количество посадочных мест", "sheet-multi", ["2", "4", "5", "6", "7", "8"]),
-      field("cond", "Состояние", "chips", ["Любое", "С пробегом", "Новый"]),
-      field("order", "Под заказ", "checks", ["Под заказ"]),
-      field("vin", "VIN указан", "checks", ["VIN указан"]),
-      field("color", "Цвет", "sheet-multi", ["Белый", "Серый / серебристый", "Чёрный", "Красный / оранжевый", "Синий / фиолетовый", "Зеленый", "Жёлтый / золотистый", "Коричневый"]),
-      field("interior_color", "Цвет салона", "sheet-multi", ["Светлый", "Комби", "Тёмный"]),
-      field("interior_material", "Материал салона", "sheet-multi", ["Натуральная кожа", "Искусственная кожа", "Ткань", "Велюр", "Алькантара", "Комбинированные материалы"]),
-      field("lights", "Фары", "sheet-multi", ["Ксеноновые/биксеноновые", "Противотуманные", "Светодиодные", "Матричные", "Лазерные", "Адаптивные"]),
-      field("features", "Характеристики", "sheet-multi", ["Кондиционер / климат-контроль", "Обогрев сидений", "ABS / ESP / ASR", "Штатная навигация", "Легкосплавные диски", "Парктроник / камера", "Люк / панорамная крыша", "Защита от угона", "Круиз-контроль", "AUX / USB / Bluetooth", "Фаркоп", "Заводская тонировка", "Обогрев руля", "Бесключевой доступ", "Электропривод двери багажника", "Передние электро-стеклоподъёмники", "Задние электро-стеклоподъёмники", "Электрорегулировка сидений", "Память положения сидений"]),
-      field("media", "Медиа", "checks", ["Только с фото", "Только с видео", "Возможен обмен"]),
-      field("sort", "Сортировка", "chips", SORT6)
+      field("brand","Марка","sheet-multi",BRANDS),
+      field("year","Год","range",YEARS),
+      field("mileage","Пробег, км","range",nums(0,500000,10000)),
+      field("engine","Тип двигателя","sheet-single",["Бензин","Бензин (пропан-бутан)","Бензин (метан)","Бензин (гибрид)","Дизель","Дизель (гибрид)","Электричество"]),
+      field("volume","Объем, л","range",["0.7","1.0","1.2","1.4","1.6","1.8","2.0","2.2","2.5","3.0","3.5","4.0","5.0","6.0"]),
+      field("power","Мощность двигателя, л.с.","range",nums(50,800,25)),
+      field("gear","Коробка передач","chips",["Любая","Автоматическая","Механика"]),
+      field("body","Тип кузова","sheet-multi",["Седан","Универсал","Хэтчбек","Минивэн","Внедорожник","Купе","Кабриолет","Микроавтобус","Фургон","Пикап","Лимузин","Лифтбек"]),
+      field("drive","Привод","chips-multi",["Передний","Задний","Полный"]),
+      field("seats","Количество посадочных мест","sheet-multi",["2","4","5","6","7","8"]),
+      field("cond","Состояние","chips",["Любое","С пробегом","Новый"]),
+      field("order","Под заказ","checks",["Под заказ"]),
+      field("vin","VIN указан","checks",["VIN указан"]),
+      field("color","Цвет","sheet-multi",["Белый","Серый / серебристый","Чёрный","Красный / оранжевый","Синий / фиолетовый","Зеленый","Жёлтый / золотистый","Коричневый"]),
+      field("interior_color","Цвет салона","sheet-multi",["Светлый","Комби","Тёмный"]),
+      field("interior_material","Материал салона","sheet-multi",["Натуральная кожа","Искусственная кожа","Ткань","Велюр","Алькантара","Комбинированные материалы"]),
+      field("lights","Фары","sheet-multi",["Ксеноновые/биксеноновые","Противотуманные","Светодиодные","Матричные","Лазерные","Адаптивные"]),
+      field("features","Характеристики","sheet-multi",["Кондиционер / климат-контроль","Обогрев сидений","ABS / ESP / ASR","Штатная навигация","Легкосплавные диски","Парктроник / камера","Люк / панорамная крыша","Защита от угона","Круиз-контроль","AUX / USB / Bluetooth","Фаркоп","Заводская тонировка","Обогрев руля","Бесключевой доступ","Электропривод двери багажника","Передние электро-стеклоподъёмники","Задние электро-стеклоподъёмники","Электрорегулировка сидений","Память положения сидений"]),
+      field("media","Медиа","checks",["Только с фото","Только с видео","Возможен обмен"]),
+      field("sort","Сортировка","chips",SORT6)
     ],
     "auto/2": [
-      field("brand", "Марка", "sheet-multi", BRANDS),
-      field("truck_type", "Тип грузовика", "sheet-single", ["Тягач", "Самосвал", "Бортовой", "Фургон", "Рефрижератор", "Цистерна", "Автобус", "Микроавтобус"]),
-      field("year", "Год", "range", YEARS),
-      field("payload", "Грузоподъемность", "sheet-single", ["до 1 т", "1–3 т", "3–5 т", "5–10 т", "10–20 т", "20 т и больше"]),
-      field("gear", "Коробка передач", "chips", ["Любая", "Автомат", "Механика"]),
-      field("mileage", "Пробег, км", "range", nums(0, 500000, 10000)),
-      field("engine", "Тип двигателя", "sheet-single", ["Бензин", "Дизель", "Газ", "Электричество"]),
-      field("power", "Мощность двигателя, л.с.", "range", nums(50, 800, 25)),
-      field("volume", "Объем двигателя, л", "range", ["1.0", "2.0", "3.0", "4.0", "5.0", "6.0", "8.0", "10.0", "12.0"]),
-      field("cond", "Состояние", "chips", ["Любое", "С пробегом", "Новый"]),
-      field("media", "Медиа", "checks", ["Только с фото", "Только с видео", "Возможен обмен"]),
-      field("sort", "Сортировка", "chips", SORT6)
+      field("brand","Марка","sheet-multi",BRANDS),
+      field("truck_type","Тип грузовика","sheet-single",["Тягач","Самосвал","Бортовой","Фургон","Рефрижератор","Цистерна","Автобус","Микроавтобус"]),
+      field("year","Год","range",YEARS),
+      field("payload","Грузоподъемность","sheet-single",["до 1 т","1–3 т","3–5 т","5–10 т","10–20 т","20 т и больше"]),
+      field("gear","Коробка передач","chips",["Любая","Автомат","Механика"]),
+      field("mileage","Пробег, км","range",nums(0,500000,10000)),
+      field("engine","Тип двигателя","sheet-single",["Бензин","Дизель","Газ","Электричество"]),
+      field("power","Мощность двигателя, л.с.","range",nums(50,800,25)),
+      field("volume","Объем двигателя, л","range",["1.0","2.0","3.0","4.0","5.0","6.0","8.0","10.0","12.0"]),
+      field("cond","Состояние","chips",["Любое","С пробегом","Новый"]),
+      field("media","Медиа","checks",["Только с фото","Только с видео","Возможен обмен"]),
+      field("sort","Сортировка","chips",SORT6)
     ],
     "appliances/0": [
-      field("type", "Тип техники", "sheet-single", ["Аэрогриль", "Блендеры", "Блинницы", "Вакуумные упаковщики", "Вафельницы", "Весы кухонные", "Йогуртницы", "Кофеварки и кофемашины", "Кофемолки", "Кухонные комбайны", "Микроволновые печи", "Миксеры", "Мультиварки", "Мясорубки", "Соковыжималки", "Тостеры", "Хлебопечки", "Чайники электрические"]),
-      field("vendor", "Производитель", "sheet-multi", ["Aresa", "Ariete", "Atlanta", "BBK", "Beko", "Bialetti", "Bork", "Bort", "Bosch", "Braun", "Brayer", "Centek", "Daewoo", "Deerma", "Delonghi", "Dreame", "Electrolux", "Endever", "Exiteq", "First", "Galaxy Line", "Gefest", "GFgril", "Gorenje", "Haier", "Hansa", "Holt", "Horizont", "Hotpoint-Ariston", "Hyundai", "Kenwood", "Kitfort", "Krups", "LG", "Making Oasis Everywhere", "Maunfeld", "Maxwell", "Melitta", "Midea", "Miru", "Moulinex", "Panasonic", "Philips", "Polaris", "Redmond", "Samsung", "Scarlett", "Siemens", "Tefal", "Vitek", "Xiaomi"])
+      field("type","Тип техники","sheet-single",["Аэрогриль","Блендеры","Блинницы","Вакуумные упаковщики","Вафельницы","Весы кухонные","Йогуртницы","Кофеварки и кофемашины","Кофемолки","Кухонные комбайны","Микроволновые печи","Миксеры","Мультиварки","Мясорубки","Соковыжималки","Тостеры","Хлебопечки","Чайники электрические"]),
+      field("vendor","Производитель","sheet-multi",["Aresa","Ariete","Atlanta","BBK","Beko","Bialetti","Bork","Bort","Bosch","Braun","Brayer","Centek","Daewoo","Deerma","Delonghi","Dreame","Electrolux","Endever","Exiteq","First","Galaxy Line","Gefest","GFgril","Gorenje","Haier","Hansa","Holt","Horizont","Hotpoint-Ariston","Hyundai","Kenwood","Kitfort","Krups","LG","Making Oasis Everywhere","Maunfeld","Maxwell","Melitta","Midea","Miru","Moulinex","Panasonic","Philips","Polaris","Redmond","Samsung","Scarlett","Siemens","Tefal","Vitek","Xiaomi"])
     ].concat(MARKET_CHECKS),
     "appliances/1": [
-      field("type", "Тип", "sheet-single", ["Плиты", "Духовые шкафы", "Варочные панели", "Вытяжки", "Холодильники", "Морозильники", "Посудомоечные машины", "Винные шкафы", "Прочая крупногабаритная техника"]),
-      field("vendor", "Производитель", "sheet-multi", ["Atlant", "Beko", "Bosch", "Candy", "Electrolux", "Gefest", "Gorenje", "Hansa", "Hotpoint-Ariston", "Indesit", "LG", "Liebherr", "Samsung", "Siemens", "Whirlpool", "Другой"])
+      field("type","Тип","sheet-single",["Плиты","Духовые шкафы","Варочные панели","Вытяжки","Холодильники","Морозильники","Посудомоечные машины","Винные шкафы","Прочая крупногабаритная техника"]),
+      field("vendor","Производитель","sheet-multi",["Atlant","Beko","Bosch","Candy","Electrolux","Gefest","Gorenje","Hansa","Hotpoint-Ariston","Indesit","LG","Liebherr","Samsung","Siemens","Whirlpool","Другой"])
     ].concat(MARKET_CHECKS),
     "appliances/2": [
-      field("type", "Тип", "sheet-single", ["Пылесосы", "Роботы-пылесосы", "Пароочистители", "Прочая техника для уборки"]),
-      field("vendor", "Производитель", "sheet-multi", ["Beko", "Bosch", "Candy", "Coolfort", "Dreame", "Dyson", "Electrolux", "Gadlee", "Galaxy", "Jimmy", "Karcher", "Kitfort", "LG", "Midea", "Philips", "Polaris", "Redmond", "Roborock", "Samsung", "Tefal", "Vitek", "Xiaomi"])
+      field("type","Тип","sheet-single",["Пылесосы","Роботы-пылесосы","Пароочистители","Прочая техника для уборки"]),
+      field("vendor","Производитель","sheet-multi",["Beko","Bosch","Candy","Coolfort","Dreame","Dyson","Electrolux","Gadlee","Galaxy","Jimmy","Karcher","Kitfort","LG","Midea","Philips","Polaris","Redmond","Roborock","Samsung","Tefal","Vitek","Xiaomi"])
     ].concat(MARKET_CHECKS),
     "computers/0": [
-      field("os", "Операционная система", "sheet-single", ["Windows", "macOS", "Linux", "Chrome OS", "Без ОС"]),
-      field("ram_type", "Тип оперативной памяти", "sheet-single", ["DDR3", "DDR4", "DDR5", "LPDDR4/5"]),
-      field("gpu_type", "Тип видеокарты", "sheet-single", ["Интегрированная", "Дискретная"]),
-      field("gaming", "Игровой ноутбук", "chips", ["Не важно", "Да", "Нет"]),
-      field("vendor", "Производитель", "sheet-multi", ["Asus", "Acer", "Lenovo", "HP", "Dell", "Apple", "MSI", "Samsung", "Huawei", "Xiaomi", "Другой"]),
-      field("diagonal", "Диагональ экрана", "sheet-single", ["11–12\"", "13–14\"", "15–16\"", "17\" и больше"]),
-      field("drive", "Тип накопителя", "sheet-single", ["SSD", "HDD", "SSD + HDD", "eMMC"]),
-      field("capacity", "Ёмкость накопителя", "sheet-single", ["до 256 ГБ", "256–512 ГБ", "512 ГБ – 1 ТБ", "1 ТБ и больше"]),
-      field("battery", "Время автономной работы", "sheet-single", ["до 4 ч", "4–8 ч", "8 ч и больше"]),
-      field("matrix", "Матрица экрана", "sheet-single", ["IPS", "TN", "VA", "OLED"]),
-      field("ram", "Оперативная память", "sheet-single", ["до 4 ГБ", "8 ГБ", "16 ГБ", "32 ГБ и больше"]),
-      field("resolution", "Разрешение экрана", "sheet-single", ["HD", "Full HD", "2K", "4K"]),
-      field("cpu", "Процессор", "sheet-single", ["Intel Celeron / Pentium", "Intel Core i3", "Intel Core i5", "Intel Core i7 / i9", "AMD Ryzen 3 / 5", "AMD Ryzen 7 / 9", "Apple M-series"]),
-      field("gpu", "Видеокарта", "sheet-single", ["Intel UHD / Iris Xe", "NVIDIA GTX", "NVIDIA RTX", "AMD Radeon", "Apple GPU"])
+      field("os","Операционная система","sheet-single",["Windows","macOS","Linux","Chrome OS","Без ОС"]),
+      field("ram_type","Тип оперативной памяти","sheet-single",["DDR3","DDR4","DDR5","LPDDR4/5"]),
+      field("gpu_type","Тип видеокарты","sheet-single",["Интегрированная","Дискретная"]),
+      field("gaming","Игровой ноутбук","chips",["Не важно","Да","Нет"]),
+      field("vendor","Производитель","sheet-multi",["Asus","Acer","Lenovo","HP","Dell","Apple","MSI","Samsung","Huawei","Xiaomi","Другой"]),
+      field("diagonal","Диагональ экрана","sheet-single",["11–12\"","13–14\"","15–16\"","17\" и больше"]),
+      field("drive","Тип накопителя","sheet-single",["SSD","HDD","SSD + HDD","eMMC"]),
+      field("capacity","Ёмкость накопителя","sheet-single",["до 256 ГБ","256–512 ГБ","512 ГБ – 1 ТБ","1 ТБ и больше"]),
+      field("battery","Время автономной работы","sheet-single",["до 4 ч","4–8 ч","8 ч и больше"]),
+      field("matrix","Матрица экрана","sheet-single",["IPS","TN","VA","OLED"]),
+      field("ram","Оперативная память","sheet-single",["до 4 ГБ","8 ГБ","16 ГБ","32 ГБ и больше"]),
+      field("resolution","Разрешение экрана","sheet-single",["HD","Full HD","2K","4K"]),
+      field("cpu","Процессор","sheet-single",["Intel Celeron / Pentium","Intel Core i3","Intel Core i5","Intel Core i7 / i9","AMD Ryzen 3 / 5","AMD Ryzen 7 / 9","Apple M-series"]),
+      field("gpu","Видеокарта","sheet-single",["Intel UHD / Iris Xe","NVIDIA GTX","NVIDIA RTX","AMD Radeon","Apple GPU"])
     ]
   };
-  function currentSchema() {
-    var specific = state.category ? SCHEMAS[state.category.id] : null;
+  var REGIONS = [
+    ["minsk","Минск",["Заводской","Ленинский","Московский","Октябрьский","Партизанский","Первомайский","Советский","Фрунзенский","Центральный"]],
+    ["brest","Брестская область",["Брест","Брестский район","Барановичи","Береза","Белоозёрск","Высокое","Ганцевичи","Городище","Давид-Городок","Дрогичин","Жабинка","Иваново","Ивацевичи","Каменец","Кобрин","Лунинец","Ляховичи","Малорита","Микашевичи","Пинск","Пружаны","Столин","Другие города"]],
+    ["gomel","Гомельская область",["Гомель","Мозырь","Речица","Жлобин","Светлогорск","Калинковичи","Добруш","Ветка","Чечерск","Буда-Кошелёво","Ельск","Наровля","Петриков","Хойники","Другие города"]],
+    ["grodno","Гродненская область",["Гродно","Лида","Слоним","Волковыск","Сморгонь","Ошмяны","Новогрудок","Мосты","Щучин","Берёзовка","Ивье","Дятлово","Кореличи","Другие города"]],
+    ["mogilev","Могилёвская область",["Могилёв","Бобруйск","Горки","Осиповичи","Кричев","Шклов","Быхов","Чаусы","Чериков","Климовичи","Костюковичи","Славгород","Хотимск","Другие города"]],
+    ["minsk_obl","Минская область",["Минский район","Борисов","Слуцк","Солигорск","Молодечно","Жодино","Вилейка","Дзержинск","Копыль","Клецк","Логойск","Любань","Марьина Горка","Несвиж","Старые Дороги","Столбцы","Узда","Фаниполь","Червень","Другие города"]],
+    ["vitebsk","Витебская область",["Витебск","Орша","Полоцк","Новополоцк","Поставы","Глубокое","Лепель","Сенно","Толочин","Чашники","Шумилино","Браслав","Верхнедвинск","Городок","Докшицы","Дубровно","Лиозно","Миоры","Россоны","Ушачи","Другие города"]]
+  ].map(function (r) { return { id:r[0], name:r[1], children:r[2] }; });
+  function regionById(id) { for (var i=0;i<REGIONS.length;i++) if (REGIONS[i].id===id) return REGIONS[i]; return null; }
+  function locationLabel(token) {
+    if (token === "all") return "Неважно";
+    var p = token.split(":");
+    if (p[0]==="ob") { var r = regionById(p[1]); return r ? r.name : token; }
+    return p.slice(2).join(":");
+  }
+
+  /* ---------- state ---------- */
+  var DEFAULT_STATE = { query:"", category:null, locations:["all"], priceFrom:"", priceTo:"", currency:"BYN", filters:{} };
+  var state = clone(DEFAULT_STATE);
+  var manualTheme = null, undoSnapshot = null, editingId = null;
+  try {
+    var saved = JSON.parse(localStorage.getItem("kufar-radar-v5") || "null");
+    if (saved && typeof saved === "object") Object.keys(DEFAULT_STATE).forEach(function (k) { if (saved[k] !== undefined) state[k] = saved[k]; });
+  } catch (e) {}
+  function persist() { try { localStorage.setItem("kufar-radar-v5", JSON.stringify(state)); } catch (e) {} }
+
+  var records = [];
+  var recordsStored = false;
+  try {
+    var rawRec = localStorage.getItem("kufar-radar-records");
+    if (rawRec !== null) { records = JSON.parse(rawRec) || []; recordsStored = true; }
+  } catch (e) {}
+  var pendingSync = 0;
+  try { pendingSync = +localStorage.getItem("kufar-radar-pending") || 0; } catch (e) {}
+  var view = { search:"", sort:"date", filter:"all", bulk:false, selected:[] };
+  try { var sv = JSON.parse(localStorage.getItem("kufar-radar-view") || "null"); if (sv) view = Object.assign(view, sv, { bulk:false, selected:[] }); } catch (e) {}
+  var recordsUndo = null;
+
+  function seedRecords() {
+    var now = Date.now();
+    function mk(id, name, catId, locs, pf, pt, filters, ageMin) {
+      var meta = CATEGORY_MAP[catId];
+      return {
+        id:id, name:name, active:true, created:now - ageMin*60000, updated:now - ageMin*60000,
+        lastCheck:now - Math.round(ageMin/3)*60000, newCount:0,
+        search:"", category:meta.name, categoryPath:meta.path, categoryId:catId,
+        locations:locs.map(function (t) { return { token:t, label:locationLabel(t) }; }),
+        priceFrom:pf, priceTo:pt, currency:"BYN", filters:filters
+      };
+    }
+    return [
+      mk("seed-nb", "Ноутбук для учёбы · Минск", "computers/0", ["ob:minsk"], "", "800",
+        { os:{label:"Операционная система", values:["Windows"]}, ram:{label:"Оперативная память", values:["8 ГБ","16 ГБ"]} }, 260),
+      mk("seed-iphone", "iPhone 12 · вся Беларусь", "phones/0", ["all"], "", "1200",
+        { vendor:{label:"Производитель", values:["Apple"]} }, 1500),
+      mk("seed-flat", "Двушка · Минск · до 90000", "realty/1", ["ob:minsk"], "", "90000",
+        { deal:{label:"Тип сделки", values:["Покупка"]}, rooms:{label:"Комнат", values:["2"]} }, 4300)
+    ];
+  }
+  if (!recordsStored) { records = seedRecords(); pendingSync = records.length; persistRecords(); }
+  function persistRecords() {
+    try {
+      localStorage.setItem("kufar-radar-records", JSON.stringify(records));
+      localStorage.setItem("kufar-radar-pending", String(pendingSync));
+      localStorage.setItem("kufar-radar-view", JSON.stringify({ search:view.search, sort:view.sort, filter:view.filter }));
+    } catch (e) {}
+  }
+  function markPending() { pendingSync++; persistRecords(); renderSyncButton(); }
+
+  function schemaFor(snapshot) {
+    var specific = snapshot.categoryId ? SCHEMAS[snapshot.categoryId] : (snapshot.category ? SCHEMAS[snapshot.category.id] : null);
     var out = specific ? specific.slice() : [];
     var used = {};
     out.forEach(function (f) { used[f.key] = true; });
     UNIVERSAL.forEach(function (f) { if (!used[f.key]) out.push(f); });
     return out;
   }
-  function findField(key) {
-    var sc = currentSchema();
-    for (var i = 0; i < sc.length; i++) if (sc[i].key === key) return sc[i];
-    return null;
-  }
-
-  var REGIONS = [
-    ["minsk", "Минск", ["Заводской", "Ленинский", "Московский", "Октябрьский", "Партизанский", "Первомайский", "Советский", "Фрунзенский", "Центральный"]],
-    ["brest", "Брестская область", ["Брест", "Брестский район", "Барановичи", "Береза", "Белоозёрск", "Высокое", "Ганцевичи", "Городище", "Давид-Городок", "Дрогичин", "Жабинка", "Иваново", "Ивацевичи", "Каменец", "Кобрин", "Лунинец", "Ляховичи", "Малорита", "Микашевичи", "Пинск", "Пружаны", "Столин", "Другие города"]],
-    ["gomel", "Гомельская область", ["Гомель", "Мозырь", "Речица", "Жлобин", "Светлогорск", "Калинковичи", "Добруш", "Ветка", "Чечерск", "Буда-Кошелёво", "Ельск", "Наровля", "Петриков", "Хойники", "Другие города"]],
-    ["grodno", "Гродненская область", ["Гродно", "Лида", "Слоним", "Волковыск", "Сморгонь", "Ошмяны", "Новогрудок", "Мосты", "Щучин", "Берёзовка", "Ивье", "Дятлово", "Кореличи", "Другие города"]],
-    ["mogilev", "Могилёвская область", ["Могилёв", "Бобруйск", "Горки", "Осиповичи", "Кричев", "Шклов", "Быхов", "Чаусы", "Чериков", "Климовичи", "Костюковичи", "Славгород", "Хотимск", "Другие города"]],
-    ["minsk_obl", "Минская область", ["Минский район", "Борисов", "Слуцк", "Солигорск", "Молодечно", "Жодино", "Вилейка", "Дзержинск", "Копыль", "Клецк", "Логойск", "Любань", "Марьина Горка", "Несвиж", "Старые Дороги", "Столбцы", "Узда", "Фаниполь", "Червень", "Другие города"]],
-    ["vitebsk", "Витебская область", ["Витебск", "Орша", "Полоцк", "Новополоцк", "Поставы", "Глубокое", "Лепель", "Сенно", "Толочин", "Чашники", "Шумилино", "Браслав", "Верхнедвинск", "Городок", "Докшицы", "Дубровно", "Лиозно", "Миоры", "Россоны", "Ушачи", "Другие города"]]
-  ].map(function (r) { return { id: r[0], name: r[1], children: r[2] }; });
-  function regionById(id) {
-    for (var i = 0; i < REGIONS.length; i++) if (REGIONS[i].id === id) return REGIONS[i];
-    return null;
-  }
-  function locationLabel(token) {
-    if (token === "all") return "Неважно";
-    var parts = token.split(":");
-    if (parts[0] === "ob") { var r = regionById(parts[1]); return r ? r.name : token; }
-    return parts.slice(2).join(":");
-  }
-
-  /* ================= state ================= */
-  var DEFAULT_STATE = { query: "", category: null, locations: ["all"], priceFrom: "", priceTo: "", currency: "BYN", filters: {} };
-  var state = clone(DEFAULT_STATE);
-  var manualTheme = null;
-  var undoSnapshot = null;
-  try {
-    var saved = JSON.parse(localStorage.getItem("kufar-radar-v4") || "null");
-    if (saved && typeof saved === "object") {
-      Object.keys(DEFAULT_STATE).forEach(function (k) { if (saved[k] !== undefined) state[k] = saved[k]; });
-    }
-  } catch (e) { /* приватный режим */ }
-  function persist() { try { localStorage.setItem("kufar-radar-v4", JSON.stringify(state)); } catch (e) {} }
-
+  function currentSchema() { return schemaFor(state); }
+  function findField(key) { var sc = currentSchema(); for (var i=0;i<sc.length;i++) if (sc[i].key===key) return sc[i]; return null; }
   function defaultFilters() {
     var out = {};
     currentSchema().forEach(function (f) {
-      if (f.type === "chips") out[f.key] = 0;
-      else if (f.type === "sheet-single") out[f.key] = -1;
-      else if (f.type === "range") out[f.key] = { from: "", to: "" };
-      else out[f.key] = [];
+      out[f.key] = f.type==="chips" ? 0 : f.type==="sheet-single" ? -1 : f.type==="range" ? {from:"",to:""} : [];
     });
     return out;
   }
   function ensureFilters() {
-    var have = state.filters || {};
-    var next = {};
+    var have = state.filters || {}, next = {};
     currentSchema().forEach(function (f) {
-      next[f.key] = have[f.key] !== undefined ? have[f.key] :
-        (f.type === "chips" ? 0 : f.type === "sheet-single" ? -1 : f.type === "range" ? { from: "", to: "" } : []);
+      next[f.key] = have[f.key] !== undefined ? have[f.key] : (f.type==="chips"?0:f.type==="sheet-single"?-1:f.type==="range"?{from:"",to:""}:[]);
     });
     state.filters = next;
   }
+  function filterValueText(f, value) {
+    if (value === undefined || value === null) return "";
+    if (f.type==="chips") return value > 0 ? f.options[value] : "";
+    if (f.type==="sheet-single") return value >= 0 ? f.options[value] : "";
+    if (f.type==="range") return (value.from || value.to) ? ("от " + (value.from||"…") + " до " + (value.to||"…")) : "";
+    if (value.length) return value.map(function (i) { return f.options[i]; }).join(", ");
+    return "";
+  }
 
-  /* ================= theme ================= */
+  /* ---------- theme ---------- */
   function applyTheme() {
     var scheme = (TG && TG.colorScheme) ? TG.colorScheme : (manualTheme || "dark");
     document.documentElement.setAttribute("data-theme", scheme);
-    var bg = scheme === "dark" ? "#0b100e" : "#f2f4f3";
+    var bg = scheme==="dark" ? "#0b100e" : "#f2f4f3";
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", bg);
     if (TG && TG.themeParams) {
@@ -595,15 +662,12 @@
       if (p.text_color) st.setProperty("--tx", p.text_color);
       if (p.hint_color) st.setProperty("--hn", p.hint_color);
     }
-    try {
-      if (TG && TG.setHeaderColor) TG.setHeaderColor(bg);
-      if (TG && TG.setBackgroundColor) TG.setBackgroundColor(bg);
-    } catch (e) {}
+    try { if (TG && TG.setHeaderColor) TG.setHeaderColor(bg); if (TG && TG.setBackgroundColor) TG.setBackgroundColor(bg); } catch (e) {}
   }
 
-  /* ================= navigation stack ================= */
+  /* ---------- navigation ---------- */
   var stack = [];
-  function topEntry() { return stack.length ? stack[stack.length - 1] : null; }
+  function topEntry() { return stack.length ? stack[stack.length-1] : null; }
   function syncNav() {
     document.body.classList.toggle("locked", stack.length > 0);
     try { if (TG && TG.BackButton) { if (stack.length) TG.BackButton.show(); else TG.BackButton.hide(); } } catch (e) {}
@@ -611,110 +675,168 @@
   function openPanel(title, depth, searchPlaceholder, footHtml) {
     var el = document.createElement("section");
     el.className = "panel";
-    el.setAttribute("role", "dialog");
-    el.setAttribute("aria-label", title);
+    el.setAttribute("role","dialog"); el.setAttribute("aria-label", title);
     var headLeft = depth > 0
       ? '<button class="iconbtn" data-action="nav-back" aria-label="Назад">' + iconBack() + '</button>'
       : '<button class="iconbtn" data-action="nav-close-all" aria-label="Закрыть">' + iconClose() + '</button>';
-    el.innerHTML =
-      '<div class="panelhead">' + headLeft + '<div class="title">' + esc(title) + '</div><span style="width:38px"></span></div>' +
+    el.innerHTML = '<div class="panelhead">' + headLeft + '<div class="title">' + esc(title) + '</div><span style="width:38px"></span></div>' +
       (searchPlaceholder ? '<div class="panelsearch"><div class="searchbox">' + iconSearch() + '<input class="panel-search-input" placeholder="' + esc(searchPlaceholder) + '" autocomplete="off"></div></div>' : '') +
-      '<div class="panellist anim"></div>' +
-      (footHtml ? '<div class="panelfoot">' + footHtml + '</div>' : '');
+      '<div class="panellist anim"></div>' + (footHtml ? '<div class="panelfoot">' + footHtml + '</div>' : '');
     byId("panels").appendChild(el);
-    void el.offsetWidth;
-    el.classList.add("in");
-    var entry = { el: el, kind: "panel", depth: depth, query: "", list: el.querySelector(".panellist"), refresh: null };
-    stack.push(entry);
-    syncNav();
-    if (searchPlaceholder) {
-      setTimeout(function () { var inp = el.querySelector(".panel-search-input"); if (inp) inp.focus({ preventScroll: true }); }, 420);
-    }
+    void el.offsetWidth; el.classList.add("in");
+    var entry = { el:el, kind:"panel", depth:depth, query:"", list:el.querySelector(".panellist"), refresh:null };
+    stack.push(entry); syncNav();
+    if (searchPlaceholder) setTimeout(function () { var i = el.querySelector(".panel-search-input"); if (i) i.focus({preventScroll:true}); }, 420);
     return entry;
   }
   function openSheet(title, searchPlaceholder, footHtml) {
     var wrap = document.createElement("div");
     wrap.className = "sheetwrap";
-    wrap.innerHTML =
-      '<div class="scrim" data-action="nav-close-all"></div>' +
-      '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
-      '<div class="grab"></div>' +
-      '<div class="sheethead"><div class="title">' + esc(title) + '</div><button class="iconbtn" data-action="nav-close-all" aria-label="Закрыть">' + iconClose() + '</button></div>' +
+    wrap.innerHTML = '<div class="scrim" data-action="nav-close-all"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+      '<div class="grab"></div><div class="sheethead"><div class="title">' + esc(title) + '</div><button class="iconbtn" data-action="nav-close-all" aria-label="Закрыть">' + iconClose() + '</button></div>' +
       (searchPlaceholder ? '<div class="panelsearch" style="padding:0 16px 8px"><div class="searchbox">' + iconSearch() + '<input class="panel-search-input" placeholder="' + esc(searchPlaceholder) + '" autocomplete="off"></div></div>' : '') +
-      '<div class="sheetbody anim"></div>' +
-      (footHtml ? '<div class="sheetfoot">' + footHtml + '</div>' : '') +
-      '</div>';
+      '<div class="sheetbody anim"></div>' + (footHtml ? '<div class="sheetfoot">' + footHtml + '</div>' : '') + '</div>';
     byId("sheets").appendChild(wrap);
-    void wrap.offsetWidth;
-    wrap.classList.add("in");
-    var entry = { el: wrap, kind: "sheet", query: "", list: wrap.querySelector(".sheetbody"), refresh: null };
-    stack.push(entry);
-    syncNav();
-    if (searchPlaceholder) {
-      setTimeout(function () { var inp = wrap.querySelector(".panel-search-input"); if (inp) inp.focus({ preventScroll: true }); }, 400);
-    }
+    void wrap.offsetWidth; wrap.classList.add("in");
+    var entry = { el:wrap, kind:"sheet", query:"", list:wrap.querySelector(".sheetbody"), refresh:null };
+    stack.push(entry); syncNav();
+    if (searchPlaceholder) setTimeout(function () { var i = wrap.querySelector(".panel-search-input"); if (i) i.focus({preventScroll:true}); }, 400);
     return entry;
   }
   function closeTop() {
-    var entry = stack.pop();
-    if (!entry) return;
+    var entry = stack.pop(); if (!entry) return;
     entry.el.classList.add("out");
     setTimeout(function () { if (entry.el.parentNode) entry.el.parentNode.removeChild(entry.el); }, 440);
-    syncNav();
-    haptic();
+    syncNav(); haptic();
   }
   function closeAll() {
-    var all = stack.slice();
-    stack = [];
-    all.forEach(function (entry) {
-      entry.el.classList.add("out");
-      setTimeout(function () { if (entry.el.parentNode) entry.el.parentNode.removeChild(entry.el); }, 440);
-    });
+    var all = stack.slice(); stack = [];
+    all.forEach(function (entry) { entry.el.classList.add("out"); setTimeout(function () { if (entry.el.parentNode) entry.el.parentNode.removeChild(entry.el); }, 440); });
     syncNav();
   }
-
-  /* ================= toasts ================= */
-  function toast(message, withUndo) {
+  function toast(message, undoAction) {
     var el = document.createElement("div");
     el.className = "toast";
-    el.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--gr)" stroke-width="2.4"><path d="m4.5 12.5 5 5 10-11"/></svg>' +
-      '<span class="msg">' + esc(message) + '</span>' +
-      (withUndo ? '<button data-action="undo-reset">ОТМЕНИТЬ</button>' : '');
+    el.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--gr)" stroke-width="2.4"><path d="m4.5 12.5 5 5 10-11"/></svg><span class="msg">' + esc(message) + '</span>' +
+      (undoAction ? '<button data-action="' + undoAction + '">ОТМЕНИТЬ</button>' : '');
     byId("toasts").appendChild(el);
-    setTimeout(function () {
-      el.classList.add("bye");
-      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
-    }, withUndo ? 5000 : 3200);
+    setTimeout(function () { el.classList.add("bye"); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320); }, undoAction ? 6000 : 3200);
   }
 
-  /* ================= main render ================= */
+  /* ---------- count ---------- */
+  function estimateFor(snapshot) {
+    var base = 6570000;
+    var catId = snapshot.categoryId || (snapshot.category && snapshot.category.id);
+    var topId = snapshot.categoryTop || (snapshot.category && snapshot.category.top);
+    if (catId) {
+      var leaf = {"realty/0":73,"realty/1":21000,"auto/0":56000,"auto/2":1000,"appliances/0":18000,"appliances/1":12000,"appliances/2":8000,"computers/0":8986,"phones/0":43120};
+      var tops = {realty:120000,auto:300000,appliances:60000,computers:40000,phones:50000};
+      base = leaf[catId] || tops[topId] || base;
+    }
+    var m = 1;
+    if (snapshot.search || snapshot.query) m *= 0.15 + (hash(snapshot.search || snapshot.query) % 20) / 100;
+    var locs = snapshot.locations || [];
+    var tokens = locs.length && typeof locs[0] === "object" ? locs.map(function (l) { return l.token; }) : locs;
+    if (!(tokens.length===1 && tokens[0]==="all")) {
+      var sum = 0; tokens.forEach(function (t) { sum += 0.06 + (hash(t) % 20) / 100; });
+      m *= Math.min(1, Math.max(0.03, sum));
+    }
+    if (snapshot.priceFrom) m *= 0.75;
+    if (snapshot.priceTo) m *= 0.6;
+    var filters = snapshot.filters || {};
+    Object.keys(filters).forEach(function (k) {
+      var v = filters[k];
+      var vals = v && v.values ? v.values : null;
+      if (vals) { if (vals.length) m *= Math.pow(0.82, vals.length); return; }
+      var f = null; schemaFor(snapshot).forEach(function (fd) { if (fd.key===k) f = fd; });
+      if (!f) return;
+      var text = filterValueText(f, v);
+      if (!text) return;
+      if (f.type==="chips" && v===0) return;
+      if (f.type==="range") m *= 0.7;
+      else if (f.type==="checks"||f.type==="sheet-multi"||f.type==="chips-multi") m *= Math.pow(0.82, v.length);
+      else m *= 0.45 + (hash(k+":"+text) % 50) / 100;
+    });
+    return Math.max(0, Math.round(base * m));
+  }
+  var shownCount = 0, countRaf = null, countTimer = null, liveCount = null, countReq = 0;
+  function buildQuery(snapshot) {
+    var parts = [];
+    if (snapshot.query) parts.push(snapshot.query);
+    if (snapshot.search) parts.push(snapshot.search);
+    var catName = snapshot.category ? snapshot.category.name : snapshot.categoryName;
+    if (catName && catName !== "Все категории") parts.push(catName);
+    var filters = snapshot.filters || {};
+    ["brand","vendor","type","rooms","body"].forEach(function (k) {
+      var v = filters[k];
+      if (v && v.values) parts.push(v.values.join(" "));
+    });
+    return parts.join(" ").trim();
+  }
+  function fetchLiveCount() {
+    var req = ++countReq;
+    var q = buildQuery(state);
+    fetch("/api/kufar?mode=count&q=" + encodeURIComponent(q))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (req !== countReq) return;
+        if (data && data.ok && typeof data.total === "number") {
+          liveCount = data.total;
+          byId("count-src").textContent = "Куфар";
+          byId("count-src").className = "src live";
+          tweenCount(liveCount);
+        } else throw new Error("bad");
+      })
+      .catch(function () {
+        if (req !== countReq) return;
+        liveCount = null;
+        byId("count-src").textContent = "оценка";
+        byId("count-src").className = "src est";
+        tweenCount(estimateFor(state));
+      });
+  }
+  function tweenCount(target) {
+    if (countRaf) cancelAnimationFrame(countRaf);
+    var from = shownCount, start = null;
+    function step(ts) {
+      if (start === null) start = ts;
+      var p = Math.min(1, (ts - start) / 600), e = 1 - Math.pow(1 - p, 3);
+      shownCount = Math.round(from + (target - from) * e);
+      byId("count-num").textContent = fmt(shownCount);
+      byId("go-button").textContent = "Показать " + fmt(shownCount);
+      if (p < 1) countRaf = requestAnimationFrame(step); else countRaf = null;
+    }
+    countRaf = requestAnimationFrame(step);
+  }
+  function recount(instant) {
+    if (instant) { shownCount = estimateFor(state); byId("count-num").textContent = fmt(shownCount); byId("go-button").textContent = "Показать " + fmt(shownCount); fetchLiveCount(); return; }
+    clearTimeout(countTimer);
+    byId("count-label").textContent = "Считаем…";
+    byId("count-num").innerHTML = '<span class="shimmer"></span>';
+    countTimer = setTimeout(function () {
+      byId("count-label").textContent = "Найдено объявлений";
+      tweenCount(estimateFor(state));
+      fetchLiveCount();
+    }, 340);
+  }
+
+  /* ---------- configurator render ---------- */
   function locationSummary() {
     var t = state.locations;
-    if (t.length === 1 && t[0] === "all") return "Неважно";
-    if (t.length === 1) return locationLabel(t[0]);
+    if (t.length===1 && t[0]==="all") return "Неважно";
+    if (t.length===1) return locationLabel(t[0]);
     return t.length + " локаций";
-  }
-  function filterValueText(f, value) {
-    if (f.type === "chips") return value > 0 ? f.options[value] : "";
-    if (f.type === "sheet-single") return value >= 0 ? f.options[value] : "";
-    if (f.type === "range") return (value.from || value.to) ? ("от " + (value.from || "…") + " до " + (value.to || "…")) : "";
-    if (value && value.length) return value.map(function (i) { return f.options[i]; }).join(", ");
-    return "";
   }
   function activeFilters() {
     var out = [];
-    currentSchema().forEach(function (f) {
-      var text = filterValueText(f, state.filters[f.key]);
-      if (text) out.push({ field: f, text: text });
-    });
+    currentSchema().forEach(function (f) { var t = filterValueText(f, state.filters[f.key]); if (t) out.push({ field:f, text:t }); });
     return out;
   }
   function renderSelectedChips() {
     var active = activeFilters();
     byId("selected-card").hidden = active.length === 0;
     byId("selected-chips").innerHTML = active.map(function (x) {
-      return '<button class="chip remove" data-action="clear-filter" data-key="' + x.field.key + '">' +
-        esc(x.field.label + ": " + x.text) + '<i>✕</i></button>';
+      return '<button class="chip remove" data-action="clear-filter" data-key="' + x.field.key + '">' + esc(x.field.label + ": " + x.text) + '<i>✕</i></button>';
     }).join("");
   }
   function renderFilterCards() {
@@ -722,25 +844,22 @@
     currentSchema().forEach(function (f) {
       var value = state.filters[f.key];
       html += '<div class="card"><div class="label">' + esc(f.label) + '</div>';
-      if (f.type === "chips" || f.type === "chips-multi") {
-        html += '<div class="chips">' + f.options.map(function (opt, i) {
-          var on = f.type === "chips" ? value === i : value.indexOf(i) > -1;
-          return '<button class="chip' + (on ? " on" : "") + '" data-action="chip" data-key="' + f.key + '" data-index="' + i + '">' + esc(opt) + '</button>';
+      if (f.type==="chips" || f.type==="chips-multi") {
+        html += '<div class="chips">' + f.options.map(function (opt,i) {
+          var on = f.type==="chips" ? value===i : value.indexOf(i)>-1;
+          return '<button class="chip' + (on?" on":"") + '" data-action="chip" data-key="' + f.key + '" data-index="' + i + '">' + esc(opt) + '</button>';
         }).join("") + '</div>';
-      } else if (f.type === "checks") {
-        html += f.options.map(function (opt, i) {
-          var on = value.indexOf(i) > -1;
-          return '<button class="check' + (on ? " on" : "") + '" data-action="check" data-key="' + f.key + '" data-index="' + i + '">' + checkBox(on) + esc(opt) + '</button>';
+      } else if (f.type==="checks") {
+        html += f.options.map(function (opt,i) {
+          var on = value.indexOf(i)>-1;
+          return '<button class="check' + (on?" on":"") + '" data-action="check" data-key="' + f.key + '" data-index="' + i + '">' + checkBox(on) + esc(opt) + '</button>';
         }).join("");
-      } else if (f.type === "sheet-single" || f.type === "sheet-multi") {
+      } else if (f.type==="sheet-single" || f.type==="sheet-multi") {
         var text = filterValueText(f, value);
-        html += '<button class="select' + (text ? " on" : "") + '" data-action="open-filter-sheet" data-key="' + f.key + '">' +
-          '<span class="grow">' + esc(text || (f.type === "sheet-multi" ? "Любое" : "Любой")) + '</span>' + CHEV_DOWN + '</button>';
-      } else if (f.type === "range") {
-        html += '<div class="range">' +
-          '<button data-action="open-range-sheet" data-key="' + f.key + '" data-part="from" class="' + (value.from ? "on" : "") + '"><span>' + esc(value.from || "от") + '</span>' + CHEV_DOWN + '</button>' +
-          '<button data-action="open-range-sheet" data-key="' + f.key + '" data-part="to" class="' + (value.to ? "on" : "") + '"><span>' + esc(value.to || "до") + '</span>' + CHEV_DOWN + '</button>' +
-          '</div>';
+        html += '<button class="select' + (text?" on":"") + '" data-action="open-filter-sheet" data-key="' + f.key + '"><span class="grow">' + esc(text || (f.type==="sheet-multi"?"Любое":"Любой")) + '</span>' + CHEV_DOWN + '</button>';
+      } else if (f.type==="range") {
+        html += '<div class="range"><button data-action="open-range-sheet" data-key="' + f.key + '" data-part="from" class="' + (value.from?"on":"") + '"><span>' + esc(value.from||"от") + '</span>' + CHEV_DOWN + '</button>' +
+          '<button data-action="open-range-sheet" data-key="' + f.key + '" data-part="to" class="' + (value.to?"on":"") + '"><span>' + esc(value.to||"до") + '</span>' + CHEV_DOWN + '</button></div>';
       }
       html += '</div>';
     });
@@ -754,207 +873,121 @@
     byId("location-select").className = "select" + (state.locations[0] !== "all" ? " on" : "");
     byId("price-from").value = state.priceFrom;
     byId("price-to").value = state.priceTo;
-    byId("currency-value").textContent = state.currency === "BYN" ? "Б" : (state.currency === "USD" ? "$" : "€");
+    byId("currency-value").textContent = state.currency==="BYN" ? "Б" : (state.currency==="USD" ? "$" : "€");
+    byId("edit-banner").hidden = !editingId;
+    if (editingId) {
+      var rec = recordById(editingId);
+      byId("edit-name").textContent = "Редактирование: " + (rec ? rec.name : "");
+    }
     renderSelectedChips();
     renderFilterCards();
   }
 
-  /* ================= live count ================= */
-  var shownCount = 0, countRaf = null, countTimer = null;
-  function factor(key, value) { return 0.45 + (hash(key + ":" + value) % 50) / 100; }
-  function computeCount() {
-    var base = 6570000;
-    if (state.category) {
-      var leaf = { "realty/0": 73, "realty/1": 21000, "auto/0": 56000, "auto/2": 1000, "appliances/0": 18000, "appliances/1": 12000, "appliances/2": 8000, "computers/0": 8986 };
-      var topBase = { realty: 120000, auto: 300000, appliances: 60000, computers: 40000, phones: 50000 };
-      base = leaf[state.category.id] || topBase[state.category.top] || base;
-    }
-    var m = 1;
-    if (state.query) m *= 0.15 + (hash(state.query) % 20) / 100;
-    if (!(state.locations.length === 1 && state.locations[0] === "all")) {
-      var sum = 0;
-      state.locations.forEach(function (t) { sum += 0.06 + (hash(t) % 20) / 100; });
-      m *= Math.min(1, Math.max(0.03, sum));
-    }
-    if (state.priceFrom) m *= 0.75;
-    if (state.priceTo) m *= 0.6;
-    currentSchema().forEach(function (f) {
-      var value = state.filters[f.key];
-      var text = filterValueText(f, value);
-      if (!text) return;
-      if (f.type === "chips" && value === 0) return;
-      if (f.type === "range") m *= 0.7;
-      else if (f.type === "checks" || f.type === "sheet-multi" || f.type === "chips-multi") m *= Math.pow(0.82, value.length);
-      else m *= factor(f.key, text);
-    });
-    return Math.max(0, Math.round(base * m));
-  }
-  function tweenCount(target) {
-    if (countRaf) cancelAnimationFrame(countRaf);
-    var from = shownCount, start = null;
-    function step(ts) {
-      if (start === null) start = ts;
-      var p = Math.min(1, (ts - start) / 600);
-      var eased = 1 - Math.pow(1 - p, 3);
-      shownCount = Math.round(from + (target - from) * eased);
-      byId("count-num").textContent = fmt(shownCount);
-      byId("go-button").textContent = "Показать " + fmt(shownCount) + " объявлений";
-      if (p < 1) countRaf = requestAnimationFrame(step); else countRaf = null;
-    }
-    countRaf = requestAnimationFrame(step);
-  }
-  function recount(instant) {
-    if (instant) {
-      shownCount = computeCount();
-      byId("count-num").textContent = fmt(shownCount);
-      byId("go-button").textContent = "Показать " + fmt(shownCount) + " объявлений";
-      return;
-    }
-    clearTimeout(countTimer);
-    byId("count-label").textContent = "Считаем…";
-    byId("count-num").innerHTML = '<span class="shimmer"></span>';
-    countTimer = setTimeout(function () {
-      byId("count-label").textContent = "Найдено объявлений";
-      tweenCount(computeCount());
-    }, 340);
-  }
-
-  /* ================= category browser ================= */
+  /* ---------- category / location browsers ---------- */
   function emptyState(title, subtitle) {
     return '<div class="empty"><b>' + esc(title) + '</b>' + esc(subtitle) + '<br><button data-action="clear-panel-search">Сбросить поиск</button></div>';
   }
   function openCategories(node, depth) {
-    var entry = openPanel(depth === 0 ? "Категории" : node.name, depth, "Найти категорию", "");
+    var entry = openPanel(depth===0 ? "Категории" : node.name, depth, "Найти категорию", "");
     entry.node = node;
-    entry.refresh = function (firstPaint) {
-      var q = entry.query.trim().toLowerCase();
-      var html = "", i = 0;
-      if (!firstPaint) entry.list.classList.remove("anim");
+    entry.refresh = function (first) {
+      var q = entry.query.trim().toLowerCase(), html = "", i = 0;
+      if (!first) entry.list.classList.remove("anim");
       function row(id, name, action, hint) {
-        return '<button class="row" style="--i:' + (i++ % 12) + '" data-action="' + action + '" data-id="' + id + '">' +
-          '<span class="name">' + esc(name) + (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</span>' + CHEV_RIGHT + '</button>';
+        return '<button class="row" style="--i:' + (i++%12) + '" data-action="' + action + '" data-id="' + id + '"><span class="name">' + esc(name) + (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</span>' + CHEV_RIGHT + '</button>';
       }
       if (q) {
         var pool = [];
         CATEGORIES.forEach(function (top) {
-          if (!top.children.length) pool.push({ id: top.id, name: top.name, path: [top.name] });
-          top.children.forEach(function (child) { pool.push({ id: child.id, name: child.name, path: [top.name, child.name] }); });
+          if (!top.children.length) pool.push({ id:top.id, name:top.name, path:[top.name] });
+          top.children.forEach(function (c) { pool.push({ id:c.id, name:c.name, path:[top.name, c.name] }); });
         });
-        var hits = pool.filter(function (x) {
-          return x.name.toLowerCase().indexOf(q) > -1 || x.path.join(" ").toLowerCase().indexOf(q) > -1;
-        });
-        html = hits.length
-          ? hits.map(function (x) { return row(x.id, x.name, "pick-category", x.path.slice(0, -1).join(" › ")); }).join("")
-          : emptyState("Ничего не найдено", "по запросу «" + entry.query + "»");
-      } else if (depth === 0) {
-        CATEGORIES.forEach(function (top) {
-          html += row(top.id, top.name, top.children.length ? "open-category-node" : "pick-category", top.note);
-        });
+        var hits = pool.filter(function (x) { return x.name.toLowerCase().indexOf(q)>-1 || x.path.join(" ").toLowerCase().indexOf(q)>-1; });
+        html = hits.length ? hits.map(function (x) { return row(x.id, x.name, "pick-category", x.path.slice(0,-1).join(" › ")); }).join("") : emptyState("Ничего не найдено", "по запросу «" + entry.query + "»");
+      } else if (depth===0) {
+        CATEGORIES.forEach(function (top) { html += row(top.id, top.name, top.children.length ? "open-category-node" : "pick-category", top.note); });
       } else {
         html += '<button class="row green" style="--i:0" data-action="pick-category" data-id="' + node.id + '"><span class="name">Все объявления категории</span></button>';
-        node.children.forEach(function (child) { html += row(child.id, child.name, "pick-category", ""); });
+        node.children.forEach(function (c) { html += row(c.id, c.name, "pick-category", ""); });
       }
       entry.list.innerHTML = html;
     };
     entry.refresh(true);
   }
   function pickCategory(id) {
-    var meta = CATEGORY_MAP[id];
-    if (!meta) return;
-    state.category = { id: id, name: meta.name, top: meta.top, path: meta.path };
+    var meta = CATEGORY_MAP[id]; if (!meta) return;
+    state.category = { id:id, name:meta.name, top:meta.top, path:meta.path };
     state.filters = defaultFilters();
-    closeAll();
-    updateMain();
-    recount();
-    persist();
-    haptic("sel");
+    closeAll(); updateMain(); recount(); persist(); haptic("sel");
   }
-
-  /* ================= location browser ================= */
   function openLocations(node, depth) {
-    var entry = openPanel(depth === 0 ? "Местоположение" : node.name, depth, "Введите город",
+    var entry = openPanel(depth===0 ? "Местоположение" : node.name, depth, "Введите город",
       '<button class="clear" data-action="locations-clear">Очистить</button><button class="apply" data-action="locations-apply">Применить</button>');
     entry.node = node;
     entry.draft = state.locations.slice();
-    function has(token) { return entry.draft.indexOf(token) > -1; }
-    entry.refresh = function (firstPaint) {
-      var q = entry.query.trim().toLowerCase();
-      var html = "", i = 0;
-      if (!firstPaint) entry.list.classList.remove("anim");
+    function has(t) { return entry.draft.indexOf(t) > -1; }
+    entry.refresh = function (first) {
+      var q = entry.query.trim().toLowerCase(), html = "", i = 0;
+      if (!first) entry.list.classList.remove("anim");
       function checkRow(token, label, hint) {
         var on = has(token);
-        return '<button class="row" style="--i:' + (i++ % 12) + '" data-action="location-toggle" data-token="' + esc(token) + '">' +
-          '<span class="name">' + esc(label) + (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</span>' + checkBox(on) + '</button>';
+        return '<button class="row" style="--i:' + (i++%12) + '" data-action="location-toggle" data-token="' + esc(token) + '"><span class="name">' + esc(label) + (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</span>' + checkBox(on) + '</button>';
       }
-      function openRow(id, label) {
-        return '<button class="row" style="--i:' + (i++ % 12) + '" data-action="open-region-node" data-id="' + id + '"><span class="name">' + esc(label) + '</span>' + CHEV_RIGHT + '</button>';
-      }
+      function openRow(id, label) { return '<button class="row" style="--i:' + (i++%12) + '" data-action="open-region-node" data-id="' + id + '"><span class="name">' + esc(label) + '</span>' + CHEV_RIGHT + '</button>'; }
       if (q) {
         var hits = [];
-        if ("неважно вся беларусь".indexOf(q) > -1) hits.push({ token: "all", label: "Вся Беларусь", hint: "" });
+        if ("неважно вся беларусь".indexOf(q) > -1) hits.push({ token:"all", label:"Вся Беларусь", hint:"" });
         REGIONS.forEach(function (r) {
-          if (r.name.toLowerCase().indexOf(q) > -1) hits.push({ token: "ob:" + r.id, label: "Вся " + r.name.toLowerCase(), hint: "" });
-          r.children.forEach(function (city) {
-            if (city.toLowerCase().indexOf(q) > -1) hits.push({ token: "ci:" + r.id + ":" + city, label: city, hint: r.name });
-          });
+          if (r.name.toLowerCase().indexOf(q) > -1) hits.push({ token:"ob:"+r.id, label:"Вся " + r.name.toLowerCase(), hint:"" });
+          r.children.forEach(function (c) { if (c.toLowerCase().indexOf(q) > -1) hits.push({ token:"ci:"+r.id+":"+c, label:c, hint:r.name }); });
         });
-        html = hits.length
-          ? hits.map(function (x) { return checkRow(x.token, x.label, x.hint); }).join("")
-          : emptyState("Ничего не найдено", "по запросу «" + entry.query + "»");
-      } else if (depth === 0) {
+        html = hits.length ? hits.map(function (x) { return checkRow(x.token, x.label, x.hint); }).join("") : emptyState("Ничего не найдено", "по запросу «" + entry.query + "»");
+      } else if (depth===0) {
         html += checkRow("all", "Вся Беларусь", "");
-        REGIONS.forEach(function (r) { html += openRow(r.id, r.id === "minsk" ? "Минск" : r.name); });
+        REGIONS.forEach(function (r) { html += openRow(r.id, r.id==="minsk" ? "Минск" : r.name); });
       } else {
-        html += checkRow("ob:" + node.id, "Вся " + (node.id === "minsk" ? "Минск" : node.name.toLowerCase()), "");
-        node.children.forEach(function (city) { html += checkRow("ci:" + node.id + ":" + city, city, ""); });
+        html += checkRow("ob:"+node.id, "Вся " + (node.id==="minsk" ? "Минск" : node.name.toLowerCase()), "");
+        node.children.forEach(function (c) { html += checkRow("ci:"+node.id+":"+c, c, ""); });
       }
       entry.list.innerHTML = html;
     };
     entry.toggle = function (token) {
       var draft = entry.draft;
-      if (token === "all") { entry.draft = ["all"]; entry.refresh(); return; }
+      if (token==="all") { entry.draft = ["all"]; entry.refresh(); return; }
       draft = draft.filter(function (t) { return t !== "all"; });
-      var parts = token.split(":");
-      if (parts[0] === "ob") {
-        draft = draft.filter(function (t) { return t.indexOf("ci:" + parts[1] + ":") !== 0; });
-        var idx = draft.indexOf(token);
-        if (idx > -1) draft.splice(idx, 1); else draft.push(token);
+      var p = token.split(":");
+      if (p[0]==="ob") {
+        draft = draft.filter(function (t) { return t.indexOf("ci:"+p[1]+":") !== 0; });
+        var i = draft.indexOf(token); if (i>-1) draft.splice(i,1); else draft.push(token);
       } else {
-        draft = draft.filter(function (t) { return t !== "ob:" + parts[1]; });
-        var idx2 = draft.indexOf(token);
-        if (idx2 > -1) draft.splice(idx2, 1); else draft.push(token);
+        draft = draft.filter(function (t) { return t !== "ob:"+p[1]; });
+        var j = draft.indexOf(token); if (j>-1) draft.splice(j,1); else draft.push(token);
       }
       if (!draft.length) draft = ["all"];
-      entry.draft = draft;
-      entry.refresh();
-      haptic();
+      entry.draft = draft; entry.refresh(); haptic();
     };
     entry.refresh(true);
   }
 
-  /* ================= filter sheets ================= */
+  /* ---------- filter sheets ---------- */
   function openFilterSheet(f) {
     var multi = f.type === "sheet-multi";
-    var entry = openSheet(f.label, (multi || f.options.length > 8) ? "Введите название" : null,
+    var entry = openSheet(f.label, (multi || f.options.length>8) ? "Введите название" : null,
       multi ? '<button class="clear" data-action="sheet-multi-clear">Очистить</button><button class="apply" data-action="sheet-multi-apply">Применить</button>' : "");
     entry.field = f;
-    entry.selection = multi ? (state.filters[f.key] || []).slice() : [];
-    entry.refresh = function (firstPaint) {
-      var q = entry.query.trim().toLowerCase();
-      var html = "", i = 0;
-      if (!firstPaint) entry.list.classList.remove("anim");
-      var options = f.options.map(function (opt, idx) { return { opt: opt, idx: idx }; })
-        .filter(function (x) { return !q || x.opt.toLowerCase().indexOf(q) > -1; });
-      if (!options.length) html = emptyState("Ничего не найдено", "по запросу «" + entry.query + "»");
-      options.forEach(function (x) {
+    entry.selection = multi ? (state.filters[f.key]||[]).slice() : [];
+    entry.refresh = function (first) {
+      var q = entry.query.trim().toLowerCase(), html = "", i = 0;
+      if (!first) entry.list.classList.remove("anim");
+      var opts = f.options.map(function (o,idx) { return {o:o,idx:idx}; }).filter(function (x) { return !q || x.o.toLowerCase().indexOf(q)>-1; });
+      if (!opts.length) html = emptyState("Ничего не найдено", "по запросу «" + entry.query + "»");
+      opts.forEach(function (x) {
         if (multi) {
           var on = entry.selection.indexOf(x.idx) > -1;
-          html += '<button class="row" style="--i:' + (i++ % 12) + '" data-action="sheet-multi-toggle" data-index="' + x.idx + '"><span class="name">' + esc(x.opt) + '</span>' + checkBox(on) + '</button>';
+          html += '<button class="row" style="--i:' + (i++%12) + '" data-action="sheet-multi-toggle" data-index="' + x.idx + '"><span class="name">' + esc(x.o) + '</span>' + checkBox(on) + '</button>';
         } else {
-          var selected = state.filters[f.key] === x.idx;
-          html += '<button class="row" style="--i:' + (i++ % 12) + '" data-action="sheet-single-set" data-index="' + x.idx + '">' +
-            '<span class="name" style="' + (selected ? "color:var(--gr);font-weight:700" : "") + '">' + esc(x.opt) + '</span>' +
-            (selected ? CHECK_GREEN : RADIO_EMPTY) + '</button>';
+          var sel = state.filters[f.key] === x.idx;
+          html += '<button class="row" style="--i:' + (i++%12) + '" data-action="sheet-single-set" data-index="' + x.idx + '"><span class="name" style="' + (sel?"color:var(--gr);font-weight:700":"") + '">' + esc(x.o) + '</span>' + (sel?CHECK_GREEN:RADIO_EMPTY) + '</button>';
         }
       });
       entry.list.innerHTML = html;
@@ -962,20 +995,16 @@
     entry.refresh(true);
   }
   function openRangeSheet(f, part) {
-    var entry = openSheet(f.label + " — " + (part === "from" ? "от" : "до"), f.options.length > 10 ? "Поиск" : null, "");
-    entry.field = f;
-    entry.part = part;
-    entry.refresh = function (firstPaint) {
-      var q = entry.query.trim().toLowerCase();
-      var html = "", i = 0;
-      if (!firstPaint) entry.list.classList.remove("anim");
-      var current = (state.filters[f.key] || {})[part];
-      html += '<button class="row" style="--i:0" data-action="range-set" data-value="">' +
-        '<span class="name" style="' + (!current ? "color:var(--gr);font-weight:700" : "") + '">Не важно</span>' + (!current ? CHECK_GREEN : "") + '</button>';
-      f.options.filter(function (opt) { return !q || opt.toLowerCase().indexOf(q) > -1; }).forEach(function (opt) {
-        var on = current === opt;
-        html += '<button class="row" style="--i:' + (i++ % 12) + '" data-action="range-set" data-value="' + esc(opt) + '">' +
-          '<span class="name" style="' + (on ? "color:var(--gr);font-weight:700" : "") + '">' + esc(opt) + '</span>' + (on ? CHECK_GREEN : "") + '</button>';
+    var entry = openSheet(f.label + " — " + (part==="from"?"от":"до"), f.options.length>10 ? "Поиск" : null, "");
+    entry.field = f; entry.part = part;
+    entry.refresh = function (first) {
+      var q = entry.query.trim().toLowerCase(), html = "", i = 0;
+      if (!first) entry.list.classList.remove("anim");
+      var current = (state.filters[f.key]||{})[part];
+      html += '<button class="row" style="--i:0" data-action="range-set" data-value=""><span class="name" style="' + (!current?"color:var(--gr);font-weight:700":"") + '">Не важно</span>' + (!current?CHECK_GREEN:"") + '</button>';
+      f.options.filter(function (o) { return !q || o.toLowerCase().indexOf(q)>-1; }).forEach(function (o) {
+        var on = current === o;
+        html += '<button class="row" style="--i:' + (i++%12) + '" data-action="range-set" data-value="' + esc(o) + '"><span class="name" style="' + (on?"color:var(--gr);font-weight:700":"") + '">' + esc(o) + '</span>' + (on?CHECK_GREEN:"") + '</button>';
       });
       entry.list.innerHTML = html;
     };
@@ -984,228 +1013,419 @@
   function openCurrencySheet() {
     var entry = openSheet("Валюта", null, "");
     entry.refresh = function () {
-      entry.list.innerHTML = ["BYN", "USD", "EUR"].map(function (code) {
-        var on = state.currency === code;
-        return '<button class="row" data-action="currency-set" data-value="' + code + '">' +
-          '<span class="name" style="' + (on ? "color:var(--gr);font-weight:700" : "") + '">' + code + '</span>' + (on ? CHECK_GREEN : "") + '</button>';
+      entry.list.innerHTML = ["BYN","USD","EUR"].map(function (c) {
+        var on = state.currency === c;
+        return '<button class="row" data-action="currency-set" data-value="' + c + '"><span class="name" style="' + (on?"color:var(--gr);font-weight:700":"") + '">' + c + '</span>' + (on?CHECK_GREEN:"") + '</button>';
       }).join("");
     };
     entry.refresh(true);
   }
 
-  /* ================= save / payload ================= */
-  function buildPayload() {
-    var filters = {};
-    currentSchema().forEach(function (f) {
-      var text = filterValueText(f, state.filters[f.key]);
-      if (text) filters[f.key] = { label: f.label, values: text.split(", ") };
-    });
-    return {
-      search: state.query,
-      category: state.category ? state.category.name : "Все категории",
-      categoryPath: state.category ? state.category.path : [],
-      location: locationSummary(),
-      locations: state.locations.map(function (t) { return { token: t, label: locationLabel(t) }; }),
-      priceFrom: state.priceFrom,
-      priceTo: state.priceTo,
-      currency: state.currency,
-      filters: filters,
-      name: (state.query || (state.category && state.category.name) || "Все категории") + " · " + locationSummary(),
-      ts: Date.now()
+  /* ---------- preview ---------- */
+  function openPreview() {
+    var entry = openSheet("Выдача Куфара", null, '<button class="apply" data-action="preview-retry">Обновить</button>');
+    entry.load = function () {
+      entry.list.innerHTML = '<div class="skel"><div class="a"></div><div class="b"><i></i><i></i></div></div>'.repeat(4);
+      var q = buildQuery(state);
+      fetch("/api/kufar?mode=preview&q=" + encodeURIComponent(q))
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data || !data.ok) throw new Error("bad");
+          if (!data.ads.length) { entry.list.innerHTML = emptyState("Пусто", "по запросу «" + (q||"все объявления") + "»"); return; }
+          entry.list.innerHTML = data.ads.map(function (ad, i) {
+            var img = ad.image ? '<img src="' + esc(ad.image) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=noimg>нет фото</div>\'">' : '<div class="noimg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 5-5 3 3 3-3 3 3"/></svg></div>';
+            return '<div class="adcard" style="--i:' + i + '">' + img + '<div class="body"><div class="subj">' + esc(ad.subject) + '</div>' +
+              '<div class="price">' + (ad.price ? fmt(Math.round(ad.price)) + " BYN" : "Договорная") + '</div>' +
+              '<div class="reg">' + esc(ad.region || "Беларусь") + '</div>' +
+              '<a href="' + esc(ad.url) + '" target="_blank" rel="noopener">Открыть на Куфаре ↗</a></div></div>';
+          }).join("");
+        })
+        .catch(function () {
+          entry.list.innerHTML = emptyState("Куфар не ответил", "прокси недоступен или сеть离线".replace("离线","офлайн") + " — оценка снизу остаётся рабочей") ;
+        });
     };
-  }
-  var lastPayloadJson = "";
-  function saveSearch() {
-    var payload = buildPayload();
-    lastPayloadJson = JSON.stringify(payload);
-    haptic("ok");
-    if (TG && TG.initData) {
-      try { TG.sendData(lastPayloadJson); TG.close(); return; } catch (e) { /* fallthrough to demo */ }
-    }
-    var entry = openSheet("Поиск готов", null, '<button class="apply" data-action="copy-json">Скопировать JSON</button>');
-    entry.list.innerHTML =
-      '<div class="sumrow"><span class="k">Запрос</span><span class="v">' + esc(payload.search || "—") + '</span></div>' +
-      '<div class="sumrow"><span class="k">Категория</span><span class="v">' + esc(payload.category) + '</span></div>' +
-      '<div class="sumrow"><span class="k">Регион</span><span class="v">' + esc(payload.location) + '</span></div>' +
-      '<div class="sumrow"><span class="k">Цена</span><span class="v">' + esc((payload.priceFrom || "0") + " – " + (payload.priceTo || "∞") + " " + payload.currency) + '</span></div>' +
-      '<div class="sumrow"><span class="k">Фильтров</span><span class="v">' + Object.keys(payload.filters).length + '</span></div>' +
-      '<pre class="json">' + esc(lastPayloadJson) + '</pre>';
-  }
-  function copyJson() {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(lastPayloadJson).then(function () { toast("JSON скопирован"); }, function () { toast("Не удалось скопировать"); });
-    } else {
-      var ta = document.createElement("textarea");
-      ta.value = lastPayloadJson;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); toast("JSON скопирован"); } catch (e) { toast("Скопируйте вручную"); }
-      document.body.removeChild(ta);
-    }
+    entry.load();
   }
 
-  /* ================= events ================= */
+  /* ---------- records manager ---------- */
+  function recordById(id) { for (var i=0;i<records.length;i++) if (records[i].id===id) return records[i]; return null; }
+  function visibleRecords() {
+    var q = view.search.trim().toLowerCase();
+    var list = records.filter(function (r) {
+      if (view.filter==="active" && !r.active) return false;
+      if (view.filter==="paused" && r.active) return false;
+      if (q && (r.name + " " + (r.category||"") + " " + (r.search||"")).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    list.sort(function (a,b) {
+      if (view.sort==="name") return a.name.localeCompare(b.name, "ru");
+      if (view.sort==="active") return (b.active?1:0) - (a.active?1:0) || b.updated - a.updated;
+      if (view.sort==="count") return estimateFor(b) - estimateFor(a);
+      return b.updated - a.updated;
+    });
+    return list;
+  }
+  function recordChips(r) {
+    var chips = [];
+    if (r.priceFrom || r.priceTo) chips.push((r.priceFrom||"0") + " – " + (r.priceTo||"∞") + " " + (r.currency||"BYN"));
+    var filters = r.filters || {};
+    Object.keys(filters).slice(0,3).forEach(function (k) {
+      var v = filters[k];
+      if (v && v.values && v.values.length) chips.push(v.values.join(", "));
+    });
+    return chips.slice(0,4).map(function (c) { return '<span class="chip small">' + esc(c) + '</span>'; }).join("");
+  }
+  function renderManager() {
+    byId("tab-count").textContent = records.length;
+    byId("manager-search").value = view.search;
+    byId("sort-btn").className = "toolbtn" + (view.sort!=="date" ? " on" : "");
+    byId("bulk-btn").className = "toolbtn" + (view.bulk ? " on" : "");
+    var mf = byId("manager-filters").querySelectorAll("[data-value]");
+    for (var i=0;i<mf.length;i++) mf[i].className = "chip small" + (mf[i].getAttribute("data-value")===view.filter ? " on" : "");
+    var list = visibleRecords();
+    if (!list.length) {
+      byId("records-list").innerHTML = emptyState(records.length ? "Ничего не найдено" : "Поисков пока нет", records.length ? "по текущему фильтру" : "создай первый во вкладке «Новый поиск»");
+    } else {
+      byId("records-list").innerHTML = list.map(function (r, i) {
+        var sel = view.selected.indexOf(r.id) > -1;
+        return '<article class="rcard" style="--i:' + (i%8) + '" draggable="true" data-id="' + r.id + '">' +
+          '<div class="rhead"><span class="dot' + (r.active?"":" paused") + '"></span>' +
+          '<button class="rname" data-action="open-detail" data-id="' + r.id + '">' + esc(r.name) + '</button>' +
+          (view.bulk ? '<button class="iconbtn" data-action="bulk-toggle" data-id="' + r.id + '" aria-label="Выбрать">' + checkBox(sel) + '</button>' : '<span class="grip" title="Перетащи для порядка"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01"/></svg></span>') +
+          '</div>' +
+          '<div class="rmeta">' + esc((r.categoryPath||[]).join(" › ") || r.category || "Все категории") + " · " + esc(locationSummaryFor(r)) + '</div>' +
+          '<div class="chips">' + recordChips(r) + '</div>' +
+          '<div class="rfoot"><span>' + ago(r.lastCheck) + (r.active ? "" : " · на паузе") + '</span><span class="rcount">~' + fmt(estimateFor(r)) + '</span></div>' +
+          '</article>';
+      }).join("");
+    }
+    byId("bulk-bar").hidden = !view.bulk;
+    byId("bulk-count").textContent = view.selected.length + " выбрано";
+    renderSyncButton();
+  }
+  function locationSummaryFor(r) {
+    var locs = r.locations || [];
+    if (!locs.length || (locs.length===1 && locs[0].token==="all")) return "Неважно";
+    if (locs.length===1) return locs[0].label;
+    return locs.length + " локаций";
+  }
+  function renderSyncButton() {
+    var btn = byId("sync-btn");
+    if (pendingSync > 0) { btn.className = "syncbtn"; btn.textContent = "Синхронизировать с ботом (" + pendingSync + ")"; }
+    else { btn.className = "syncbtn idle"; btn.textContent = "Бот синхронизирован"; }
+  }
+  function openDetail(id) {
+    var r = recordById(id); if (!r) return;
+    var entry = openSheet(r.name, null, "");
+    var rows = [
+      ["Категория", (r.categoryPath||[]).join(" › ") || r.category || "Все категории"],
+      ["Регион", locationSummaryFor(r)],
+      ["Запрос", r.search || "—"],
+      ["Цена", (r.priceFrom||"0") + " – " + (r.priceTo||"∞") + " " + (r.currency||"BYN")],
+      ["Состояние", r.active ? "активен" : "на паузе"],
+      ["Создан", new Date(r.created).toLocaleString("ru-RU")],
+      ["Проверен", ago(r.lastCheck)]
+    ];
+    var filters = r.filters || {};
+    Object.keys(filters).forEach(function (k) { rows.push([filters[k].label, (filters[k].values||[]).join(", ")]); });
+    entry.list.innerHTML = rows.map(function (x) { return '<div class="sumrow"><span class="k">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span></div>'; }).join("") +
+      '<div class="drawer-actions">' +
+      '<button data-action="record-edit" data-id="' + r.id + '">Редактировать</button>' +
+      '<button data-action="record-pause" data-id="' + r.id + '">' + (r.active ? "Пауза" : "Возобновить") + '</button>' +
+      '<button data-action="record-duplicate" data-id="' + r.id + '">Дублировать</button>' +
+      '<button data-action="record-preview" data-id="' + r.id + '">Предпросмотр</button>' +
+      '<button data-action="record-up" data-id="' + r.id + '">↑ Выше</button>' +
+      '<button data-action="record-down" data-id="' + r.id + '">↓ Ниже</button>' +
+      '<button class="danger wide" data-action="record-delete" data-id="' + r.id + '">Удалить поиск</button>' +
+      '</div>';
+  }
+  function snapshotToState(r) {
+    state.query = r.search || "";
+    state.category = r.categoryId && CATEGORY_MAP[r.categoryId] ? { id:r.categoryId, name:CATEGORY_MAP[r.categoryId].name, top:CATEGORY_MAP[r.categoryId].top, path:CATEGORY_MAP[r.categoryId].path } : null;
+    state.locations = (r.locations||[]).map(function (l) { return l.token; });
+    if (!state.locations.length) state.locations = ["all"];
+    state.priceFrom = r.priceFrom || ""; state.priceTo = r.priceTo || ""; state.currency = r.currency || "BYN";
+    state.filters = {};
+    var sc = schemaFor({ categoryId:r.categoryId });
+    sc.forEach(function (f) {
+      var stored = (r.filters||{})[f.key];
+      if (!stored || !stored.values || !stored.values.length) {
+        state.filters[f.key] = f.type==="chips"?0:f.type==="sheet-single"?-1:f.type==="range"?{from:"",to:""}:[];
+        return;
+      }
+      if (f.type==="chips") { var i = f.options.indexOf(stored.values[0]); state.filters[f.key] = i>-1?i:0; }
+      else if (f.type==="sheet-single") { var j = f.options.indexOf(stored.values[0]); state.filters[f.key] = j>-1?j:-1; }
+      else if (f.type==="range") {
+        var from = "", to = "";
+        stored.values.forEach(function (v) { if (v.indexOf("от ")===0) from = v.slice(3); if (v.indexOf("до ")===0) to = v.slice(3); });
+        state.filters[f.key] = { from:from==="…"?"":from, to:to==="…"?"":to };
+      } else {
+        state.filters[f.key] = stored.values.map(function (v) { return f.options.indexOf(v); }).filter(function (i) { return i>-1; });
+      }
+    });
+  }
+  function stateToRecord(name) {
+    var filters = {};
+    currentSchema().forEach(function (f) { var t = filterValueText(f, state.filters[f.key]); if (t) filters[f.key] = { label:f.label, values:t.split(", ") }; });
+    return {
+      search:state.query,
+      category:state.category ? state.category.name : "Все категории",
+      categoryPath:state.category ? state.category.path : [],
+      categoryId:state.category ? state.category.id : null,
+      categoryTop:state.category ? state.category.top : null,
+      locations:state.locations.map(function (t) { return { token:t, label:locationLabel(t) }; }),
+      priceFrom:state.priceFrom, priceTo:state.priceTo, currency:state.currency,
+      filters:filters, name:name
+    };
+  }
+  function saveSearch() {
+    var base = stateToRecord((state.query || (state.category && state.category.name) || "Все категории") + " · " + locationSummary());
+    var now = Date.now();
+    if (editingId) {
+      var rec = recordById(editingId);
+      if (rec) { Object.assign(rec, base, { updated:now }); }
+      editingId = null;
+    } else {
+      base.id = "s" + now.toString(36) + Math.floor(Math.random()*1e4).toString(36);
+      base.active = true; base.created = now; base.updated = now; base.lastCheck = null; base.newCount = 0;
+      records.unshift(base);
+    }
+    markPending();
+    updateMain(); renderManager(); persist();
+    haptic("ok");
+    syncToBot(base.id);
+  }
+  function syncToBot(focusId) {
+    var payload = { action:"sync", searches:records, focus:focusId || null };
+    var json = JSON.stringify(payload);
+    if (TG && TG.initData) {
+      try { TG.sendData(json); pendingSync = 0; persistRecords(); TG.close(); return; } catch (e) {}
+    }
+    pendingSync = 0; persistRecords(); renderSyncButton();
+    var entry = openSheet("Синхронизация", null, '<button class="apply" data-action="copy-json">Скопировать JSON</button>');
+    window.__lastJson = json;
+    entry.list.innerHTML = '<div class="sumrow"><span class="k">Поисков</span><span class="v">' + records.length + '</span></div>' +
+      '<div class="sumrow"><span class="k">Активных</span><span class="v">' + records.filter(function (r) { return r.active; }).length + '</span></div>' +
+      '<pre class="json">' + esc(json) + '</pre>';
+    toast("Вне Telegram: JSON готов к отправке");
+  }
+  function deleteRecords(ids) {
+    recordsUndo = clone(records);
+    records = records.filter(function (r) { return ids.indexOf(r.id) === -1; });
+    view.selected = [];
+    markPending(); renderManager();
+    toast(ids.length > 1 ? "Удалено: " + ids.length : "Поиск удалён", "undo-records");
+    haptic();
+  }
+  function setPaused(ids, paused) {
+    records.forEach(function (r) { if (ids.indexOf(r.id) > -1) { r.active = !paused; r.updated = Date.now(); } });
+    markPending(); renderManager();
+    toast(paused ? "На паузе: " + ids.length : "Возобновлено: " + ids.length);
+    haptic("sel");
+  }
+  function moveRecord(id, dir) {
+    var i = records.findIndex(function (r) { return r.id===id; });
+    var j = i + dir;
+    if (i < 0 || j < 0 || j >= records.length) return;
+    var tmp = records[i]; records[i] = records[j]; records[j] = tmp;
+    markPending(); renderManager(); haptic();
+  }
+
+  /* ---------- drag reorder ---------- */
+  var dragId = null;
+  document.addEventListener("dragstart", function (ev) {
+    var card = ev.target.closest && ev.target.closest(".rcard");
+    if (!card) return;
+    dragId = card.getAttribute("data-id");
+    card.classList.add("dragging");
+    try { ev.dataTransfer.setData("text/plain", dragId); ev.dataTransfer.effectAllowed = "move"; } catch (e) {}
+  });
+  document.addEventListener("dragend", function (ev) {
+    var card = ev.target.closest && ev.target.closest(".rcard");
+    if (card) card.classList.remove("dragging");
+    document.querySelectorAll(".rcard.over").forEach(function (c) { c.classList.remove("over"); });
+    dragId = null;
+  });
+  document.addEventListener("dragover", function (ev) {
+    var card = ev.target.closest && ev.target.closest(".rcard");
+    if (!card || !dragId) return;
+    ev.preventDefault();
+    document.querySelectorAll(".rcard.over").forEach(function (c) { c.classList.remove("over"); });
+    if (card.getAttribute("data-id") !== dragId) card.classList.add("over");
+  });
+  document.addEventListener("drop", function (ev) {
+    var card = ev.target.closest && ev.target.closest(".rcard");
+    if (!card || !dragId) return;
+    ev.preventDefault();
+    var targetId = card.getAttribute("data-id");
+    if (targetId === dragId) return;
+    var from = records.findIndex(function (r) { return r.id===dragId; });
+    var to = records.findIndex(function (r) { return r.id===targetId; });
+    if (from < 0 || to < 0) return;
+    var moved = records.splice(from, 1)[0];
+    records.splice(to, 0, moved);
+    markPending(); renderManager(); haptic();
+  });
+
+  /* ---------- events ---------- */
   document.addEventListener("click", function (ev) {
     var target = ev.target.closest("[data-action]");
     if (!target) return;
     var action = target.getAttribute("data-action");
     var entry = topEntry();
-    var key, index, fieldDef, arr, pos, sheetEntry, panelEntry;
-
+    var key, index, f, arr, pos, se, id;
     switch (action) {
       case "back-noop": haptic(); break;
-      case "toggle-theme":
-        manualTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        applyTheme(); haptic(); break;
-      case "open-categories": openCategories({ children: CATEGORIES }, 0); break;
+      case "toggle-theme": manualTheme = document.documentElement.getAttribute("data-theme")==="dark" ? "light" : "dark"; applyTheme(); haptic(); break;
+      case "view-config":
+        document.body.setAttribute("data-view","config");
+        byId("tab-config").className = "tab on"; byId("tab-manager").className = "tab";
+        byId("top-title").textContent = "Фильтры"; byId("top-reset").style.display = "";
+        haptic(); break;
+      case "view-manager":
+        document.body.setAttribute("data-view","manager");
+        byId("tab-manager").className = "tab on"; byId("tab-config").className = "tab";
+        byId("top-title").textContent = "Мои поиски"; byId("top-reset").style.display = "none";
+        renderManager(); haptic(); break;
+      case "open-categories": openCategories({ children:CATEGORIES }, 0); break;
       case "open-locations": openLocations(null, 0); break;
       case "open-category-node":
-        var nodeId = target.getAttribute("data-id"), node = null;
-        CATEGORIES.forEach(function (c) { if (c.id === nodeId) node = c; });
-        if (node) openCategories(node, (entry ? entry.depth : 0) + 1);
+        var nid = target.getAttribute("data-id"), node = null;
+        CATEGORIES.forEach(function (c) { if (c.id===nid) node = c; });
+        if (node) openCategories(node, (entry?entry.depth:0)+1);
         break;
       case "pick-category": pickCategory(target.getAttribute("data-id")); break;
-      case "open-region-node":
-        var region = regionById(target.getAttribute("data-id"));
-        if (region) openLocations(region, 1);
-        break;
+      case "open-region-node": var rg = regionById(target.getAttribute("data-id")); if (rg) openLocations(rg, 1); break;
       case "location-toggle": if (entry && entry.toggle) entry.toggle(target.getAttribute("data-token")); break;
       case "locations-clear": if (entry) { entry.draft = ["all"]; entry.refresh(); } break;
       case "locations-apply":
-        if (entry && entry.draft) {
-          state.locations = entry.draft.slice();
-          closeAll(); updateMain(); recount(); persist();
-          toast("Регион: " + locationSummary()); haptic("ok");
-        }
+        if (entry && entry.draft) { state.locations = entry.draft.slice(); closeAll(); updateMain(); recount(); persist(); toast("Регион: " + locationSummary()); haptic("ok"); }
         break;
       case "chip":
-        key = target.getAttribute("data-key"); index = +target.getAttribute("data-index");
-        fieldDef = findField(key); if (!fieldDef) break;
-        if (fieldDef.type === "chips") state.filters[key] = index;
-        else {
-          arr = state.filters[key] || []; pos = arr.indexOf(index);
-          if (pos > -1) arr.splice(pos, 1); else arr.push(index);
-          state.filters[key] = arr;
-        }
+        key = target.getAttribute("data-key"); index = +target.getAttribute("data-index"); f = findField(key); if (!f) break;
+        if (f.type==="chips") state.filters[key] = index;
+        else { arr = state.filters[key]||[]; pos = arr.indexOf(index); if (pos>-1) arr.splice(pos,1); else arr.push(index); state.filters[key] = arr; }
         updateMain(); recount(); persist(); haptic("sel"); break;
       case "check":
         key = target.getAttribute("data-key"); index = +target.getAttribute("data-index");
-        arr = state.filters[key] || []; pos = arr.indexOf(index);
-        if (pos > -1) arr.splice(pos, 1); else arr.push(index);
-        state.filters[key] = arr;
-        updateMain(); recount(); persist(); haptic("sel"); break;
+        arr = state.filters[key]||[]; pos = arr.indexOf(index); if (pos>-1) arr.splice(pos,1); else arr.push(index);
+        state.filters[key] = arr; updateMain(); recount(); persist(); haptic("sel"); break;
       case "clear-filter":
-        key = target.getAttribute("data-key"); fieldDef = findField(key);
-        if (fieldDef) {
-          state.filters[key] = fieldDef.type === "chips" ? 0 : fieldDef.type === "sheet-single" ? -1 : fieldDef.type === "range" ? { from: "", to: "" } : [];
-        }
+        key = target.getAttribute("data-key"); f = findField(key);
+        if (f) state.filters[key] = f.type==="chips"?0:f.type==="sheet-single"?-1:f.type==="range"?{from:"",to:""}:[];
         updateMain(); recount(); persist(); haptic(); break;
-      case "open-filter-sheet":
-        fieldDef = findField(target.getAttribute("data-key"));
-        if (fieldDef) openFilterSheet(fieldDef);
-        break;
+      case "open-filter-sheet": f = findField(target.getAttribute("data-key")); if (f) openFilterSheet(f); break;
       case "sheet-single-set":
-        sheetEntry = topEntry();
-        if (sheetEntry && sheetEntry.field) {
-          state.filters[sheetEntry.field.key] = +target.getAttribute("data-index");
-          closeTop(); updateMain(); recount(); persist(); haptic("sel");
-        }
+        se = topEntry();
+        if (se && se.field) { state.filters[se.field.key] = +target.getAttribute("data-index"); closeTop(); updateMain(); recount(); persist(); haptic("sel"); }
         break;
       case "sheet-multi-toggle":
-        sheetEntry = topEntry();
-        if (sheetEntry && sheetEntry.selection) {
-          index = +target.getAttribute("data-index"); pos = sheetEntry.selection.indexOf(index);
-          if (pos > -1) sheetEntry.selection.splice(pos, 1); else sheetEntry.selection.push(index);
-          sheetEntry.refresh(); haptic();
-        }
+        se = topEntry();
+        if (se && se.selection) { index = +target.getAttribute("data-index"); pos = se.selection.indexOf(index); if (pos>-1) se.selection.splice(pos,1); else se.selection.push(index); se.refresh(); haptic(); }
         break;
-      case "sheet-multi-clear":
-        sheetEntry = topEntry();
-        if (sheetEntry) { sheetEntry.selection = []; sheetEntry.refresh(); }
-        break;
+      case "sheet-multi-clear": se = topEntry(); if (se) { se.selection = []; se.refresh(); } break;
       case "sheet-multi-apply":
-        sheetEntry = topEntry();
-        if (sheetEntry && sheetEntry.field) {
-          state.filters[sheetEntry.field.key] = sheetEntry.selection.slice();
-          closeTop(); updateMain(); recount(); persist(); haptic("ok");
-        }
+        se = topEntry();
+        if (se && se.field) { state.filters[se.field.key] = se.selection.slice(); closeTop(); updateMain(); recount(); persist(); haptic("ok"); }
         break;
-      case "open-range-sheet":
-        fieldDef = findField(target.getAttribute("data-key"));
-        if (fieldDef) openRangeSheet(fieldDef, target.getAttribute("data-part"));
-        break;
+      case "open-range-sheet": f = findField(target.getAttribute("data-key")); if (f) openRangeSheet(f, target.getAttribute("data-part")); break;
       case "range-set":
-        sheetEntry = topEntry();
-        if (sheetEntry && sheetEntry.field) {
-          var value = state.filters[sheetEntry.field.key] || { from: "", to: "" };
-          value[sheetEntry.part] = target.getAttribute("data-value");
-          state.filters[sheetEntry.field.key] = value;
-          closeTop(); updateMain(); recount(); persist(); haptic("sel");
-        }
+        se = topEntry();
+        if (se && se.field) { var v = state.filters[se.field.key]||{from:"",to:""}; v[se.part] = target.getAttribute("data-value"); state.filters[se.field.key] = v; closeTop(); updateMain(); recount(); persist(); haptic("sel"); }
         break;
       case "open-currency": openCurrencySheet(); break;
-      case "currency-set":
-        state.currency = target.getAttribute("data-value");
-        closeTop(); updateMain(); persist(); haptic("sel"); break;
+      case "currency-set": state.currency = target.getAttribute("data-value"); closeTop(); updateMain(); persist(); haptic("sel"); break;
       case "reset-all":
         undoSnapshot = clone(state);
-        state.filters = defaultFilters();
-        state.priceFrom = ""; state.priceTo = ""; state.query = "";
-        updateMain(); recount(); persist();
-        toast("Фильтры сброшены", true); haptic(); break;
+        state.filters = defaultFilters(); state.priceFrom = ""; state.priceTo = ""; state.query = "";
+        updateMain(); recount(); persist(); toast("Фильтры сброшены", "undo-reset"); haptic(); break;
       case "undo-reset":
-        if (undoSnapshot) {
-          state = undoSnapshot; undoSnapshot = null;
-          ensureFilters(); updateMain(); recount(); persist();
-          toast("Восстановлено");
-        }
-        var toastEl = target.closest(".toast");
-        if (toastEl) { toastEl.classList.add("bye"); setTimeout(function () { if (toastEl.parentNode) toastEl.parentNode.removeChild(toastEl); }, 320); }
+        if (undoSnapshot) { state = undoSnapshot; undoSnapshot = null; ensureFilters(); updateMain(); recount(); persist(); toast("Восстановлено"); }
+        var t1 = target.closest(".toast"); if (t1) { t1.classList.add("bye"); setTimeout(function () { if (t1.parentNode) t1.parentNode.removeChild(t1); }, 320); }
         break;
+      case "cancel-edit": editingId = null; updateMain(); haptic(); break;
       case "save-search": saveSearch(); break;
-      case "copy-json": copyJson(); break;
+      case "open-preview": openPreview(); break;
+      case "preview-retry": se = topEntry(); if (se && se.load) se.load(); break;
+      case "record-preview":
+        id = target.getAttribute("data-id"); var rp = recordById(id);
+        if (rp) { snapshotToState(rp); closeAll(); openPreview(); }
+        break;
+      case "open-detail": openDetail(target.getAttribute("data-id")); break;
+      case "record-edit":
+        id = target.getAttribute("data-id"); var re = recordById(id);
+        if (re) { snapshotToState(re); editingId = id; closeAll(); document.body.setAttribute("data-view","config"); byId("tab-config").className="tab on"; byId("tab-manager").className="tab"; byId("top-title").textContent="Фильтры"; byId("top-reset").style.display=""; updateMain(); recount(); toast("Редактирование: " + re.name); }
+        break;
+      case "record-pause": id = target.getAttribute("data-id"); var rr = recordById(id); if (rr) { setPaused([id], rr.active); closeTop(); } break;
+      case "record-duplicate":
+        id = target.getAttribute("data-id"); var rd = recordById(id);
+        if (rd) { var copy = clone(rd); copy.id = "s" + Date.now().toString(36) + Math.floor(Math.random()*1e4).toString(36); copy.name = rd.name + " (копия)"; copy.created = Date.now(); copy.updated = Date.now(); copy.lastCheck = null; records.unshift(copy); markPending(); renderManager(); closeTop(); toast("Дублировано"); }
+        break;
+      case "record-up": moveRecord(target.getAttribute("data-id"), -1); break;
+      case "record-down": moveRecord(target.getAttribute("data-id"), 1); break;
+      case "record-delete": id = target.getAttribute("data-id"); closeTop(); deleteRecords([id]); break;
+      case "bulk-mode":
+        view.bulk = !view.bulk; view.selected = [];
+        renderManager(); haptic(); break;
+      case "bulk-toggle":
+        id = target.getAttribute("data-id"); pos = view.selected.indexOf(id);
+        if (pos>-1) view.selected.splice(pos,1); else view.selected.push(id);
+        renderManager(); haptic(); break;
+      case "bulk-pause": if (view.selected.length) setPaused(view.selected.slice(), true); break;
+      case "bulk-resume": if (view.selected.length) setPaused(view.selected.slice(), false); break;
+      case "bulk-delete": if (view.selected.length) deleteRecords(view.selected.slice()); break;
+      case "undo-records":
+        if (recordsUndo) { records = recordsUndo; recordsUndo = null; markPending(); renderManager(); toast("Восстановлено"); }
+        var t2 = target.closest(".toast"); if (t2) { t2.classList.add("bye"); setTimeout(function () { if (t2.parentNode) t2.parentNode.removeChild(t2); }, 320); }
+        break;
+      case "manager-filter": view.filter = target.getAttribute("data-value"); persistRecords(); renderManager(); haptic(); break;
+      case "open-sort":
+        var so = openSheet("Сортировка", null, "");
+        so.refresh = function () {
+          so.list.innerHTML = [["date","Сначала новые"],["name","По имени"],["active","Сначала активные"],["count","По размеру выдачи"]].map(function (x) {
+            var on = view.sort === x[0];
+            return '<button class="row" data-action="sort-set" data-value="' + x[0] + '"><span class="name" style="' + (on?"color:var(--gr);font-weight:700":"") + '">' + x[1] + '</span>' + (on?CHECK_GREEN:"") + '</button>';
+          }).join("");
+        };
+        so.refresh(true); break;
+      case "sort-set": view.sort = target.getAttribute("data-value"); persistRecords(); closeTop(); renderManager(); haptic("sel"); break;
+      case "sync-bot": syncToBot(null); break;
+      case "copy-json":
+        var j = window.__lastJson || "";
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(j).then(function () { toast("JSON скопирован"); }, function () { toast("Не удалось скопировать"); });
+        else { var ta = document.createElement("textarea"); ta.value = j; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("JSON скопирован"); } catch (e) { toast("Скопируйте вручную"); } document.body.removeChild(ta); }
+        break;
       case "nav-back": closeTop(); break;
       case "nav-close-all": closeAll(); break;
       case "clear-panel-search":
-        if (entry) {
-          entry.query = "";
-          var input = entry.el.querySelector(".panel-search-input");
-          if (input) input.value = "";
-          if (entry.refresh) entry.refresh();
-        }
+        if (entry) { entry.query = ""; var inp = entry.el.querySelector(".panel-search-input"); if (inp) inp.value = ""; if (entry.refresh) entry.refresh(); }
         break;
     }
   });
-
   document.addEventListener("input", function (ev) {
     var el = ev.target;
-    if (el.id === "query-input") { state.query = el.value; recount(); persist(); return; }
-    if (el.id === "price-from") { state.priceFrom = el.value; recount(); persist(); return; }
-    if (el.id === "price-to") { state.priceTo = el.value; recount(); persist(); return; }
-    if (el.classList && el.classList.contains("panel-search-input")) {
-      var entry = topEntry();
-      if (entry) { entry.query = el.value; if (entry.refresh) entry.refresh(); }
-    }
+    if (el.id==="query-input") { state.query = el.value; recount(); persist(); return; }
+    if (el.id==="price-from") { state.priceFrom = el.value; recount(); persist(); return; }
+    if (el.id==="price-to") { state.priceTo = el.value; recount(); persist(); return; }
+    if (el.id==="manager-search") { view.search = el.value; persistRecords(); renderManager(); return; }
+    if (el.classList && el.classList.contains("panel-search-input")) { var e = topEntry(); if (e) { e.query = el.value; if (e.refresh) e.refresh(); } }
   });
+  document.addEventListener("keydown", function (ev) { if (ev.key==="Escape" && stack.length) closeTop(); });
 
-  document.addEventListener("keydown", function (ev) {
-    if (ev.key === "Escape" && stack.length) closeTop();
-  });
-
-  /* ================= init ================= */
+  /* ---------- init ---------- */
   document.body.classList.toggle("demo", !(TG && TG.initData));
   applyTheme();
   ensureFilters();
   try {
     if (TG) {
-      TG.ready();
-      TG.expand();
+      TG.ready(); TG.expand();
       if (TG.disableVerticalSwipes) TG.disableVerticalSwipes();
       if (TG.BackButton) TG.BackButton.onClick(function () { closeTop(); });
       if (TG.onEvent) TG.onEvent("themeChanged", applyTheme);
     }
   } catch (e) {}
   updateMain();
+  renderManager();
   recount(true);
   syncNav();
 })();
