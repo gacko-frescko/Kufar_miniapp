@@ -1,195 +1,1214 @@
-<!DOCTYPE html><html lang="ru" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b100e"><title>Радар Куфара</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b100e">
+<title>Радар Куфара — фильтры поиска</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#0b100e;--bg2:#0f1512;--sf:#141b17;--sf2:#1a231e;--ln:#233029;--ln2:#31413a;--tx:#eaf4ee;--hn:#93a89c;--dm:#6d8177;--gr:#2fd575;--gr2:#19b45f;--mn:#7cf5b0;--am:#ffb454;--bl:#4cc3ff;--rd:#ff5d5d;--mg:#ff6ac2;--sc:rgba(3,7,5,.66);--sh:0 12px 34px rgba(0,0,0,.42);--eo:cubic-bezier(.22,.61,.36,1);--sp:cubic-bezier(.32,.72,.28,1)}
-[data-theme=light]{--bg:#f2f4f3;--bg2:#eceeed;--sf:#fff;--sf2:#f4f6f5;--ln:#e3e7e5;--ln2:#cfd6d3;--tx:#161a18;--hn:#6b7470;--dm:#98a29e;--gr:#00a651;--gr2:#008f47;--mn:#00c268;--am:#b26a00;--bl:#0077c8;--rd:#d43c3c;--mg:#c22f92;--sc:rgba(18,28,23,.42);--sh:0 12px 28px rgba(30,50,40,.12)}
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{scroll-behavior:smooth}body{min-height:100vh;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:hidden;transition:background .4s var(--eo),color .4s var(--eo)}body.locked{overflow:hidden}
-body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(50rem 28rem at 88% -12%,rgba(47,213,117,.13),transparent 60%),radial-gradient(38rem 24rem at -12% 28%,rgba(76,195,255,.09),transparent 60%),radial-gradient(34rem 22rem at 62% 112%,rgba(255,180,84,.07),transparent 60%),linear-gradient(180deg,var(--bg2),var(--bg) 42%)}
-body::after{content:"";position:fixed;inset:0;z-index:-1;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
-*{scrollbar-width:thin;scrollbar-color:var(--gr2) transparent}::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--gr),var(--gr2));border-radius:99px;border:2px solid var(--bg)}::-webkit-scrollbar-thumb:hover{background:var(--mn)}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}input{font:inherit;color:inherit}svg{display:block;flex:none}:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
-.wrap{max-width:560px;margin:0 auto;padding:0 14px calc(128px + env(safe-area-inset-bottom))}
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:12px 2px;background:linear-gradient(180deg,var(--bg) 78%,transparent);backdrop-filter:blur(6px)}
-.top .tt{flex:1;font-size:19px;font-weight:800}.top .rs{color:var(--hn);font-size:15px;font-weight:600;padding:8px 6px;border-radius:10px;transition:color .2s var(--eo),background .2s var(--eo)}.top .rs:active{background:var(--sf2);color:var(--rd)}
-.ib{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--hn);transition:background .2s var(--eo),transform .2s var(--eo),color .2s var(--eo)}.ib:active{background:var(--sf2);transform:scale(.9)}.ib:hover{color:var(--tx)}
-.brand{display:flex;align-items:center;gap:9px;padding:2px 2px 10px}.radar .sw{transform-origin:16px 16px;animation:sw 5s linear infinite}@keyframes sw{to{transform:rotate(360deg)}}.bn{font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--hn)}.bn b{color:var(--gr)}.beta{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.14em;padding:4px 9px;border-radius:99px;color:var(--am);border:1px solid var(--ln2);background:var(--sf)}
-.tb{width:32px;height:32px;border-radius:10px;border:1px solid var(--ln2);background:var(--sf);display:none;align-items:center;justify-content:center;color:var(--hn);transition:transform .2s var(--eo)}.tb:active{transform:scale(.92)}body.demo .tb{display:flex}[data-theme=dark] .sun{display:none}[data-theme=light] .moon{display:none}
-.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;box-shadow:var(--sh);padding:16px 14px;margin-bottom:12px;transition:border-color .25s var(--eo)}
-.lbl{font-size:15px;font-weight:800;margin-bottom:9px}
-.sel{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 12px;border:1px solid var(--ln2);border-radius:12px;background:var(--sf);color:var(--hn);font-size:15px;transition:border-color .25s var(--eo),background .2s var(--eo)}.sel:active{background:var(--sf2)}.sel.on{color:var(--tx);font-weight:600}.sel .g{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sel .ic{color:var(--hn)}
-.sb{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--sf2);color:var(--hn)}.sb input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--tx);font-size:15px}.sb input::placeholder{color:var(--dm)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{padding:9px 15px;border-radius:99px;border:1px solid var(--ln2);background:var(--sf);font-size:14px;font-weight:600;color:var(--tx);transition:background .22s var(--eo),color .22s var(--eo),border-color .22s var(--eo),transform .18s var(--eo)}.chip:active{transform:scale(.94)}.chip.on{background:#3a403d;border-color:#3a403d;color:#fff}[data-theme=light] .chip.on{background:#4a4f4c;border-color:#4a4f4c}
-.chip.rm{display:flex;align-items:center;gap:7px;background:var(--sf2);border-color:var(--ln2);color:var(--hn);font-weight:600}.chip.rm i{font-style:normal;width:17px;height:17px;border-radius:99px;background:var(--ln2);color:var(--tx);display:flex;align-items:center;justify-content:center;font-size:11px}
-.ck{display:flex;align-items:center;gap:10px;padding:9px 2px;font-size:15px;cursor:pointer}.bx{width:21px;height:21px;border-radius:6px;border:1.5px solid var(--ln2);background:var(--sf);display:flex;align-items:center;justify-content:center;color:transparent;transition:all .22s var(--eo)}.ck.on .bx{background:var(--gr);border-color:var(--gr);color:#04140b}
-.pr{display:flex;gap:8px}.pr .in{flex:1;display:flex;border:1px solid var(--ln2);border-radius:12px;overflow:hidden;background:var(--sf)}.pr input{flex:1;min-width:0;background:none;border:0;outline:none;padding:13px 12px;font-size:15px}.pr input+input{border-left:1px solid var(--ln)}.pr input::placeholder{color:var(--dm)}.pr .cur{flex:none;width:74px;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--ln2);border-radius:12px;background:var(--sf2);font-weight:700;font-size:14px;color:var(--tx)}
-.rng{display:flex;border:1px solid var(--ln2);border-radius:12px;overflow:hidden}.rng button{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:13px 12px;font-size:15px;color:var(--hn);background:var(--sf);transition:background .2s var(--eo)}.rng button+button{border-left:1px solid var(--ln)}.rng button.on{color:var(--tx);font-weight:600}.rng button:active{background:var(--sf2)}
-.more{color:var(--gr);font-weight:700;font-size:14px;padding:6px 2px;display:flex;align-items:center;gap:5px}
-.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);z-index:30;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--bg) 30%);display:flex;flex-direction:column;gap:8px}
-.bar .save{align-self:center;display:flex;align-items:center;gap:7px;color:var(--gr);font-weight:700;font-size:15px;padding:4px 10px}
-.bar .go{display:flex;align-items:center;justify-content:center;gap:9px;padding:16px;border-radius:14px;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,var(--mn),var(--gr) 45%,var(--gr2));box-shadow:0 8px 26px rgba(0,166,81,.35);transition:transform .2s var(--eo),box-shadow .3s var(--eo)}.bar .go:active{transform:scale(.97)}
-.bar .cnt{font-size:11px;color:var(--hn);display:flex;align-items:center;gap:6px;justify-content:center}.pu{width:7px;height:7px;border-radius:99px;background:var(--gr);animation:pu 2s var(--eo) infinite}@keyframes pu{0%{box-shadow:0 0 0 0 rgba(47,213,117,.45)}100%{box-shadow:0 0 0 10px rgba(47,213,117,0)}}
-.num{font-weight:800;font-variant-numeric:tabular-nums;color:var(--tx)}.shm{display:inline-block;width:70px;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--sf2) 25%,var(--ln2) 50%,var(--sf2) 75%);background-size:200% 100%;animation:sh 1.4s var(--eo) infinite}@keyframes sh{to{background-position:-200% 0}}
-#pn{position:fixed;inset:0;z-index:40;pointer-events:none}.pn{position:absolute;inset:0;background:var(--bg);pointer-events:auto;display:flex;flex-direction:column;transform:translateX(103%);opacity:.4;transition:transform .42s var(--sp),opacity .32s var(--eo);will-change:transform,opacity;backface-visibility:hidden}.pn.in{transform:none;opacity:1}.pn.out{transform:translateX(103%);opacity:.4}
-.ph{display:flex;align-items:center;gap:6px;padding:12px 10px;border-bottom:1px solid var(--ln)}.ph .tt{flex:1;font-size:17px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.psw{padding:12px 16px 4px}.pl{flex:1;overflow-y:auto;padding:4px 16px 20px;-webkit-overflow-scrolling:touch}
-.rw{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px 4px;border-bottom:1px solid var(--ln);font-size:15px;transition:background .18s var(--eo)}.pl.anim .rw,.sb2.anim .rw{animation:ri .34s var(--eo) both;animation-delay:calc(var(--i)*13ms)}@keyframes ri{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.rw:active{background:var(--sf2)}.rw .nm{flex:1;min-width:0}.rw .ht{font-size:12px;color:var(--dm);display:block}.rw.g .nm{color:var(--gr);font-weight:700}.rw .ic{color:var(--hn)}
-.pf{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--ln);display:flex;gap:10px}.pf .cl{flex:1;padding:14px;border-radius:12px;background:var(--sf2);color:var(--hn);font-weight:700}.pf .ap{flex:1.4;padding:14px;border-radius:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--mn),var(--gr) 55%,var(--gr2));transition:transform .2s var(--eo)}.pf .ap:active{transform:scale(.96)}
-.em{padding:44px 20px;text-align:center;color:var(--hn);animation:ri .4s var(--eo) both}.em b{display:block;color:var(--tx);margin-bottom:4px}.em button{margin-top:12px;color:var(--gr);font-weight:700}
-#sh{position:fixed;inset:0;z-index:60;pointer-events:none}.sw{position:absolute;inset:0;pointer-events:auto}.sc{position:absolute;inset:0;background:var(--sc);opacity:0;transition:opacity .32s var(--eo)}.st{position:absolute;left:50%;bottom:0;transform:translate(-50%,102%);width:min(560px,100%);max-height:86vh;display:flex;flex-direction:column;background:var(--sf);border-radius:20px 20px 0 0;box-shadow:var(--sh);transition:transform .4s var(--sp);will-change:transform}.sw.in .sc{opacity:1}.sw.in .st{transform:translate(-50%,0)}.sw.out .sc{opacity:0}.sw.out .st{transform:translate(-50%,102%)}
-.gr{width:40px;height:4px;border-radius:99px;background:var(--ln2);margin:10px auto 2px}.shd{display:flex;align-items:center;padding:6px 14px 10px}.shd .tt{flex:1;font-weight:800;font-size:18px}.sb2{overflow-y:auto;padding:0 16px 12px;-webkit-overflow-scrolling:touch}.sf{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--ln);display:flex;gap:10px}
-pre.js{margin:12px 0;padding:12px;border-radius:12px;background:var(--bg2);border:1px solid var(--ln);font:12px/1.5 ui-monospace,Consolas,monospace;color:var(--hn);overflow:auto;max-height:34vh;white-space:pre-wrap;word-break:break-word}.sr{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid var(--ln);font-size:14px}.sr .k{color:var(--hn)}.sr .v{font-weight:600;text-align:right}
-#ts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:80;width:min(520px,calc(100% - 32px));display:flex;flex-direction:column;gap:8px;pointer-events:none}.to{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--sf);border:1px solid var(--ln2);box-shadow:var(--sh);font-size:14px;animation:ti .34s var(--eo) both}.to .m{flex:1}.to button{color:var(--gr);font-weight:800;font-size:13px}.to.bye{animation:to2 .3s var(--eo) both}@keyframes ti{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes to2{to{opacity:0;transform:translateY(14px)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
+  :root {
+    --bg: #0b100e; --bg2: #0f1512; --sf: #141b17; --sf2: #1a231e;
+    --ln: #233029; --ln2: #31413a;
+    --tx: #eaf4ee; --hn: #93a89c; --dm: #6d8177;
+    --gr: #2fd575; --gr2: #19b45f; --mn: #7cf5b0;
+    --am: #ffb454; --bl: #4cc3ff; --rd: #ff5d5d; --mg: #ff6ac2;
+    --sc: rgba(3, 7, 5, .66);
+    --sh: 0 12px 34px rgba(0, 0, 0, .42);
+    --eo: cubic-bezier(.22, .61, .36, 1);
+    --sp: cubic-bezier(.32, .72, .28, 1);
+  }
+  [data-theme="light"] {
+    --bg: #f2f4f3; --bg2: #eceeed; --sf: #ffffff; --sf2: #f4f6f5;
+    --ln: #e3e7e5; --ln2: #cfd6d3;
+    --tx: #161a18; --hn: #6b7470; --dm: #98a29e;
+    --gr: #00a651; --gr2: #008f47; --mn: #00c268;
+    --am: #b26a00; --bl: #0077c8; --rd: #d43c3c; --mg: #c22f92;
+    --sc: rgba(18, 28, 23, .42);
+    --sh: 0 12px 28px rgba(30, 50, 40, .12);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    min-height: 100vh; background: var(--bg); color: var(--tx);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    overflow-x: hidden; transition: background .4s var(--eo), color .4s var(--eo);
+  }
+  body.locked { overflow: hidden; }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(50rem 28rem at 88% -12%, rgba(47, 213, 117, .13), transparent 60%),
+      radial-gradient(38rem 24rem at -12% 28%, rgba(76, 195, 255, .09), transparent 60%),
+      radial-gradient(34rem 22rem at 62% 112%, rgba(255, 180, 84, .07), transparent 60%),
+      linear-gradient(180deg, var(--bg2), var(--bg) 42%);
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+  }
+  * { scrollbar-width: thin; scrollbar-color: var(--gr2) transparent; }
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--gr), var(--gr2)); border-radius: 99px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--mn); }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  input { font: inherit; color: inherit; }
+  svg { display: block; flex: none; }
+  :focus-visible { outline: 2px solid var(--bl); outline-offset: 2px; }
+
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 14px calc(150px + env(safe-area-inset-bottom)); }
+  .top {
+    position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px;
+    padding: 12px 2px; background: linear-gradient(180deg, var(--bg) 78%, transparent);
+  }
+  .top .title { flex: 1; font-size: 19px; font-weight: 800; }
+  .top .reset { color: var(--hn); font-size: 15px; font-weight: 600; padding: 8px 6px; border-radius: 10px; transition: color .2s var(--eo), background .2s var(--eo); }
+  .top .reset:active { background: var(--sf2); color: var(--rd); }
+  .iconbtn {
+    width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
+    color: var(--hn); transition: background .2s var(--eo), transform .2s var(--eo), color .2s var(--eo);
+  }
+  .iconbtn:active { background: var(--sf2); transform: scale(.9); }
+  .iconbtn:hover { color: var(--tx); }
+  .brand { display: flex; align-items: center; gap: 9px; padding: 2px 2px 10px; }
+  .radar .sweep { transform-origin: 16px 16px; animation: sweep 5s linear infinite; }
+  @keyframes sweep { to { transform: rotate(360deg); } }
+  .brandname { font-size: 11px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--hn); }
+  .brandname b { color: var(--gr); }
+  .beta { margin-left: auto; font-size: 10px; font-weight: 800; letter-spacing: .14em; padding: 4px 9px; border-radius: 99px; color: var(--am); border: 1px solid var(--ln2); background: var(--sf); }
+  .themebtn { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--ln2); background: var(--sf); display: none; align-items: center; justify-content: center; color: var(--hn); transition: transform .2s var(--eo); }
+  .themebtn:active { transform: scale(.92); }
+  body.demo .themebtn { display: flex; }
+  [data-theme="dark"] .sun { display: none; }
+  [data-theme="light"] .moon { display: none; }
+
+  .card { background: var(--sf); border: 1px solid var(--ln); border-radius: 16px; box-shadow: var(--sh); padding: 16px 14px; margin-bottom: 12px; transition: border-color .25s var(--eo); }
+  .label { font-size: 15px; font-weight: 800; margin-bottom: 9px; }
+  .select {
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    padding: 13px 12px; border: 1px solid var(--ln2); border-radius: 12px;
+    background: var(--sf); color: var(--hn); font-size: 15px;
+    transition: border-color .25s var(--eo), background .2s var(--eo);
+  }
+  .select:active { background: var(--sf2); }
+  .select.on { color: var(--tx); font-weight: 600; }
+  .select .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .select .lead { color: var(--hn); }
+  .searchbox { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; background: var(--sf2); color: var(--hn); }
+  .searchbox input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: var(--tx); font-size: 15px; }
+  .searchbox input::placeholder { color: var(--dm); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 9px 15px; border-radius: 99px; border: 1px solid var(--ln2); background: var(--sf);
+    font-size: 14px; font-weight: 600; color: var(--tx);
+    transition: background .22s var(--eo), color .22s var(--eo), border-color .22s var(--eo), transform .18s var(--eo);
+  }
+  .chip:active { transform: scale(.94); }
+  .chip.on { background: #3a403d; border-color: #3a403d; color: #fff; }
+  [data-theme="light"] .chip.on { background: #4a4f4c; border-color: #4a4f4c; }
+  .chip.remove { display: flex; align-items: center; gap: 7px; background: var(--sf2); border-color: var(--ln2); color: var(--hn); font-weight: 600; }
+  .chip.remove i { font-style: normal; width: 17px; height: 17px; border-radius: 99px; background: var(--ln2); color: var(--tx); display: flex; align-items: center; justify-content: center; font-size: 11px; }
+  .check { display: flex; align-items: center; gap: 10px; padding: 9px 2px; font-size: 15px; cursor: pointer; width: 100%; text-align: left; }
+  .box { width: 21px; height: 21px; border-radius: 6px; border: 1.5px solid var(--ln2); background: var(--sf); display: flex; align-items: center; justify-content: center; color: transparent; transition: all .22s var(--eo); }
+  .check.on .box { background: var(--gr); border-color: var(--gr); color: #04140b; }
+
+  .pricerow { display: flex; gap: 8px; }
+  .priceinputs { flex: 1; display: flex; border: 1px solid var(--ln2); border-radius: 12px; overflow: hidden; background: var(--sf); }
+  .priceinputs input { flex: 1; min-width: 0; background: none; border: 0; outline: none; padding: 13px 12px; font-size: 15px; }
+  .priceinputs input + input { border-left: 1px solid var(--ln); }
+  .priceinputs input::placeholder { color: var(--dm); }
+  .currency { flex: none; width: 74px; display: flex; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--ln2); border-radius: 12px; background: var(--sf2); font-weight: 700; font-size: 14px; color: var(--tx); }
+  .range { display: flex; border: 1px solid var(--ln2); border-radius: 12px; overflow: hidden; }
+  .range button { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 13px 12px; font-size: 15px; color: var(--hn); background: var(--sf); transition: background .2s var(--eo); }
+  .range button + button { border-left: 1px solid var(--ln); }
+  .range button.on { color: var(--tx); font-weight: 600; }
+  .range button:active { background: var(--sf2); }
+
+  .bar {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: min(560px, 100%); z-index: 30;
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, transparent, var(--bg) 30%);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .bar .savelink { align-self: center; display: flex; align-items: center; gap: 7px; color: var(--gr); font-weight: 700; font-size: 15px; padding: 4px 10px; }
+  .bar .go {
+    display: flex; align-items: center; justify-content: center; gap: 9px; padding: 16px; border-radius: 14px;
+    font-weight: 800; font-size: 16px; color: #fff;
+    background: linear-gradient(135deg, var(--mn), var(--gr) 45%, var(--gr2));
+    box-shadow: 0 8px 26px rgba(0, 166, 81, .35);
+    transition: transform .2s var(--eo), box-shadow .3s var(--eo);
+  }
+  .bar .go:active { transform: scale(.97); }
+  .bar .count { font-size: 11px; color: var(--hn); display: flex; align-items: center; gap: 6px; justify-content: center; }
+  .pulse { width: 7px; height: 7px; border-radius: 99px; background: var(--gr); animation: pulse 2s var(--eo) infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(47, 213, 117, .45); } 100% { box-shadow: 0 0 0 10px rgba(47, 213, 117, 0); } }
+  .countnum { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--tx); }
+  .shimmer { display: inline-block; width: 70px; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--sf2) 25%, var(--ln2) 50%, var(--sf2) 75%); background-size: 200% 100%; animation: shim 1.4s var(--eo) infinite; }
+  @keyframes shim { to { background-position: -200% 0; } }
+
+  #panels { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+  .panel {
+    position: absolute; inset: 0; background: var(--bg); pointer-events: auto; display: flex; flex-direction: column;
+    transform: translateX(103%); opacity: .4;
+    transition: transform .42s var(--sp), opacity .32s var(--eo);
+    will-change: transform, opacity; backface-visibility: hidden;
+  }
+  .panel.in { transform: none; opacity: 1; }
+  .panel.out { transform: translateX(103%); opacity: .4; }
+  .panelhead { display: flex; align-items: center; gap: 6px; padding: 12px 10px; border-bottom: 1px solid var(--ln); }
+  .panelhead .title { flex: 1; font-size: 17px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .panelsearch { padding: 12px 16px 4px; }
+  .panellist { flex: 1; overflow-y: auto; padding: 4px 16px 20px; -webkit-overflow-scrolling: touch; }
+  .row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 15px 4px; border-bottom: 1px solid var(--ln); font-size: 15px; transition: background .18s var(--eo); }
+  .panellist.anim .row, .sheetbody.anim .row { animation: rowin .34s var(--eo) both; animation-delay: calc(var(--i) * 13ms); }
+  @keyframes rowin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .row:active { background: var(--sf2); }
+  .row .name { flex: 1; min-width: 0; }
+  .row .hint { font-size: 12px; color: var(--dm); display: block; }
+  .row.green .name { color: var(--gr); font-weight: 700; }
+  .row .lead { color: var(--hn); }
+  .panelfoot { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ln); display: flex; gap: 10px; }
+  .panelfoot .clear { flex: 1; padding: 14px; border-radius: 12px; background: var(--sf2); color: var(--hn); font-weight: 700; }
+  .panelfoot .apply, .sheetfoot .apply { flex: 1.4; padding: 14px; border-radius: 12px; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--mn), var(--gr) 55%, var(--gr2)); transition: transform .2s var(--eo); }
+  .panelfoot .apply:active, .sheetfoot .apply:active { transform: scale(.96); }
+  .empty { padding: 44px 20px; text-align: center; color: var(--hn); animation: rowin .4s var(--eo) both; }
+  .empty b { display: block; color: var(--tx); margin-bottom: 4px; }
+  .empty button { margin-top: 12px; color: var(--gr); font-weight: 700; }
+
+  #sheets { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+  .sheetwrap { position: absolute; inset: 0; pointer-events: auto; }
+  .scrim { position: absolute; inset: 0; background: var(--sc); opacity: 0; transition: opacity .32s var(--eo); }
+  .sheet {
+    position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 102%); width: min(560px, 100%); max-height: 86vh;
+    display: flex; flex-direction: column; background: var(--sf); border-radius: 20px 20px 0 0; box-shadow: var(--sh);
+    transition: transform .4s var(--sp); will-change: transform;
+  }
+  .sheetwrap.in .scrim { opacity: 1; }
+  .sheetwrap.in .sheet { transform: translate(-50%, 0); }
+  .sheetwrap.out .scrim { opacity: 0; }
+  .sheetwrap.out .sheet { transform: translate(-50%, 102%); }
+  .grab { width: 40px; height: 4px; border-radius: 99px; background: var(--ln2); margin: 10px auto 2px; }
+  .sheethead { display: flex; align-items: center; padding: 6px 14px 10px; }
+  .sheethead .title { flex: 1; font-weight: 800; font-size: 18px; }
+  .sheetbody { overflow-y: auto; padding: 0 16px 12px; -webkit-overflow-scrolling: touch; }
+  .sheetfoot { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ln); display: flex; gap: 10px; }
+  .sheetfoot .clear { flex: 1; padding: 14px; border-radius: 12px; background: var(--sf2); color: var(--hn); font-weight: 700; }
+
+  pre.json { margin: 12px 0; padding: 12px; border-radius: 12px; background: var(--bg2); border: 1px solid var(--ln); font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--hn); overflow: auto; max-height: 34vh; white-space: pre-wrap; word-break: break-word; }
+  .sumrow { display: flex; justify-content: space-between; gap: 12px; padding: 9px 2px; border-bottom: 1px solid var(--ln); font-size: 14px; }
+  .sumrow .k { color: var(--hn); }
+  .sumrow .v { font-weight: 600; text-align: right; }
+
+  #toasts { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 80; width: min(520px, calc(100% - 32px)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  .toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--sf); border: 1px solid var(--ln2); box-shadow: var(--sh); font-size: 14px; animation: toastin .34s var(--eo) both; }
+  .toast .msg { flex: 1; }
+  .toast button { color: var(--gr); font-weight: 800; font-size: 13px; }
+  .toast.bye { animation: toastout .3s var(--eo) both; }
+  @keyframes toastin { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes toastout { to { opacity: 0; transform: translateY(14px); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
 <main class="wrap">
-<div class="top"><button class="ib" data-action="noop" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></button><div class="tt">Фильтры</div><button class="rs" data-action="reset">Сбросить</button></div>
-<div class="brand"><svg class="radar" width="30" height="30" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="var(--ln2)" stroke-width="1.4"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="var(--gr2)" stroke-width="1.2" opacity=".55"/><circle cx="16" cy="16" r="5" fill="none" stroke="var(--gr)" stroke-width="1.2" opacity=".85"/><g class="sw"><path d="M16 16 L27 9.5" stroke="var(--mn)" stroke-width="1.8" stroke-linecap="round"/></g><circle cx="21.5" cy="11.5" r="2" fill="var(--mn)"/></svg><div class="bn">Радар <b>Куфара</b></div><span class="beta">BETA</span><button class="tb" data-action="theme" aria-label="Тема"><svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div>
-<div class="card" id="selCard" hidden><div class="lbl">Выбрано в фильтрах:</div><div class="chips" id="selChips"></div></div>
-<div class="card"><div class="sb"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Поиск объявлений" autocomplete="off"></div>
-<div class="lbl" style="margin-top:14px">Категории</div><button class="sel" id="catSel" data-action="open-cats"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="g" id="catV">Выберите категорию</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
-<div class="lbl" style="margin-top:14px">Регион</div><button class="sel" id="locSel" data-action="open-loc"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span class="g" id="locV">Неважно</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></div>
-<div class="card"><div class="lbl">Цена</div><div class="pr"><div class="in"><input id="pF" type="number" min="0" inputmode="decimal" placeholder="от"><input id="pT" type="number" min="0" inputmode="decimal" placeholder="до"></div><button class="cur" data-action="cur"><span id="curV">Б</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
-<div id="fc"></div>
+  <div class="top">
+    <button class="iconbtn" data-action="back-noop" aria-label="Назад">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+    </button>
+    <div class="title">Фильтры</div>
+    <button class="reset" data-action="reset-all">Сбросить</button>
+  </div>
+
+  <div class="brand">
+    <svg class="radar" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="14" fill="none" stroke="var(--ln2)" stroke-width="1.4"/>
+      <circle cx="16" cy="16" r="9.5" fill="none" stroke="var(--gr2)" stroke-width="1.2" opacity=".55"/>
+      <circle cx="16" cy="16" r="5" fill="none" stroke="var(--gr)" stroke-width="1.2" opacity=".85"/>
+      <g class="sweep"><path d="M16 16 L27 9.5" stroke="var(--mn)" stroke-width="1.8" stroke-linecap="round"/></g>
+      <circle cx="21.5" cy="11.5" r="2" fill="var(--mn)"/>
+    </svg>
+    <div class="brandname">Радар <b>Куфара</b></div>
+    <span class="beta">BETA</span>
+    <button class="themebtn" data-action="toggle-theme" aria-label="Переключить тему">
+      <svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+
+  <div class="card" id="selected-card" hidden>
+    <div class="label">Выбрано в фильтрах:</div>
+    <div class="chips" id="selected-chips"></div>
+  </div>
+
+  <div class="card">
+    <div class="searchbox">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="query-input" placeholder="Поиск объявлений" autocomplete="off">
+    </div>
+    <div class="label" style="margin-top:14px">Категории</div>
+    <button class="select" id="category-select" data-action="open-categories">
+      <svg class="lead" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span class="grow" id="category-value">Выберите категорию</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="label" style="margin-top:14px">Регион</div>
+    <button class="select" id="location-select" data-action="open-locations">
+      <svg class="lead" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+      <span class="grow" id="location-value">Неважно</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="label">Цена</div>
+    <div class="pricerow">
+      <div class="priceinputs">
+        <input id="price-from" type="number" min="0" inputmode="decimal" placeholder="от">
+        <input id="price-to" type="number" min="0" inputmode="decimal" placeholder="до">
+      </div>
+      <button class="currency" data-action="open-currency">
+        <span id="currency-value">Б</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="filter-cards"></div>
 </main>
-<div class="bar"><div class="cnt"><span class="pu"></span><span id="cL">Найдено объявлений</span><span class="num" id="cN2">0</span></div><button class="save" data-action="save"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6M8 11h6"/></svg>Сохранить поиск</button><button class="go" data-action="save" id="goBtn">Показать объявления</button></div>
-<div id="pn"></div><div id="sh"></div><div id="ts"></div>
+
+<div class="bar">
+  <div class="count"><span class="pulse"></span><span id="count-label">Найдено объявлений</span><span class="countnum" id="count-num">0</span></div>
+  <button class="savelink" data-action="save-search">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6M8 11h6"/></svg>
+    Сохранить поиск
+  </button>
+  <button class="go" data-action="save-search" id="go-button">Показать объявления</button>
+</div>
+
+<div id="panels"></div>
+<div id="sheets"></div>
+<div id="toasts"></div>
+
 <script>
-"use strict";
-/* ===== DATA: справочник Куфара, снятый покадрово с записей ===== */
-var BRANDS=["AC","AM General","Abarth","Acura","Aeolus","Aito","Alfa Romeo","Apal","Arcfox","Ariel","Audi","Austin Healey","Autobianchi","Avatr","BAIC","BAW","BMW","BYD","Bajaj","Baojun","BelGee","Bentley","Brilliance","Buick","Cadillac","Changan","Chery","Chevrolet","Chrysler","Citroen","DFSK","DS","Dacia","Daewoo","Daihatsu","Datsun","Denza","Derways","Dodge","DongFeng","Dongfeng Honda","EXEED","Epai","FAW","FangChengBao","Fiat","Ford","Foton","GAC","GMC","Geely","Genesis","Geo","Gonow","Great Wall","Hafei","Haima","Haval","Hispano-Suiza","Honda","Hongqi","Hozon","HuangHai","Hummer","Hycan","Hyundai","Infiniti","Iran Khodro","Isuzu","Iveco","JAC","JMC","Jaguar","Jeep","Jensen","Jetour","Jetta","Jmev","KGM","Kaiyi","Kia","LADA (ВАЗ)","Lancia","Land Rover","Leapmotor","Lexus","Li Auto","Lifan","Lincoln","Lotus","Lynk","M-Hero","MG","MINI","Maextro","Maserati","Maxus","Mazda","Mercedes-Benz","Mercury","Microcar","Mitsubishi","Nissan","ORA","Oldsmobile","Omoda","Opel","Oting","PUCH","Peugeot","Piaggio","Plymouth","Polestar","Pontiac","Porsche","Premier","Proton","RAM","Ravon","Reliant","Renault","Renault Samsung","Roewe","Rover","SEAT","Saab","Saturn","Scion","Shenlan (Deepal)","Shineray","Skoda","Skywell","Smart","SsangYong","Stelato","Subaru","Suzuki","TATA","Tank","Tesla","Toyota","Trabant","Volkswagen","Volvo","Vortex","Voyah","Wartburg","Weltmeister","Wuling","Xiaomi","Xpeng","ZX","Zastava","Zeekr","Zotye","ГАЗ","Гоночный Автомобиль","ЗАЗ","ИЖ","ЛуАЗ","Москвич","СМЗ","ТагАЗ","УАЗ"];
-var DEV=["А-100","ГП \"Главное управление капитального строительства\"","ГП \"УКС города Витебска\"","ГП \"УКС Ленинского района\"","ГП \"УКС Смолевичского района\"","ГП \"УКС Советского района\"","ГПО \"Минскстрой\"","Гомельский домостроительный комбинат","ДРУП \"ГосСтройИнжиниринг\"","ЗАО \"Апартмент Три\"","ЗАО \"ПМК-55\"","ИООО \"Босфор-Строй\"","ИООО \"Дана Астра\"","ИООО \"Пекинско-Минская компания по развитию недвижимости БиЮСиСи\"","ИП Рачицкий","КУДП \"УКС г. Бобруйска\"","КУДП \"УКС Заводского района г.Минска\"","КУП Брестское областное УКС","ОАО \"10УНР-инвест\"","ОАО \"Бобруйский завод КПД\"","ОАО \"Мапид\"","ОАО \"Гродножилстрой\"","ОАО \"Могилевский домостроительный комбинат\"","ОАО \"Полесьежилстрой\"","ОАО \"Пинское РСУ\"","ОАО «БелАТЭП»","ОДО \"АЙРОН\"","ОДО \"Ингрант\"","ОДО \"МакроИнжиниринг\"","ООО \"АгроСтаф Групп\"","ООО \"АйронИнвестПроект\"","ООО \"Акватерминал\"","ООО \"Альбивита\"","ООО \"АМКОДОР-Промстрой\"","ООО \"Артес-Стройинвест\"","ООО \"Астострой\"","ООО \"Атомжилстрой\" (простое товарищество)","ООО \"БелБизнесРесурс\"","ООО \"БелКитСтрой и Ко\"","ООО \"Белпрок Строй Групп\"","ООО \"Бир Бай\"","ООО \"Бобруйский инвестиционный центр\"","ООО \"Артес-Стройинвест\"","ООО \"Дана Астра\"","ООО \"Деватрейд\"","ООО \"ДомСтройАгент\"","ООО \"Жилстройкомплект\"","ООО \"КМК-Инвест\"","ООО \"Лайбари Лэйн\"","ООО \"Люкслизинг\"","ООО \"Металлстройпрофиль\"","ООО \"Миллениум Сити\"","ООО \"ММК-Фанинвест\"","ООО \"Монолитсбытстрой\"","ООО \"Миракш Инвест\"","ООО \"НикаПроект\"","ООО \"Нордкомстрой\""];
-var JK=["Дом № 4 по ул. Пролетарской - Щорса","Дом № 603Б в мкр. №6 жилого района Аэропорт","Дом № 615А в мкр. №6 жилого района Аэропорт","Дом №1 по ул. Комсомольская","Дом №1 по ул. Курчатова","Дом №11 по ул.Суворова ЖК Колбасино","Дом №2 по ул. Ленина","Дом №2 по ул. Пролетарской - Щорса","Дом №28 в мкрн. Спутник","Дом №312А по ул.Суворова ЖК Колбасино","Дом №34 в мкрн. Спутник","Дом №35 по ул. Труда","Дом №4 в мкр. Лошица-6","Дом №41 по ул. Огинского","Дом №56","Дом №6 по ул. Пролетарской - Щорса","Дом «Амстердам» в квартале «Западная Европа» (Minsk World)","Дом «Бангкок» в квартале «Азия» (Minsk World)","Дом «Белград» в квартале «Центральная Европа» (Minsk World)","Дом «Берлин» в квартале «Западная Европа» (Minsk World)","Дом «Бразилиа» в квартале «Южная Америка» (Minsk World)","Дом «Бухарест» в квартале «Центральная Европа» (Minsk World)","Дом «Варшава» в квартале «Центральная Европа» (Minsk World)","Дом «Гайд Парк» в квартале «Happy Planet» (Minsk World)","Дом «Голден Гейт Парк» в квартале «Happy Planet» (Minsk World)","Дом «Ёёги Парк» (Minsk World)","Дом «Лима» в квартале «Южная Америка» (Minsk World)","Дом «Лимасол» в квартале «Средиземноморский» (Minsk World)","Дом «Лиссабон» в квартале «Западная Европа» (Minsk World)","Дом «Лондон» в квартале «Западная Европа» (Minsk World)","Дом «Мадрид» в квартале «Западная Европа» (Minsk World)","Дом «Манчестер» в квартале «Западная Европа» (Minsk World)","Дом «Марсель» в квартале «Западная Европа» (Minsk World)","Дом «Мехико-Сити» в квартале «Южная Америка» (Minsk World)","Дом «Монтевидео» в квартале «Южная Америка» (Minsk World)","Дом «Мюнхен» в квартале «Западная Европа» (Minsk World)"];
-var QUART=["Сдан"];(function(){for(var y=2020;y<=2026;y++)for(var q=1;q<=4;q++){if(y===2020&&q<3)continue;if(y===2026&&q>2)continue;QUART.push(q+" квартал "+y)}})();
-var YRS=[];for(var y=2026;y>=1950;y--)YRS.push(String(y));
-function nums(a,b,s){var o=[];for(var i=a;i<=b;i+=s)o.push(String(i));return o}
-var T=[
-["realty","Недвижимость","",["Новостройки","Квартиры","Комнаты","Дома, агроусадьбы, коттеджи","Гаражи и стоянки","Участки","Коммерческая"]],
-["travel","Путешествия","Онлайн-бронирование жилья",[]],
-["auto","Авто и запчасти","",["Легковые авто","Запчасти","Грузовики и автобусы","Мототехника","Шины, диски","Аксессуары","Сельхозтехника","Спецтехника","Прицепы","Водный транспорт","Инструмент, оборудование","Автохимия и автомасла","Услуги для авто"]],
-["services","Услуги","",["Услуги для авто","Бытовые услуги","Компьютерные услуги, интернет","Ремонт техники и электроники","Красота","Здоровье","Няни и сиделки","Образовательные услуги","Грузоперевозки","Пассажирские перевозки","Услуги грузчиков","Услуги эвакуатора","Вывоз мусора","Полиграфия, наружная реклама","Строительные работы","Ремонт квартиры, дома","Ремонт, сборка, перетяжка мебели","Ремонт и пошив одежды","Сад, благоустройство","Услуги для животных","Услуги для торжеств","Фото и видеосъемка","Деловые услуги","Впечатления","Аренда и прокат","Аренда бань и беседок","Прочие услуги","Ритуальные товары и услуги"]],
-["appliances","Бытовая техника","",["Техника для кухни","Крупная техника для кухни","Техника для уборки","Техника для стирки и ухода за одеждой","Климатическая техника","Техника для красоты и здоровья"]],
-["computers","Компьютерная техника","",["Ноутбуки","Компьютеры / системные блоки","Мониторы","Комплектующие","Оргтехника","Периферия и аксессуары","Сетевое оборудование","Прочие компьютерные товары"]],
-["phones","Телефоны и планшеты","",["Мобильные телефоны","Комплектующие для телефонов","Аксессуары для телефонов","Телефония и связь","Планшеты","Комплектующие для планшетов","Графические планшеты","Электронные книги","Умные часы и фитнес-браслеты","Аксессуары для планшетов, книг, часов","Наушники"]],
-["electronics","Электроника","",["Аудиотехника","Наушники","ТВ и видеотехника","Фототехника и оптика","Игры и приставки","Безопасность и умный дом"]],
-["women","Женский гардероб","",["Премиум одежда 💎","Женская одежда","Женская обувь","Женские аксессуары","Ремонт и пошив одежды","Одежда для беременных"]],
-["men","Мужской гардероб","",["Мужская одежда","Мужская обувь","Мужские аксессуары"]],
-["beauty","Красота и здоровье","",["Декоративная косметика","Уходовая косметика","Парфюмерия","Товары для маникюра и педикюра","Средства для волос","Средства гигиены, депиляция","Товары для ресниц, бровей и татуажа","Косметические аксессуары","Медицинские товары","Техника для красоты и здоровья","Услуги: красота","Услуги: здоровье"]],
-["kids","Все для детей и мам","",["Одежда до 1 года","Одежда для девочек","Одежда для мальчиков","Аксессуары для детей","Детская обувь","Ходунки, шезлонги, качели","Коляски","Автокресла и бустеры","Кормление и уход","Текстиль для детей","Сумки-кенгуру и слинги","Игрушки и книги","Детский транспорт","Товары для мам","Одежда для беременных","Прочие товары для детей","Детская мебель"]],
-["furniture","Мебель","",["Банкетки, пуфики","Вешалки, прихожие","Детская мебель","Комоды","Кровати, матрасы","Кухни","Кухонные уголки","Мягкая мебель","Полки, стеллажи, шкафчики","Спальные гарнитуры","Стенки, секции, модули","Столы и обеденные группы","Стулья","Тумбы, буфеты","Шкафы","Мебельная фурнитура и составляющие","Прочая мебель"]],
-["home","Все для дома","",["Предметы интерьера, зеркала","Шторы, жалюзи, карнизы","Текстиль и ковры","Освещение","Хозяйственные товары","Посуда и кухонные аксессуары","Комнатные растения","Бытовые услуги","Ремонт, сборка, перетяжка мебели"]],
-["construction","Ремонт и стройка","",["Строительный инструмент","Строительное оборудование","Сантехника и отопление","Стройматериалы","Отделочные материалы","Окна и двери","Дома, срубы и сооружения","Ворота, заборы","Электроснабжение","Средства индивидуальной защиты","Строительные работы","Ремонт квартиры, дома","Прочее для ремонта и стройки"]],
-["garden","Сад и огород","",["Садовая мебель и бассейны","Мангалы, аксессуары, топливо","Мотоблоки и культиваторы","Садовая техника","Садовый инвентарь","Теплицы и парники","Растения, рассада и семена","Удобрения и агрохимия","Все для пчеловода","Бани, хозблоки, санузлы","Прочее для сада и огорода"]],
-["hobby","Хобби, спорт и туризм","",["CD, DVD, пластинки","Антиквариат","Коллекционирование","Билеты","Книги и журналы","Металлоискатели","Музыкальные инструменты","Настольные игры и пазлы","Охота и рыбалка","Туристические товары","Радиоуправляемые модели","Рукоделие","Спорттовары","Велоспорт","Электротранспорт","Туристические услуги","Прочее в Хобби, спорт и туризм"]],
-["wedding","Свадьба и праздники","",["Свадебные платья","Свадебные костюмы","Свадебная обувь","Свадебные аксессуары","Подарки и праздничные товары","Карнавальные костюмы","Услуги для торжеств"]],
-["animals","Животные","",["Питомцы в дар","Домашние питомцы","Сельхоз животные","Товары для животных","Вязка животных","Услуги для животных"]],
-["business","Готовый бизнес и оборудование","",["Готовый бизнес","Оборудование для бизнеса"]],
-["work","Работа","",["Вакансии","Ищу сотрудников"]],
-["other","Прочее","",["Бюро находок","Кальяны","Канцелярские товары","Продукты питания","Ритуальные товары и услуги","Электронные парогенераторы","Спрос","Все остальное"]]];
-var CATS=T.map(function(t){return{id:t[0],name:t[1],note:t[2],children:t[3].map(function(n,i){return{id:t[0]+"/"+i,name:n}})}});
-var CM={};CATS.forEach(function(t){CM[t.id]={name:t.name,top:t.id,path:[t.name]};t.children.forEach(function(c){CM[c.id]={name:c.name,top:t.id,path:[t.name,c.name]}})});
-function F(k,l,t,o){return{k:k,l:l,t:t,o:o||[]}}
-var MEDIA=["Только с фото","Только с видео"],SORT3=["По новизне","Сначала дешевле","Сначала дороже"],SORT6=SORT3.concat(["По году: новее","По году: старше","Сначала с наименьшим пробегом"]),SPEC=["Акция","Хит продаж","Новое","Выгодная цена","Цена снижена","Срочно"];
-var UNI=[F("cond","Состояние","c",["Любое","Новое","Б/у"]),F("seller","Продавец","c",["Любой","Частное лицо","Компания"]),F("media","Медиа","ck",MEDIA),F("spec","Специальное предложение","s",SPEC),F("sort","Сортировка","c",SORT3)];
-var KMARKET=[F("market","Товары от Куфар Маркета","ck",["Товары от Куфар Маркета"]),F("part","Запчасть","ck",["Запчасть"]),F("smart","Интеграция в умный дом","ck",["Интеграция в умный дом"]),F("kd","Товары с Куфар Доставкой","ck",["Товары с Куфар Доставкой"]),F("ko","Товары с Куфар Оплатой","ck",["Товары с Куфар Оплатой"]),F("kr","Товары с Куфар Рассрочкой","ck",["Товары с Куфар Рассрочкой"])];
-var SCH={
-"realty/0":[F("deal","Тип сделки","c",["Покупка"]),F("rooms","Комнат","m",["Студия","1","2","3","4","5+"]),F("pm","Цена за м²","r",nums(100,5000,100)),F("term","Срок сдачи","m",QUART),F("seller","Продавец","c",["Любой","Собственник","Агент/Застройщик"]),F("ceil","Высота потолков","mc",["от 2.5 м","от 2.7 м","от 3 м","от 3.5 м","от 4 м"]),F("plan","Вид планировки","m",["Свободная планировка","Студия"]),F("floors","Этажность дома","r",nums(1,25,1)),F("wall","Материал стен","mc",["Панельный","Монолитный","Кирпичный","Блочный","Каркасный","Каркасно-блочный"]),F("dev","Застройщик","m",DEV),F("jk","Жилой комплекс","s",JK),F("media","Медиа","ck",["Только с фото","Только с видео","С отделкой","Долевое строительство"])],
-"realty/1":[F("deal","Тип сделки","c",["Покупка","Долгосрочная аренда"]),F("cond","Состояние","c",["Любое","Новое","Вторичное"]),F("rooms","Комнат","mc",["1","2","3","4","5+"]),F("pm","Цена за м²","r",nums(100,5000,100)),F("seller","Продавец","c",["Любой","Агент/Застройщик"]),F("area","Общая площадь, м²","r",nums(10,300,10)),F("live","Жилая площадь, м²","r",nums(5,200,5)),F("kitch","Площадь кухни, м²","r",nums(3,60,1)),F("floor","Этаж","r",nums(1,25,1)),F("last","Последний этаж","c",["Не важно","Не последний этаж","Последний этаж"]),F("notfirst","Не первый этаж","ck",["Не первый этаж"]),F("repair","Ремонт","mc",["Косметический","Евро","Дизайнерский","Строительная отделка","Без отделки","Требуется ремонт","Аварийное состояние"]),F("pass","Есть проходная комната","ck",["Есть проходная комната"]),F("balcony","Балкон","mc",["Есть","Нет","Лоджия","Два"]),F("bath","Санузел","mc",["Раздельный","Совмещенный","Два","Три"]),F("ceil","Высота потолков","mc",["от 2.5 м","от 2.7 м","от 3 м","от 3.5 м","от 4 м"]),F("windows","Окна выходят","mc",["Во двор","На речку","В парк","На улицу","Юг","Север","Восток","Запад"]),F("year","Год постройки","r",YRS),F("newb","В новостройке","ck",["В новостройке"]),F("floors","Количество этажей","r",nums(1,25,1)),F("wall","Материал стен","mc",["Панельный","Монолитный","Кирпичный","Блочный","Каркасный","Каркасно-блочный"]),F("amen","Обустройство дома","mc",["Лифт","Пандус","Мусоропровод","Огороженная территория","Парковка крытая","Стояночное место","Домофон","Видеонаблюдение"]),F("jk","Жилой комплекс","s",JK),F("media","Медиа","ck",["Только с фото","Только с видео","Возможен обмен","Через аукцион/конкурс"])],
-"auto/0":[F("brand","Марка","m",BRANDS),F("year","Год","r",YRS),F("mileage","Пробег, км","r",nums(0,500000,10000)),F("engine","Тип двигателя","s",["Бензин","Бензин (пропан-бутан)","Бензин (метан)","Бензин (гибрид)","Дизель","Дизель (гибрид)","Электричество"]),F("vol","Объем, л","r",["0.7","1.0","1.2","1.4","1.6","1.8","2.0","2.2","2.5","3.0","3.5","4.0","5.0","6.0"]),F("power","Мощность двигателя, л.с.","r",nums(50,800,25)),F("gear","Коробка передач","c",["Любая","Автоматическая","Механика"]),F("body","Тип кузова","m",["Седан","Универсал","Хэтчбек","Минивэн","Внедорожник","Купе","Кабриолет","Микроавтобус","Фургон","Пикап","Лимузин","Лифтбек"]),F("drive","Привод","mc",["Передний","Задний","Полный"]),F("seats","Количество посадочных мест","m",["2","4","5","6","7","8"]),F("cond","Состояние","c",["Любое","С пробегом","Новый"]),F("order","Под заказ","ck",["Под заказ"]),F("vin","VIN указан","ck",["VIN указан"]),F("color","Цвет","m",["Белый","Серый / серебристый","Чёрный","Красный / оранжевый","Синий / фиолетовый","Зеленый","Жёлтый / золотистый","Коричневый"]),F("interior","Цвет салона","m",["Светлый","Комби","Тёмный"]),F("mat","Материал салона","m",["Натуральная кожа","Искусственная кожа","Ткань","Велюр","Алькантара","Комбинированные материалы"]),F("lights","Фары","m",["Ксеноновые/биксеноновые","Противотуманные","Светодиодные","Матричные","Лазерные","Адаптивные"]),F("feat","Характеристики","m",["Кондиционер / климат-контроль","Обогрев сидений","ABS / ESP / ASR","Штатная навигация","Легкосплавные диски","Парктроник / камера","Люк / панорамная крыша","Защита от угона","Круиз-контроль","AUX / USB / Bluetooth","Фаркоп","Заводская тонировка","Обогрев руля","Бесключевой доступ","Электропривод двери багажника","Передние электро-стеклоподъёмники","Задние электро-стеклоподъёмники","Электрорегулировка сидений","Память положения сидений"]),F("media","Медиа","ck",["Только с фото","Только с видео","Возможен обмен"]),F("sort","Сортировка","c",SORT6)],
-"auto/2":[F("brand","Марка","m",BRANDS),F("ttype","Тип грузовика","s",["Тягач","Самосвал","Бортовой","Фургон","Рефрижератор","Цистерна","Автобус","Микроавтобус"]),F("year","Год","r",YRS),F("load","Грузоподъемность","s",["до 1 т","1–3 т","3–5 т","5–10 т","10–20 т","20 т и больше"]),F("gear","Коробка передач","c",["Любая","Автомат","Механика"]),F("mileage","Пробег, км","r",nums(0,500000,10000)),F("engine","Тип двигателя","s",["Бензин","Дизель","Газ","Электричество"]),F("power","Мощность двигателя, л.с.","r",nums(50,800,25)),F("vol","Объем двигателя, л","r",["1.0","2.0","3.0","4.0","5.0","6.0","8.0","10.0","12.0"]),F("cond","Состояние","c",["Любое","С пробегом","Новый"]),F("media","Медиа","ck",["Только с фото","Только с видео","Возможен обмен"]),F("sort","Сортировка","c",SORT6)],
-"appliances/0":[F("ttype","Тип техники","s",["Аэрогриль","Блендеры","Блинницы","Вакуумные упаковщики","Вафельницы","Весы кухонные","Йогуртницы","Кофеварки и кофемашины","Кофемолки","Кухонные комбайны","Микроволновые печи","Миксеры","Мультиварки","Мясорубки","Соковыжималки","Тостеры","Хлебопечки","Чайники электрические"]),F("vendor","Производитель","m",["Aresa","Ariete","Atlanta","BBK","Beko","Bialetti","Bork","Bort","Bosch","Braun","Brayer","Centek","Daewoo","Deerma","Delonghi","Dreame","Electrolux","Endever","Exiteq","First","Galaxy Line","Gefest","GFgril","Gorenje","Haier","Hansa","Holt","Horizont","Hotpoint-Ariston","Hyundai","Kenwood","Kitfort","Krups","LG","Making Oasis Everywhere","Maunfeld","Maxwell","Melitta","Midea","Miru","Moulinex","Panasonic","Philips","Polaris","Redmond","Samsung","Scarlett","Siemens","Tefal","Vitek","Xiaomi"])].concat(KMARKET),
-"appliances/1":[F("ttype","Тип","s",["Плиты","Духовые шкафы","Варочные панели","Вытяжки","Холодильники","Морозильники","Посудомоечные машины","Винные шкафы","Прочая крупногабаритная техника"]),F("vendor","Производитель","m",["Atlant","Beko","Bosch","Candy","Electrolux","Gefest","Gorenje","Hansa","Hotpoint-Ariston","Indesit","LG","Liebherr","Samsung","Siemens","Whirlpool","Другой"])].concat(KMARKET),
-"appliances/2":[F("ttype","Тип","s",["Пылесосы","Роботы-пылесосы","Пароочистители","Прочая техника для уборки"]),F("vendor","Производитель","m",["Beko","Bosch","Candy","Coolfort","Dreame","Dyson","Electrolux","Gadlee","Galaxy","Jimmy","Karcher","Kitfort","LG","Midea","Philips","Polaris","Redmond","Roborock","Samsung","Tefal","Vitek","Xiaomi"])].concat(KMARKET),
-"computers/0":[F("os","Операционная система","s",["Windows","macOS","Linux","Chrome OS","Без ОС"]),F("ramtype","Тип оперативной памяти","s",["DDR3","DDR4","DDR5","LPDDR4/5"]),F("gputype","Тип видеокарты","s",["Интегрированная","Дискретная"]),F("gaming","Игровой ноутбук","c",["Не важно","Да","Нет"]),F("vendor","Производитель","m",["Asus","Acer","Lenovo","HP","Dell","Apple","MSI","Samsung","Huawei","Xiaomi","Другой"]),F("diag","Диагональ экрана","s",["11–12\"","13–14\"","15–16\"","17\" и больше"]),F("drive","Тип накопителя","s",["SSD","HDD","SSD + HDD","eMMC"]),F("cap","Ёмкость накопителя","s",["до 256 ГБ","256–512 ГБ","512 ГБ – 1 ТБ","1 ТБ и больше"]),F("battery","Время автономной работы","s",["до 4 ч","4–8 ч","8 ч и больше"]),F("matrix","Матрица экрана","s",["IPS","TN","VA","OLED"]),F("ram","Оперативная память","s",["до 4 ГБ","8 ГБ","16 ГБ","32 ГБ и больше"]),F("res","Разрешение экрана","s",["HD","Full HD","2K","4K"]),F("cpu","Процессор","s",["Intel Celeron / Pentium","Intel Core i3","Intel Core i5","Intel Core i7 / i9","AMD Ryzen 3 / 5","AMD Ryzen 7 / 9","Apple M-series"]),F("gpu","Видеокарта","s",["Intel UHD / Iris Xe","NVIDIA GTX","NVIDIA RTX","AMD Radeon","Apple GPU"])]};
-function schema(){var base=S.cat?SCH[S.cat.id]:null;var out=base?base.slice():[];var keys={};out.forEach(function(f){keys[f.k]=1});UNI.forEach(function(f){if(!keys[f.k])out.push(f)});return out}
-var REG=[["minsk","Минск",["Заводской","Ленинский","Московский","Октябрьский","Партизанский","Первомайский","Советский","Фрунзенский","Центральный"]],["brest","Брестская область",["Брест","Брестский район","Барановичи","Береза","Белоозёрск","Высокое","Ганцевичи","Городище","Давид-Городок","Дрогичин","Жабинка","Иваново","Ивацевичи","Каменец","Кобрин","Лунинец","Ляховичи","Малорита","Микашевичи","Пинск","Пружаны","Столин","Другие города"]],["gomel","Гомельская область",["Гомель","Мозырь","Речица","Жлобин","Светлогорск","Калинковичи","Добруш","Ветка","Чечерск","Буда-Кошелёво","Ельск","Наровля","Петриков","Хойники","Другие города"]],["grodno","Гродненская область",["Гродно","Лида","Слоним","Волковыск","Сморгонь","Ошмяны","Новогрудок","Мосты","Щучин","Берёзовка","Ивье","Дятлово","Кореличи","Другие города"]],["mogilev","Могилёвская область",["Могилёв","Бобруйск","Горки","Осиповичи","Кричев","Шклов","Быхов","Чаусы","Чериков","Климовичи","Костюковичи","Славгород","Хотимск","Другие города"]],["minsk_obl","Минская область",["Минский район","Борисов","Слуцк","Солигорск","Молодечно","Жодино","Вилейка","Дзержинск","Копыль","Клецк","Логойск","Любань","Марьина Горка","Несвиж","Старые Дороги","Столбцы","Узда","Фаниполь","Червень","Другие города"]],["vitebsk","Витебская область",["Витебск","Орша","Полоцк","Новополоцк","Поставы","Глубокое","Лепель","Сенно","Толочин","Чашники","Шумилино","Браслав","Верхнедвинск","Городок","Докшицы","Дубровно","Лиозно","Миоры","Россоны","Ушачи","Другие города"]]].map(function(r){return{id:r[0],name:r[1],children:r[2]}});
-function rg(id){for(var i=0;i<REG.length;i++)if(REG[i].id===id)return REG[i];return null}
-function ll(t){if(t==="all")return"Неважно";var p=t.split(":");if(p[0]==="ob"){var r=rg(p[1]);return r?r.name:t}return p.slice(2).join(":")}
-/* ===== engine ===== */
-var TG=(window.Telegram&&window.Telegram.WebApp)||null;
-function $(i){return document.getElementById(i)}function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
-function hs(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h}function cl(o){return JSON.parse(JSON.stringify(o))}function fm(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")}
-function hp(k){try{if(TG&&TG.HapticFeedback){if(k==="ok")TG.HapticFeedback.notificationOccurred("success");else if(k==="sel")TG.HapticFeedback.selectionChanged();else TG.HapticFeedback.impactOccurred("light")}}catch(e){}}
-var CHD='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>',CHR='<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg>',CK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gr)" stroke-width="2.6"><path d="m4.5 12.5 5 5 10-11"/></svg>';
-function bxi(on){return '<span class="bx" style="'+(on?'background:var(--gr);border-color:var(--gr);color:#04140b':'')+'"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="m4.5 12.5 5 5 10-11"/></svg></span>'}
-var DEF={q:"",cat:null,loc:["all"],pF:"",pT:"",cur:"BYN",fl:{}},S=cl(DEF),man=null,undo=null;
-try{var d=JSON.parse(localStorage.getItem("kr2")||"null");if(d)for(var k in DEF)if(d[k]!==undefined)S[k]=d[k]}catch(e){}
-function ps(){try{localStorage.setItem("kr2",JSON.stringify(S))}catch(e){}}
-function defFl(){var f={};schema().forEach(function(fd){f[fd.k]=fd.t==="c"?0:(fd.t==="s"?-1:(fd.t==="r"?{from:"",to:""}:[]))});return f}
-function ensureFl(){var sc=schema(),have=S.fl||{};var f={};sc.forEach(function(fd){f[fd.k]=have[fd.k]!==undefined?have[fd.k]:(fd.t==="c"?0:(fd.t==="s"?-1:(fd.t==="r"?{from:"",to:""}:[])))});S.fl=f}
-function theme(){var s=(TG&&TG.colorScheme)?TG.colorScheme:(man||"dark");document.documentElement.setAttribute("data-theme",s);var bg=s==="dark"?"#0b100e":"#f2f4f3";document.querySelector('meta[name=theme-color]').setAttribute("content",bg);if(TG&&TG.themeParams){var p=TG.themeParams,st=document.documentElement.style;if(p.bg_color)st.setProperty("--bg",p.bg_color);if(p.secondary_bg_color)st.setProperty("--sf",p.secondary_bg_color);if(p.text_color)st.setProperty("--tx",p.text_color);if(p.hint_color)st.setProperty("--hn",p.hint_color)}try{if(TG&&TG.setHeaderColor)TG.setHeaderColor(bg);if(TG&&TG.setBackgroundColor)TG.setBackgroundColor(bg)}catch(e){}}
-var stack=[];function top(){return stack[stack.length-1]||null}
-function sync(){document.body.classList.toggle("locked",stack.length>0);try{if(TG&&TG.BackButton){stack.length?TG.BackButton.show():TG.BackButton.hide()}}catch(e){}}
-function panel(tt,dp,ph,ft){var el=document.createElement("section");el.className="pn";el.innerHTML='<div class="ph">'+(dp>0?'<button class="ib" data-action="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></button>':'<button class="ib" data-action="close"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>')+'<div class="tt">'+esc(tt)+'</div><span style="width:38px"></span></div>'+(ph?'<div class="psw"><div class="sb"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="pi" placeholder="'+esc(ph)+'" autocomplete="off"></div></div>':'')+'<div class="pl anim"></div>'+(ft?'<div class="pf">'+ft+'</div>':'');$("pn").appendChild(el);void el.offsetWidth;el.classList.add("in");var e={el:el,type:"p",depth:dp,q:"",list:el.querySelector(".pl"),refresh:null};stack.push(e);sync();if(ph)setTimeout(function(){var i=el.querySelector(".pi");if(i)i.focus({preventScroll:true})},420);return e}
-function sheet(tt,ph,ft){var w=document.createElement("div");w.className="sw";w.innerHTML='<div class="sc" data-action="close"></div><div class="st"><div class="gr"></div><div class="shd"><div class="tt">'+esc(tt)+'</div><button class="ib" data-action="close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+(ph?'<div class="psw" style="padding:0 16px 8px"><div class="sb"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="pi" placeholder="'+esc(ph)+'" autocomplete="off"></div></div>':'')+'<div class="sb2 anim"></div>'+(ft?'<div class="sf">'+ft+'</div>':'')+'</div>';$("sh").appendChild(w);void w.offsetWidth;w.classList.add("in");var e={el:w,type:"s",q:"",list:w.querySelector(".sb2"),refresh:null};stack.push(e);sync();if(ph)setTimeout(function(){var i=w.querySelector(".pi");if(i)i.focus({preventScroll:true})},400);return e}
-function closeTop(){var e=stack.pop();if(!e)return;e.el.classList.add("out");setTimeout(function(){e.el.parentNode&&e.el.parentNode.removeChild(e.el)},440);sync();hp()}
-function closeAll(){var a=stack.slice();stack=[];a.forEach(function(e){e.el.classList.add("out");setTimeout(function(){e.el.parentNode&&e.el.parentNode.removeChild(e.el)},440)});sync()}
-function toast(m,u){var t=document.createElement("div");t.className="to";t.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--gr)" stroke-width="2.4"><path d="m4.5 12.5 5 5 10-11"/></svg><span class="m">'+esc(m)+'</span>'+(u?'<button data-action="undo">ОТМЕНИТЬ</button>':'');$("ts").appendChild(t);setTimeout(function(){t.classList.add("bye");setTimeout(function(){t.parentNode&&t.parentNode.removeChild(t)},320)},u?5000:3200)}
-function locSum(){var t=S.loc;if(t.length===1&&t[0]==="all")return"Неважно";if(t.length===1)return ll(t[0]);return t.length+" локаций"}
-function valText(fd,v){if(fd.t==="c")return v>0?fd.o[v]:"";if(fd.t==="s")return v>=0?fd.o[v]:"";if(fd.t==="r")return(v.from||v.to)?("от "+(v.from||"…")+" до "+(v.to||"…")):"";if(fd.t==="ck"||fd.t==="m"||fd.t==="mc")return v.length?v.map(function(i){return fd.o[i]}).join(", "):"";return""}
-function activeList(){var out=[];schema().forEach(function(fd){var v=S.fl[fd.k],t=valText(fd,v);if(t)out.push({fd:fd,t:t})});return out}
-function renderSel(){var a=activeList();$("selCard").hidden=a.length===0;$("selChips").innerHTML=a.map(function(x){return '<button class="chip rm" data-action="unfl" data-key="'+x.fd.k+'">'+esc(x.fd.l+": "+x.t)+'<i>✕</i></button>'}).join("")}
-function renderFilters(){var sc=schema(),h="";sc.forEach(function(fd){var v=S.fl[fd.k];h+='<div class="card"><div class="lbl">'+esc(fd.l)+'</div>';
-if(fd.t==="c"||fd.t==="mc"){h+='<div class="chips">'+fd.o.map(function(o,i){var on=fd.t==="c"?v===i:v.indexOf(i)>-1;return '<button class="chip'+(on?" on":"")+'" data-action="chip" data-key="'+fd.k+'" data-idx="'+i+'">'+esc(o)+'</button>'}).join("")+'</div>'}
-else if(fd.t==="ck"){h+=fd.o.map(function(o,i){var on=v.indexOf(i)>-1;return '<button class="ck'+(on?" on":"")+'" data-action="ck" data-key="'+fd.k+'" data-idx="'+i+'">'+bxi(on)+esc(o)+'</button>'}).join("")}
-else if(fd.t==="s"||fd.t==="m"){var t=valText(fd,v);h+='<button class="sel'+(t?" on":"")+'" data-action="fsheet" data-key="'+fd.k+'"><span class="g">'+esc(t||(fd.t==="m"?"Любое":"Любой"))+'</span>'+CHD+'</button>'}
-else if(fd.t==="r"){h+='<div class="rng"><button data-action="rsheet" data-key="'+fd.k+'" data-part="from" class="'+(v.from?"on":"")+'"><span>'+esc(v.from||"от")+'</span>'+CHD+'</button><button data-action="rsheet" data-key="'+fd.k+'" data-part="to" class="'+(v.to?"on":"")+'"><span>'+esc(v.to||"до")+'</span>'+CHD+'</button></div>'}
-h+='</div>'});$("fc").innerHTML=h}
-function um(){$("q").value=S.q;$("catV").textContent=S.cat?S.cat.path.join(" › "):"Выберите категорию";$("catSel").className="sel"+(S.cat?" on":"");$("locV").textContent=locSum();$("locSel").className="sel"+(S.loc[0]!=="all"?" on":"");$("pF").value=S.pF;$("pT").value=S.pT;$("curV").textContent=S.cur==="BYN"?"Б":(S.cur==="USD"?"$":"€");renderSel();renderFilters()}
-var shown=0,raf=null,ct=null;function fac(k,v){return .45+(hs(k+":"+v)%50)/100}
-function count(){var b=6570000;if(S.cat)b={ "realty/0":73,"realty/1":21000,"auto/0":56000,"auto/2":1000,"appliances/0":18000,"appliances/1":12000,"appliances/2":8000,"computers/0":8986 }[S.cat.id]||({"realty":120000,"auto":300000,"appliances":60000,"computers":40000,"phones":50000}[S.cat.top]||b);var m=1;if(S.q)m*=.15+(hs(S.q)%20)/100;if(!(S.loc.length===1&&S.loc[0]==="all")){var s=0;S.loc.forEach(function(t){s+=.06+(hs(t)%20)/100});m*=Math.min(1,Math.max(.03,s))}if(S.pF)m*=.75;if(S.pT)m*=.6;schema().forEach(function(fd){var v=S.fl[fd.k],t=valText(fd,v);if(!t)return;if(fd.t==="c"&&v===0)return;if(fd.t==="r")m*=.7;else if(fd.t==="ck"||fd.t==="m"||fd.t==="mc")m*=Math.pow(.82,v.length);else m*=fac(fd.k,t)});return Math.max(0,Math.round(b*m))}
-function tween(t){if(raf)cancelAnimationFrame(raf);var fr=shown,t0=null;function st(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/600),e=1-Math.pow(1-p,3);shown=Math.round(fr+(t-fr)*e);$("cN2").textContent=fm(shown);$("goBtn").textContent="Показать "+fm(shown)+" объявлений";if(p<1)raf=requestAnimationFrame(st);else raf=null}raf=requestAnimationFrame(st)}
-function rc(inst){if(inst){shown=count();$("cN2").textContent=fm(shown);$("goBtn").textContent="Показать "+fm(shown)+" объявлений";return}clearTimeout(ct);$("cL").textContent="Считаем…";$("cN2").innerHTML='<span class="shm"></span>';ct=setTimeout(function(){$("cL").textContent="Найдено объявлений";tween(count())},340)}
-function em(t,s){return'<div class="em"><b>'+esc(t)+'</b>'+esc(s)+'<br><button data-action="clear">Сбросить поиск</button></div>'}
-function cats(node,dp){var e=panel(dp===0?"Категории":node.name,dp,"Найти категорию","");e.node=node;e.refresh=function(first){var q=e.q.trim().toLowerCase(),h="",i=0;if(!first)e.list.classList.remove("anim");function row(id,nm,act,ht,icon){return'<button class="rw" style="--i:'+(i++%12)+'" data-action="'+act+'" data-id="'+id+'">'+(icon||"")+'<span class="nm">'+esc(nm)+(ht?'<span class="ht">'+esc(ht)+'</span>':'')+'</span>'+CHR+'</button>'}
-if(q){var pool=[];CATS.forEach(function(t){if(!t.children.length)pool.push({id:t.id,name:t.name,path:[t.name]});t.children.forEach(function(c){pool.push({id:c.id,name:c.name,path:[t.name,c.name]})})});var hit=pool.filter(function(x){return x.name.toLowerCase().indexOf(q)>-1||x.path.join(" ").toLowerCase().indexOf(q)>-1});h=hit.length?hit.map(function(x){return row(x.id,x.name,"cat-pick",x.path.slice(0,-1).join(" › "))}).join(""):em("Ничего не найдено","по запросу «"+e.q+"»")}
-else if(dp===0){CATS.forEach(function(t){h+=row(t.id,t.name,t.children.length?"cat-open":"cat-pick",t.note)})}
-else{h+='<button class="rw g" style="--i:0" data-action="cat-all" data-id="'+node.id+'"><span class="nm">Все объявления категории</span></button>';node.children.forEach(function(c){h+=row(c.id,c.name,"cat-pick","")})}
-e.list.innerHTML=h};e.refresh(true)}
-function pick(id){var m=CM[id];if(!m)return;S.cat={id:id,name:m.name,top:m.top,path:m.path};S.fl=defFl();closeAll();um();rc();ps();hp("sel")}
-function locs(node,dp){var e=panel(dp===0?"Местоположение":node.name,dp,"Введите город",'<button class="cl" data-action="loc-clear">Очистить</button><button class="ap" data-action="loc-apply">Применить</button>');e.node=node;e.dr=S.loc.slice();function has(t){return e.dr.indexOf(t)>-1}
-e.refresh=function(first){var q=e.q.trim().toLowerCase(),h="",i=0;if(!first)e.list.classList.remove("anim");function crow(t,l,ht){var on=has(t);return'<button class="rw" style="--i:'+(i++%12)+'" data-action="loc-t" data-token="'+esc(t)+'"><span class="nm">'+esc(l)+(ht?'<span class="ht">'+esc(ht)+'</span>':'')+'</span>'+bxi(on)+'</button>'}function orow(id,l){return'<button class="rw" style="--i:'+(i++%12)+'" data-action="loc-o" data-id="'+id+'"><span class="nm">'+esc(l)+'</span>'+CHR+'</button>'}
-if(q){var hit=[];if("неважно вся беларусь".indexOf(q)>-1)hit.push({t:"all",l:"Вся Беларусь",h:""});REG.forEach(function(r){if(r.name.toLowerCase().indexOf(q)>-1)hit.push({t:"ob:"+r.id,l:"Вся "+r.name.toLowerCase(),h:""});r.children.forEach(function(c){if(c.toLowerCase().indexOf(q)>-1)hit.push({t:"ci:"+r.id+":"+c,l:c,h:r.name})})});h=hit.length?hit.map(function(x){return crow(x.t,x.l,x.h)}).join(""):em("Ничего не найдено","по запросу «"+e.q+"»")}
-else if(dp===0){h+=crow("all","Вся Беларусь","");REG.forEach(function(r){h+=orow(r.id,r.id==="minsk"?"Минск":r.name)})}
-else{h+=crow("ob:"+node.id,"Вся "+(node.id==="minsk"?"Минск":node.name.toLowerCase()),"");node.children.forEach(function(c){h+=crow("ci:"+node.id+":"+c,c,"")})}
-e.list.innerHTML=h};
-e.toggle=function(t){var d=e.dr;if(t==="all"){e.dr=["all"];e.refresh();return}d=d.filter(function(x){return x!=="all"});var p=t.split(":");if(p[0]==="ob"){d=d.filter(function(x){return x.indexOf("ci:"+p[1]+":")!==0});var i=d.indexOf(t);i>-1?d.splice(i,1):d.push(t)}else{d=d.filter(function(x){return x!=="ob:"+p[1]});var j=d.indexOf(t);j>-1?d.splice(j,1):d.push(t)}if(!d.length)d=["all"];e.dr=d;e.refresh();hp()};e.refresh(true)}
-function findFd(k){var sc=schema();for(var i=0;i<sc.length;i++)if(sc[i].k===k)return sc[i];return null}
-function fsheet(fd){var multi=fd.t==="m";var e=sheet(fd.l,multi||fd.o.length>8?"Введите название":null,multi?'<button class="cl" data-action="fm-clear">Очистить</button><button class="ap" data-action="fm-apply">Применить</button>':"");e.fd=fd;e.arr=multi?(S.fl[fd.k]||[]).slice():[];
-e.refresh=function(first){var q=e.q.trim().toLowerCase(),h="",i=0;if(!first)e.list.classList.remove("anim");var list=fd.o.map(function(o,idx){return{o:o,idx:idx}}).filter(function(x){return!q||x.o.toLowerCase().indexOf(q)>-1});if(!list.length)h=em("Ничего не найдено","по запросу «"+e.q+"»");
-list.forEach(function(x){if(multi){var on=e.arr.indexOf(x.idx)>-1;h+='<button class="rw" style="--i:'+(i++%12)+'" data-action="fm-t" data-idx="'+x.idx+'"><span class="nm">'+esc(x.o)+'</span>'+bxi(on)+'</button>'}else{var on2=S.fl[fd.k]===x.idx;h+='<button class="rw" style="--i:'+(i++%12)+'" data-action="fs-set" data-idx="'+x.idx+'"><span class="nm" style="'+(on2?"color:var(--gr);font-weight:700":"")+'">'+esc(x.o)+'</span>'+(on2?CK:'<span style="width:18px;height:18px;border-radius:99px;border:1.5px solid var(--ln2)"></span>')+'</button>'}});
-e.list.innerHTML=h};e.refresh(true)}
-function rsheet(fd,part){var e=sheet(fd.l+" — "+(part==="from"?"от":"до"),fd.o.length>10?"Поиск":null,"");e.fd=fd;e.part=part;e.refresh=function(first){var q=e.q.trim().toLowerCase(),h="",i=0;if(!first)e.list.classList.remove("anim");var cur=(S.fl[fd.k]||{})[part];h+='<button class="rw" style="--i:0" data-action="rs-set" data-val=""><span class="nm" style="'+(!cur?"color:var(--gr);font-weight:700":"")+'">Не важно</span>'+(!cur?CK:"")+'</button>';fd.o.filter(function(o){return!q||o.toLowerCase().indexOf(q)>-1}).forEach(function(o){var on=cur===o;h+='<button class="rw" style="--i:'+(i++%12)+'" data-action="rs-set" data-val="'+esc(o)+'"><span class="nm" style="'+(on?"color:var(--gr);font-weight:700":"")+'">'+esc(o)+'</span>'+(on?CK:"")+'</button>'});e.list.innerHTML=h};e.refresh(true)}
-function payload(){var fl={};schema().forEach(function(fd){var t=valText(fd,S.fl[fd.k]);if(t)fl[fd.k]={label:fd.l,values:t.split(", ")}});return{search:S.q,category:S.cat?S.cat.name:"Все категории",categoryPath:S.cat?S.cat.path:[],location:locSum(),locations:S.loc.map(function(t){return{token:t,label:ll(t)}}),priceFrom:S.pF,priceTo:S.pT,currency:S.cur,filters:fl,name:(S.q||(S.cat&&S.cat.name)||"Все категории")+" · "+locSum(),ts:Date.now()}}
-function save(){var p=payload(),j=JSON.stringify(p);hp("ok");if(TG&&TG.initData){try{TG.sendData(j);TG.close();return}catch(e){}}window.__pj=j;sheet("Поиск готов",null,'<button class="ap" data-action="copy">Скопировать JSON</button>').list.innerHTML='<div class="sr"><span class="k">Запрос</span><span class="v">'+esc(p.search||"—")+'</span></div><div class="sr"><span class="k">Категория</span><span class="v">'+esc(p.category)+'</span></div><div class="sr"><span class="k">Регион</span><span class="v">'+esc(p.location)+'</span></div><div class="sr"><span class="k">Цена</span><span class="v">'+esc((p.priceFrom||"0")+" – "+(p.priceTo||"∞")+" "+p.currency)+'</span></div><div class="sr"><span class="k">Фильтров</span><span class="v">'+Object.keys(p.filters).length+'</span></div><pre class="js">'+esc(j)+'</pre>'}
-document.addEventListener("click",function(ev){var t=ev.target.closest("[data-action]");if(!t)return;var a=t.getAttribute("data-action"),e=top();switch(a){
-case"noop":hp();break;
-case"theme":man=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";theme();hp();break;
-case"open-cats":cats({children:CATS},0);break;case"open-loc":locs(null,0);break;
-case"cat-open":var id=t.getAttribute("data-id"),nd=null;CATS.forEach(function(c){if(c.id===id)nd=c});if(nd)cats(nd,(e?e.depth:0)+1);break;
-case"cat-all":case"cat-pick":pick(t.getAttribute("data-id"));break;
-case"loc-o":var r=rg(t.getAttribute("data-id"));if(r)locs(r,1);break;
-case"loc-t":if(e&&e.toggle)e.toggle(t.getAttribute("data-token"));break;
-case"loc-clear":if(e){e.dr=["all"];e.refresh()}break;
-case"loc-apply":if(e&&e.dr){S.loc=e.dr.slice();closeAll();um();rc();ps();toast("Регион: "+locSum());hp("ok")}break;
-case"chip":var k=t.getAttribute("data-key"),ix=+t.getAttribute("data-idx"),fd=findFd(k);if(!fd)break;if(fd.t==="c")S.fl[k]=ix;else{var ar=S.fl[k]||[],p=ar.indexOf(ix);p>-1?ar.splice(p,1):ar.push(ix);S.fl[k]=ar}um();rc();ps();hp("sel");break;
-case"ck":var k2=t.getAttribute("data-key"),ix2=+t.getAttribute("data-idx"),ar2=S.fl[k2]||[],p2=ar2.indexOf(ix2);p2>-1?ar2.splice(p2,1):ar2.push(ix2);S.fl[k2]=ar2;um();rc();ps();hp("sel");break;
-case"unfl":var k3=t.getAttribute("data-key"),fd3=findFd(k3);if(fd3)S.fl[k3]=fd3.t==="c"?0:(fd3.t==="s"?-1:(fd3.t==="r"?{from:"",to:""}:[]));um();rc();ps();hp();break;
-case"fsheet":var fd4=findFd(t.getAttribute("data-key"));if(fd4)fsheet(fd4);break;
-case"fs-set":var se=top(),pn=stack[stack.length-2];if(se&&se.fd){S.fl[se.fd.k]=+t.getAttribute("data-idx");closeTop();um();rc();ps();hp("sel")}break;
-case"fm-t":var se2=top();if(se2&&se2.arr){var i3=+t.getAttribute("data-idx"),p3=se2.arr.indexOf(i3);p3>-1?se2.arr.splice(p3,1):se2.arr.push(i3);se2.refresh();hp()}break;
-case"fm-clear":var se3=top();if(se3){se3.arr=[];se3.refresh()}break;
-case"fm-apply":var se4=top();if(se4&&se4.fd){S.fl[se4.fd.k]=se4.arr.slice();closeTop();um();rc();ps();hp("ok")}break;
-case"rsheet":var fd5=findFd(t.getAttribute("data-key"));if(fd5)rsheet(fd5,t.getAttribute("data-part"));break;
-case"rs-set":var se5=top();if(se5&&se5.fd){var v=S.fl[se5.fd.k]||{from:"",to:""};v[se5.part]=t.getAttribute("data-val");S.fl[se5.fd.k]=v;closeTop();um();rc();ps();hp("sel")}break;
-case"cur":var ce=sheet("Валюта",null,"");ce.refresh=function(){ce.list.innerHTML=["BYN","USD","EUR"].map(function(c){var on=S.cur===c;return '<button class="rw" data-action="cur-set" data-val="'+c+'"><span class="nm" style="'+(on?"color:var(--gr);font-weight:700":"")+'">'+c+'</span>'+(on?CK:"")+'</button>'}).join("")};ce.refresh(true);break;
-case"cur-set":S.cur=t.getAttribute("data-val");closeTop();um();ps();hp("sel");break;
-case"reset":undo=cl(S);S.fl=defFl();S.pF="";S.pT="";S.q="";um();rc();ps();toast("Фильтры сброшены",true);hp();break;
-case"undo":if(undo){S=undo;undo=null;ensureFl();um();rc();ps();toast("Восстановлено")}var tt=t.closest(".to");if(tt){tt.classList.add("bye");setTimeout(function(){tt.parentNode&&tt.parentNode.removeChild(tt)},320)}break;
-case"save":save();break;
-case"copy":var j=window.__pj||"";if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(j).then(function(){toast("JSON скопирован")},function(){toast("Не удалось скопировать")});else{var ta=document.createElement("textarea");ta.value=j;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("JSON скопирован")}catch(e2){toast("Скопируйте вручную")}document.body.removeChild(ta)}break;
-case"back":closeTop();break;case"close":closeAll();break;
-case"clear":if(e){e.q="";var si=e.el.querySelector(".pi");if(si)si.value="";if(e.refresh)e.refresh()}break}});
-document.addEventListener("input",function(ev){var el=ev.target;if(el.id==="q"){S.q=el.value;rc();ps();return}if(el.id==="pF"){S.pF=el.value;rc();ps();return}if(el.id==="pT"){S.pT=el.value;rc();ps();return}if(el.classList&&el.classList.contains("pi")){var e=top();if(e){e.q=el.value;if(e.refresh)e.refresh()}}});
-document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&stack.length)closeTop()});
-(function(){document.body.classList.toggle("demo",!(TG&&TG.initData));theme();ensureFl();try{if(TG){TG.ready();TG.expand();if(TG.disableVerticalSwipes)TG.disableVerticalSwipes();if(TG.BackButton)TG.BackButton.onClick(closeTop);if(TG.onEvent)TG.onEvent("themeChanged",theme)}}catch(e){}um();rc(true);sync()})();
-</script></body></html>
+(function () {
+  "use strict";
+
+  /* ================= Telegram bridge ================= */
+  var TG = (window.Telegram && window.Telegram.WebApp) || null;
+
+  function haptic(kind) {
+    try {
+      if (!TG || !TG.HapticFeedback) return;
+      if (kind === "ok") TG.HapticFeedback.notificationOccurred("success");
+      else if (kind === "sel") TG.HapticFeedback.selectionChanged();
+      else TG.HapticFeedback.impactOccurred("light");
+    } catch (e) { /* вне Telegram молча */ }
+  }
+
+  /* ================= helpers ================= */
+  function byId(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h; }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function nums(a, b, step) { var out = []; for (var i = a; i <= b; i += step) out.push(String(i)); return out; }
+
+  var CHEV_DOWN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>';
+  var CHEV_RIGHT = '<svg class="lead" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg>';
+  var CHECK_GREEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gr)" stroke-width="2.6"><path d="m4.5 12.5 5 5 10-11"/></svg>';
+  var RADIO_EMPTY = '<span style="width:18px;height:18px;border-radius:99px;border:1.5px solid var(--ln2)"></span>';
+  function checkBox(on) {
+    return '<span class="box" style="' + (on ? 'background:var(--gr);border-color:var(--gr);color:#04140b' : '') + '">' +
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="m4.5 12.5 5 5 10-11"/></svg></span>';
+  }
+  function iconBack() {
+    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>';
+  }
+  function iconClose() {
+    return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  }
+  function iconSearch() {
+    return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+  }
+
+  /* ================= DATA: справочник Куфара ================= */
+  var BRANDS = ["AC","AM General","Abarth","Acura","Aeolus","Aito","Alfa Romeo","Apal","Arcfox","Ariel","Audi","Austin Healey","Autobianchi","Avatr","BAIC","BAW","BMW","BYD","Bajaj","Baojun","BelGee","Bentley","Brilliance","Buick","Cadillac","Changan","Chery","Chevrolet","Chrysler","Citroen","DFSK","DS","Dacia","Daewoo","Daihatsu","Datsun","Denza","Derways","Dodge","DongFeng","Dongfeng Honda","EXEED","Epai","FAW","FangChengBao","Fiat","Ford","Foton","GAC","GMC","Geely","Genesis","Geo","Gonow","Great Wall","Hafei","Haima","Haval","Hispano-Suiza","Honda","Hongqi","Hozon","HuangHai","Hummer","Hycan","Hyundai","Infiniti","Iran Khodro","Isuzu","Iveco","JAC","JMC","Jaguar","Jeep","Jensen","Jetour","Jetta","Jmev","KGM","Kaiyi","Kia","LADA (ВАЗ)","Lancia","Land Rover","Leapmotor","Lexus","Li Auto","Lifan","Lincoln","Lotus","Lynk","M-Hero","MG","MINI","Maextro","Maserati","Maxus","Mazda","Mercedes-Benz","Mercury","Microcar","Mitsubishi","Nissan","ORA","Oldsmobile","Omoda","Opel","Oting","PUCH","Peugeot","Piaggio","Plymouth","Polestar","Pontiac","Porsche","Premier","Proton","RAM","Ravon","Reliant","Renault","Renault Samsung","Roewe","Rover","SEAT","Saab","Saturn","Scion","Shenlan (Deepal)","Shineray","Skoda","Skywell","Smart","SsangYong","Stelato","Subaru","Suzuki","TATA","Tank","Tesla","Toyota","Trabant","Volkswagen","Volvo","Vortex","Voyah","Wartburg","Weltmeister","Wuling","Xiaomi","Xpeng","ZX","Zastava","Zeekr","Zotye","ГАЗ","Гоночный Автомобиль","ЗАЗ","ИЖ","ЛуАЗ","Москвич","СМЗ","ТагАЗ","УАЗ"];
+  var DEVELOPERS = ["А-100","ГП \"Главное управление капитального строительства\"","ГП \"УКС города Витебска\"","ГП \"УКС Ленинского района\"","ГП \"УКС Смолевичского района\"","ГП \"УКС Советского района\"","ГПО \"Минскстрой\"","Гомельский домостроительный комбинат","ДРУП \"ГосСтройИнжиниринг\"","ЗАО \"Апартмент Три\"","ЗАО \"ПМК-55\"","ИООО \"Босфор-Строй\"","ИООО \"Дана Астра\"","ИООО \"Пекинско-Минская компания по развитию недвижимости БиЮСиСи\"","ИП Рачицкий","КУДП \"УКС г. Бобруйска\"","КУДП \"УКС Заводского района г.Минска\"","КУП Брестское областное УКС","ОАО \"10УНР-инвест\"","ОАО \"Бобруйский завод КПД\"","ОАО \"Мапид\"","ОАО \"Гродножилстрой\"","ОАО \"Могилевский домостроительный комбинат\"","ОАО \"Полесьежилстрой\"","ОАО \"Пинское РСУ\"","ОАО «БелАТЭП»","ОДО \"АЙРОН\"","ОДО \"Ингрант\"","ОДО \"МакроИнжиниринг\"","ООО \"АгроСтаф Групп\"","ООО \"АйронИнвестПроект\"","ООО \"Акватерминал\"","ООО \"Альбивита\"","ООО \"АМКОДОР-Промстрой\"","ООО \"Артес-Стройинвест\"","ООО \"Астострой\"","ООО \"Атомжилстрой\" (простое товарищество)","ООО \"БелБизнесРесурс\"","ООО \"БелКитСтрой и Ко\"","ООО \"Белпрок Строй Групп\"","ООО \"Бир Бай\"","ООО \"Бобруйский инвестиционный центр\"","ООО \"Дана Астра\"","ООО \"Деватрейд\"","ООО \"ДомСтройАгент\"","ООО \"Жилстройкомплект\"","ООО \"КМК-Инвест\"","ООО \"Лайбари Лэйн\"","ООО \"Люкслизинг\"","ООО \"Металлстройпрофиль\"","ООО \"Миллениум Сити\"","ООО \"ММК-Фанинвест\"","ООО \"Монолитсбытстрой\"","ООО \"Миракш Инвест\"","ООО \"НикаПроект\"","ООО \"Нордкомстрой\""];
+  var COMPLEXES = ["Дом № 4 по ул. Пролетарской - Щорса","Дом № 603Б в мкр. №6 жилого района Аэропорт","Дом № 615А в мкр. №6 жилого района Аэропорт","Дом №1 по ул. Комсомольская","Дом №1 по ул. Курчатова","Дом №11 по ул.Суворова ЖК Колбасино","Дом №2 по ул. Ленина","Дом №2 по ул. Пролетарской - Щорса","Дом №28 в мкрн. Спутник","Дом №312А по ул.Суворова ЖК Колбасино","Дом №34 в мкрн. Спутник","Дом №35 по ул. Труда","Дом №4 в мкр. Лошица-6","Дом №41 по ул. Огинского","Дом №56","Дом №6 по ул. Пролетарской - Щорса","Дом «Амстердам» в квартале «Западная Европа» (Minsk World)","Дом «Бангкок» в квартале «Азия» (Minsk World)","Дом «Белград» в квартале «Центральная Европа» (Minsk World)","Дом «Берлин» в квартале «Западная Европа» (Minsk World)","Дом «Бразилиа» в квартале «Южная Америка» (Minsk World)","Дом «Бухарест» в квартале «Центральная Европа» (Minsk World)","Дом «Варшава» в квартале «Центральная Европа» (Minsk World)","Дом «Гайд Парк» в квартале «Happy Planet» (Minsk World)","Дом «Голден Гейт Парк» в квартале «Happy Planet» (Minsk World)","Дом «Ёёги Парк» (Minsk World)","Дом «Лима» в квартале «Южная Америка» (Minsk World)","Дом «Лимасол» в квартале «Средиземноморский» (Minsk World)","Дом «Лиссабон» в квартале «Западная Европа» (Minsk World)","Дом «Лондон» в квартале «Западная Европа» (Minsk World)","Дом «Мадрид» в квартале «Западная Европа» (Minsk World)","Дом «Манчестер» в квартале «Западная Европа» (Minsk World)","Дом «Марсель» в квартале «Западная Европа» (Minsk World)","Дом «Мехико-Сити» в квартале «Южная Америка» (Minsk World)","Дом «Монтевидео» в квартале «Южная Америка» (Minsk World)","Дом «Мюнхен» в квартале «Западная Европа» (Minsk World)"];
+  var QUARTERS = ["Сдан"];
+  (function () {
+    for (var y = 2020; y <= 2026; y++) {
+      for (var q = 1; q <= 4; q++) {
+        if (y === 2020 && q < 3) continue;
+        if (y === 2026 && q > 2) continue;
+        QUARTERS.push(q + " квартал " + y);
+      }
+    }
+  })();
+  var YEARS = nums(1950, 2026, 1).reverse();
+
+  var TREE = [
+    ["realty", "Недвижимость", "", ["Новостройки","Квартиры","Комнаты","Дома, агроусадьбы, коттеджи","Гаражи и стоянки","Участки","Коммерческая"]],
+    ["travel", "Путешествия", "Онлайн-бронирование жилья", []],
+    ["auto", "Авто и запчасти", "", ["Легковые авто","Запчасти","Грузовики и автобусы","Мототехника","Шины, диски","Аксессуары","Сельхозтехника","Спецтехника","Прицепы","Водный транспорт","Инструмент, оборудование","Автохимия и автомасла","Услуги для авто"]],
+    ["services", "Услуги", "", ["Услуги для авто","Бытовые услуги","Компьютерные услуги, интернет","Ремонт техники и электроники","Красота","Здоровье","Няни и сиделки","Образовательные услуги","Грузоперевозки","Пассажирские перевозки","Услуги грузчиков","Услуги эвакуатора","Вывоз мусора","Полиграфия, наружная реклама","Строительные работы","Ремонт квартиры, дома","Ремонт, сборка, перетяжка мебели","Ремонт и пошив одежды","Сад, благоустройство","Услуги для животных","Услуги для торжеств","Фото и видеосъемка","Деловые услуги","Впечатления","Аренда и прокат","Аренда бань и беседок","Прочие услуги","Ритуальные товары и услуги"]],
+    ["appliances", "Бытовая техника", "", ["Техника для кухни","Крупная техника для кухни","Техника для уборки","Техника для стирки и ухода за одеждой","Климатическая техника","Техника для красоты и здоровья"]],
+    ["computers", "Компьютерная техника", "", ["Ноутбуки","Компьютеры / системные блоки","Мониторы","Комплектующие","Оргтехника","Периферия и аксессуары","Сетевое оборудование","Прочие компьютерные товары"]],
+    ["phones", "Телефоны и планшеты", "", ["Мобильные телефоны","Комплектующие для телефонов","Аксессуары для телефонов","Телефония и связь","Планшеты","Комплектующие для планшетов","Графические планшеты","Электронные книги","Умные часы и фитнес-браслеты","Аксессуары для планшетов, книг, часов","Наушники"]],
+    ["electronics", "Электроника", "", ["Аудиотехника","Наушники","ТВ и видеотехника","Фототехника и оптика","Игры и приставки","Безопасность и умный дом"]],
+    ["women", "Женский гардероб", "", ["Премиум одежда","Женская одежда","Женская обувь","Женские аксессуары","Ремонт и пошив одежды","Одежда для беременных"]],
+    ["men", "Мужской гардероб", "", ["Мужская одежда","Мужская обувь","Мужские аксессуары"]],
+    ["beauty", "Красота и здоровье", "", ["Декоративная косметика","Уходовая косметика","Парфюмерия","Товары для маникюра и педикюра","Средства для волос","Средства гигиены, депиляция","Товары для ресниц, бровей и татуажа","Косметические аксессуары","Медицинские товары","Техника для красоты и здоровья","Услуги: красота","Услуги: здоровье"]],
+    ["kids", "Все для детей и мам", "", ["Одежда до 1 года","Одежда для девочек","Одежда для мальчиков","Аксессуары для детей","Детская обувь","Ходунки, шезлонги, качели","Коляски","Автокресла и бустеры","Кормление и уход","Текстиль для детей","Сумки-кенгуру и слинги","Игрушки и книги","Детский транспорт","Товары для мам","Одежда для беременных","Прочие товары для детей","Детская мебель"]],
+    ["furniture", "Мебель", "", ["Банкетки, пуфики","Вешалки, прихожие","Детская мебель","Комоды","Кровати, матрасы","Кухни","Кухонные уголки","Мягкая мебель","Полки, стеллажи, шкафчики","Спальные гарнитуры","Стенки, секции, модули","Столы и обеденные группы","Стулья","Тумбы, буфеты","Шкафы","Мебельная фурнитура и составляющие","Прочая мебель"]],
+    ["home", "Все для дома", "", ["Предметы интерьера, зеркала","Шторы, жалюзи, карнизы","Текстиль и ковры","Освещение","Хозяйственные товары","Посуда и кухонные аксессуары","Комнатные растения","Бытовые услуги","Ремонт, сборка, перетяжка мебели"]],
+    ["construction", "Ремонт и стройка", "", ["Строительный инструмент","Строительное оборудование","Сантехника и отопление","Стройматериалы","Отделочные материалы","Окна и двери","Дома, срубы и сооружения","Ворота, заборы","Электроснабжение","Средства индивидуальной защиты","Строительные работы","Ремонт квартиры, дома","Прочее для ремонта и стройки"]],
+    ["garden", "Сад и огород", "", ["Садовая мебель и бассейны","Мангалы, аксессуары, топливо","Мотоблоки и культиваторы","Садовая техника","Садовый инвентарь","Теплицы и парники","Растения, рассада и семена","Удобрения и агрохимия","Все для пчеловода","Бани, хозблоки, санузлы","Прочее для сада и огорода"]],
+    ["hobby", "Хобби, спорт и туризм", "", ["CD, DVD, пластинки","Антиквариат","Коллекционирование","Билеты","Книги и журналы","Металлоискатели","Музыкальные инструменты","Настольные игры и пазлы","Охота и рыбалка","Туристические товары","Радиоуправляемые модели","Рукоделие","Спорттовары","Велоспорт","Электротранспорт","Туристические услуги","Прочее в Хобби, спорт и туризм"]],
+    ["wedding", "Свадьба и праздники", "", ["Свадебные платья","Свадебные костюмы","Свадебная обувь","Свадебные аксессуары","Подарки и праздничные товары","Карнавальные костюмы","Услуги для торжеств"]],
+    ["animals", "Животные", "", ["Питомцы в дар","Домашние питомцы","Сельхоз животные","Товары для животных","Вязка животных","Услуги для животных"]],
+    ["business", "Готовый бизнес и оборудование", "", ["Готовый бизнес","Оборудование для бизнеса"]],
+    ["work", "Работа", "", ["Вакансии","Ищу сотрудников"]],
+    ["other", "Прочее", "", ["Бюро находок","Кальяны","Канцелярские товары","Продукты питания","Ритуальные товары и услуги","Электронные парогенераторы","Спрос","Все остальное"]]
+  ];
+  var CATEGORIES = TREE.map(function (t) {
+    return {
+      id: t[0], name: t[1], note: t[2],
+      children: t[3].map(function (n, i) { return { id: t[0] + "/" + i, name: n }; })
+    };
+  });
+  var CATEGORY_MAP = {};
+  CATEGORIES.forEach(function (top) {
+    CATEGORY_MAP[top.id] = { name: top.name, top: top.id, path: [top.name] };
+    top.children.forEach(function (child) {
+      CATEGORY_MAP[child.id] = { name: child.name, top: top.id, path: [top.name, child.name] };
+    });
+  });
+
+  function field(key, label, type, options) { return { key: key, label: label, type: type, options: options || [] }; }
+  var SORT3 = ["По новизне", "Сначала дешевле", "Сначала дороже"];
+  var SORT6 = SORT3.concat(["По году: новее", "По году: старше", "Сначала с наименьшим пробегом"]);
+  var SPECIAL = ["Акция", "Хит продаж", "Новое", "Выгодная цена", "Цена снижена", "Срочно"];
+  var UNIVERSAL = [
+    field("cond", "Состояние", "chips", ["Любое", "Новое", "Б/у"]),
+    field("seller", "Продавец", "chips", ["Любой", "Частное лицо", "Компания"]),
+    field("media", "Медиа", "checks", ["Только с фото", "Только с видео"]),
+    field("spec", "Специальное предложение", "sheet-single", SPECIAL),
+    field("sort", "Сортировка", "chips", SORT3)
+  ];
+  var MARKET_CHECKS = [
+    field("market", "Товары от Куфар Маркета", "checks", ["Товары от Куфар Маркета"]),
+    field("part", "Запчасть", "checks", ["Запчасть"]),
+    field("smart", "Интеграция в умный дом", "checks", ["Интеграция в умный дом"]),
+    field("delivery", "Товары с Куфар Доставкой", "checks", ["Товары с Куфар Доставкой"]),
+    field("payment", "Товары с Куфар Оплатой", "checks", ["Товары с Куфар Оплатой"]),
+    field("installment", "Товары с Куфар Рассрочкой", "checks", ["Товары с Куфар Рассрочкой"])
+  ];
+  var SCHEMAS = {
+    "realty/0": [
+      field("deal", "Тип сделки", "chips", ["Покупка"]),
+      field("rooms", "Комнат", "sheet-multi", ["Студия", "1", "2", "3", "4", "5+"]),
+      field("price_m2", "Цена за м²", "range", nums(100, 5000, 100)),
+      field("term", "Срок сдачи", "sheet-multi", QUARTERS),
+      field("seller", "Продавец", "chips", ["Любой", "Собственник", "Агент/Застройщик"]),
+      field("ceil", "Высота потолков", "chips-multi", ["от 2.5 м", "от 2.7 м", "от 3 м", "от 3.5 м", "от 4 м"]),
+      field("plan", "Вид планировки", "sheet-multi", ["Свободная планировка", "Студия"]),
+      field("floors", "Этажность дома", "range", nums(1, 25, 1)),
+      field("wall", "Материал стен", "chips-multi", ["Панельный", "Монолитный", "Кирпичный", "Блочный", "Каркасный", "Каркасно-блочный"]),
+      field("developer", "Застройщик", "sheet-multi", DEVELOPERS),
+      field("complex", "Жилой комплекс", "sheet-single", COMPLEXES),
+      field("media", "Медиа", "checks", ["Только с фото", "Только с видео", "С отделкой", "Долевое строительство"])
+    ],
+    "realty/1": [
+      field("deal", "Тип сделки", "chips", ["Покупка", "Долгосрочная аренда"]),
+      field("cond", "Состояние", "chips", ["Любое", "Новое", "Вторичное"]),
+      field("rooms", "Комнат", "chips-multi", ["1", "2", "3", "4", "5+"]),
+      field("price_m2", "Цена за м²", "range", nums(100, 5000, 100)),
+      field("seller", "Продавец", "chips", ["Любой", "Агент/Застройщик"]),
+      field("area", "Общая площадь, м²", "range", nums(10, 300, 10)),
+      field("live_area", "Жилая площадь, м²", "range", nums(5, 200, 5)),
+      field("kitchen_area", "Площадь кухни, м²", "range", nums(3, 60, 1)),
+      field("floor", "Этаж", "range", nums(1, 25, 1)),
+      field("last_floor", "Последний этаж", "chips", ["Не важно", "Не последний этаж", "Последний этаж"]),
+      field("not_first", "Не первый этаж", "checks", ["Не первый этаж"]),
+      field("repair", "Ремонт", "chips-multi", ["Косметический", "Евро", "Дизайнерский", "Строительная отделка", "Без отделки", "Требуется ремонт", "Аварийное состояние"]),
+      field("pass_room", "Есть проходная комната", "checks", ["Есть проходная комната"]),
+      field("balcony", "Балкон", "chips-multi", ["Есть", "Нет", "Лоджия", "Два"]),
+      field("bath", "Санузел", "chips-multi", ["Раздельный", "Совмещенный", "Два", "Три"]),
+      field("ceil", "Высота потолков", "chips-multi", ["от 2.5 м", "от 2.7 м", "от 3 м", "от 3.5 м", "от 4 м"]),
+      field("windows", "Окна выходят", "chips-multi", ["Во двор", "На речку", "В парк", "На улицу", "Юг", "Север", "Восток", "Запад"]),
+      field("year", "Год постройки", "range", YEARS),
+      field("new_build", "В новостройке", "checks", ["В новостройке"]),
+      field("floors", "Количество этажей", "range", nums(1, 25, 1)),
+      field("wall", "Материал стен", "chips-multi", ["Панельный", "Монолитный", "Кирпичный", "Блочный", "Каркасный", "Каркасно-блочный"]),
+      field("amenities", "Обустройство дома", "chips-multi", ["Лифт", "Пандус", "Мусоропровод", "Огороженная территория", "Парковка крытая", "Стояночное место", "Домофон", "Видеонаблюдение"]),
+      field("complex", "Жилой комплекс", "sheet-single", COMPLEXES),
+      field("media", "Медиа", "checks", ["Только с фото", "Только с видео", "Возможен обмен", "Через аукцион/конкурс"])
+    ],
+    "auto/0": [
+      field("brand", "Марка", "sheet-multi", BRANDS),
+      field("year", "Год", "range", YEARS),
+      field("mileage", "Пробег, км", "range", nums(0, 500000, 10000)),
+      field("engine", "Тип двигателя", "sheet-single", ["Бензин", "Бензин (пропан-бутан)", "Бензин (метан)", "Бензин (гибрид)", "Дизель", "Дизель (гибрид)", "Электричество"]),
+      field("volume", "Объем, л", "range", ["0.7", "1.0", "1.2", "1.4", "1.6", "1.8", "2.0", "2.2", "2.5", "3.0", "3.5", "4.0", "5.0", "6.0"]),
+      field("power", "Мощность двигателя, л.с.", "range", nums(50, 800, 25)),
+      field("gear", "Коробка передач", "chips", ["Любая", "Автоматическая", "Механика"]),
+      field("body", "Тип кузова", "sheet-multi", ["Седан", "Универсал", "Хэтчбек", "Минивэн", "Внедорожник", "Купе", "Кабриолет", "Микроавтобус", "Фургон", "Пикап", "Лимузин", "Лифтбек"]),
+      field("drive", "Привод", "chips-multi", ["Передний", "Задний", "Полный"]),
+      field("seats", "Количество посадочных мест", "sheet-multi", ["2", "4", "5", "6", "7", "8"]),
+      field("cond", "Состояние", "chips", ["Любое", "С пробегом", "Новый"]),
+      field("order", "Под заказ", "checks", ["Под заказ"]),
+      field("vin", "VIN указан", "checks", ["VIN указан"]),
+      field("color", "Цвет", "sheet-multi", ["Белый", "Серый / серебристый", "Чёрный", "Красный / оранжевый", "Синий / фиолетовый", "Зеленый", "Жёлтый / золотистый", "Коричневый"]),
+      field("interior_color", "Цвет салона", "sheet-multi", ["Светлый", "Комби", "Тёмный"]),
+      field("interior_material", "Материал салона", "sheet-multi", ["Натуральная кожа", "Искусственная кожа", "Ткань", "Велюр", "Алькантара", "Комбинированные материалы"]),
+      field("lights", "Фары", "sheet-multi", ["Ксеноновые/биксеноновые", "Противотуманные", "Светодиодные", "Матричные", "Лазерные", "Адаптивные"]),
+      field("features", "Характеристики", "sheet-multi", ["Кондиционер / климат-контроль", "Обогрев сидений", "ABS / ESP / ASR", "Штатная навигация", "Легкосплавные диски", "Парктроник / камера", "Люк / панорамная крыша", "Защита от угона", "Круиз-контроль", "AUX / USB / Bluetooth", "Фаркоп", "Заводская тонировка", "Обогрев руля", "Бесключевой доступ", "Электропривод двери багажника", "Передние электро-стеклоподъёмники", "Задние электро-стеклоподъёмники", "Электрорегулировка сидений", "Память положения сидений"]),
+      field("media", "Медиа", "checks", ["Только с фото", "Только с видео", "Возможен обмен"]),
+      field("sort", "Сортировка", "chips", SORT6)
+    ],
+    "auto/2": [
+      field("brand", "Марка", "sheet-multi", BRANDS),
+      field("truck_type", "Тип грузовика", "sheet-single", ["Тягач", "Самосвал", "Бортовой", "Фургон", "Рефрижератор", "Цистерна", "Автобус", "Микроавтобус"]),
+      field("year", "Год", "range", YEARS),
+      field("payload", "Грузоподъемность", "sheet-single", ["до 1 т", "1–3 т", "3–5 т", "5–10 т", "10–20 т", "20 т и больше"]),
+      field("gear", "Коробка передач", "chips", ["Любая", "Автомат", "Механика"]),
+      field("mileage", "Пробег, км", "range", nums(0, 500000, 10000)),
+      field("engine", "Тип двигателя", "sheet-single", ["Бензин", "Дизель", "Газ", "Электричество"]),
+      field("power", "Мощность двигателя, л.с.", "range", nums(50, 800, 25)),
+      field("volume", "Объем двигателя, л", "range", ["1.0", "2.0", "3.0", "4.0", "5.0", "6.0", "8.0", "10.0", "12.0"]),
+      field("cond", "Состояние", "chips", ["Любое", "С пробегом", "Новый"]),
+      field("media", "Медиа", "checks", ["Только с фото", "Только с видео", "Возможен обмен"]),
+      field("sort", "Сортировка", "chips", SORT6)
+    ],
+    "appliances/0": [
+      field("type", "Тип техники", "sheet-single", ["Аэрогриль", "Блендеры", "Блинницы", "Вакуумные упаковщики", "Вафельницы", "Весы кухонные", "Йогуртницы", "Кофеварки и кофемашины", "Кофемолки", "Кухонные комбайны", "Микроволновые печи", "Миксеры", "Мультиварки", "Мясорубки", "Соковыжималки", "Тостеры", "Хлебопечки", "Чайники электрические"]),
+      field("vendor", "Производитель", "sheet-multi", ["Aresa", "Ariete", "Atlanta", "BBK", "Beko", "Bialetti", "Bork", "Bort", "Bosch", "Braun", "Brayer", "Centek", "Daewoo", "Deerma", "Delonghi", "Dreame", "Electrolux", "Endever", "Exiteq", "First", "Galaxy Line", "Gefest", "GFgril", "Gorenje", "Haier", "Hansa", "Holt", "Horizont", "Hotpoint-Ariston", "Hyundai", "Kenwood", "Kitfort", "Krups", "LG", "Making Oasis Everywhere", "Maunfeld", "Maxwell", "Melitta", "Midea", "Miru", "Moulinex", "Panasonic", "Philips", "Polaris", "Redmond", "Samsung", "Scarlett", "Siemens", "Tefal", "Vitek", "Xiaomi"])
+    ].concat(MARKET_CHECKS),
+    "appliances/1": [
+      field("type", "Тип", "sheet-single", ["Плиты", "Духовые шкафы", "Варочные панели", "Вытяжки", "Холодильники", "Морозильники", "Посудомоечные машины", "Винные шкафы", "Прочая крупногабаритная техника"]),
+      field("vendor", "Производитель", "sheet-multi", ["Atlant", "Beko", "Bosch", "Candy", "Electrolux", "Gefest", "Gorenje", "Hansa", "Hotpoint-Ariston", "Indesit", "LG", "Liebherr", "Samsung", "Siemens", "Whirlpool", "Другой"])
+    ].concat(MARKET_CHECKS),
+    "appliances/2": [
+      field("type", "Тип", "sheet-single", ["Пылесосы", "Роботы-пылесосы", "Пароочистители", "Прочая техника для уборки"]),
+      field("vendor", "Производитель", "sheet-multi", ["Beko", "Bosch", "Candy", "Coolfort", "Dreame", "Dyson", "Electrolux", "Gadlee", "Galaxy", "Jimmy", "Karcher", "Kitfort", "LG", "Midea", "Philips", "Polaris", "Redmond", "Roborock", "Samsung", "Tefal", "Vitek", "Xiaomi"])
+    ].concat(MARKET_CHECKS),
+    "computers/0": [
+      field("os", "Операционная система", "sheet-single", ["Windows", "macOS", "Linux", "Chrome OS", "Без ОС"]),
+      field("ram_type", "Тип оперативной памяти", "sheet-single", ["DDR3", "DDR4", "DDR5", "LPDDR4/5"]),
+      field("gpu_type", "Тип видеокарты", "sheet-single", ["Интегрированная", "Дискретная"]),
+      field("gaming", "Игровой ноутбук", "chips", ["Не важно", "Да", "Нет"]),
+      field("vendor", "Производитель", "sheet-multi", ["Asus", "Acer", "Lenovo", "HP", "Dell", "Apple", "MSI", "Samsung", "Huawei", "Xiaomi", "Другой"]),
+      field("diagonal", "Диагональ экрана", "sheet-single", ["11–12\"", "13–14\"", "15–16\"", "17\" и больше"]),
+      field("drive", "Тип накопителя", "sheet-single", ["SSD", "HDD", "SSD + HDD", "eMMC"]),
+      field("capacity", "Ёмкость накопителя", "sheet-single", ["до 256 ГБ", "256–512 ГБ", "512 ГБ – 1 ТБ", "1 ТБ и больше"]),
+      field("battery", "Время автономной работы", "sheet-single", ["до 4 ч", "4–8 ч", "8 ч и больше"]),
+      field("matrix", "Матрица экрана", "sheet-single", ["IPS", "TN", "VA", "OLED"]),
+      field("ram", "Оперативная память", "sheet-single", ["до 4 ГБ", "8 ГБ", "16 ГБ", "32 ГБ и больше"]),
+      field("resolution", "Разрешение экрана", "sheet-single", ["HD", "Full HD", "2K", "4K"]),
+      field("cpu", "Процессор", "sheet-single", ["Intel Celeron / Pentium", "Intel Core i3", "Intel Core i5", "Intel Core i7 / i9", "AMD Ryzen 3 / 5", "AMD Ryzen 7 / 9", "Apple M-series"]),
+      field("gpu", "Видеокарта", "sheet-single", ["Intel UHD / Iris Xe", "NVIDIA GTX", "NVIDIA RTX", "AMD Radeon", "Apple GPU"])
+    ]
+  };
+  function currentSchema() {
+    var specific = state.category ? SCHEMAS[state.category.id] : null;
+    var out = specific ? specific.slice() : [];
+    var used = {};
+    out.forEach(function (f) { used[f.key] = true; });
+    UNIVERSAL.forEach(function (f) { if (!used[f.key]) out.push(f); });
+    return out;
+  }
+  function findField(key) {
+    var sc = currentSchema();
+    for (var i = 0; i < sc.length; i++) if (sc[i].key === key) return sc[i];
+    return null;
+  }
+
+  var REGIONS = [
+    ["minsk", "Минск", ["Заводской", "Ленинский", "Московский", "Октябрьский", "Партизанский", "Первомайский", "Советский", "Фрунзенский", "Центральный"]],
+    ["brest", "Брестская область", ["Брест", "Брестский район", "Барановичи", "Береза", "Белоозёрск", "Высокое", "Ганцевичи", "Городище", "Давид-Городок", "Дрогичин", "Жабинка", "Иваново", "Ивацевичи", "Каменец", "Кобрин", "Лунинец", "Ляховичи", "Малорита", "Микашевичи", "Пинск", "Пружаны", "Столин", "Другие города"]],
+    ["gomel", "Гомельская область", ["Гомель", "Мозырь", "Речица", "Жлобин", "Светлогорск", "Калинковичи", "Добруш", "Ветка", "Чечерск", "Буда-Кошелёво", "Ельск", "Наровля", "Петриков", "Хойники", "Другие города"]],
+    ["grodno", "Гродненская область", ["Гродно", "Лида", "Слоним", "Волковыск", "Сморгонь", "Ошмяны", "Новогрудок", "Мосты", "Щучин", "Берёзовка", "Ивье", "Дятлово", "Кореличи", "Другие города"]],
+    ["mogilev", "Могилёвская область", ["Могилёв", "Бобруйск", "Горки", "Осиповичи", "Кричев", "Шклов", "Быхов", "Чаусы", "Чериков", "Климовичи", "Костюковичи", "Славгород", "Хотимск", "Другие города"]],
+    ["minsk_obl", "Минская область", ["Минский район", "Борисов", "Слуцк", "Солигорск", "Молодечно", "Жодино", "Вилейка", "Дзержинск", "Копыль", "Клецк", "Логойск", "Любань", "Марьина Горка", "Несвиж", "Старые Дороги", "Столбцы", "Узда", "Фаниполь", "Червень", "Другие города"]],
+    ["vitebsk", "Витебская область", ["Витебск", "Орша", "Полоцк", "Новополоцк", "Поставы", "Глубокое", "Лепель", "Сенно", "Толочин", "Чашники", "Шумилино", "Браслав", "Верхнедвинск", "Городок", "Докшицы", "Дубровно", "Лиозно", "Миоры", "Россоны", "Ушачи", "Другие города"]]
+  ].map(function (r) { return { id: r[0], name: r[1], children: r[2] }; });
+  function regionById(id) {
+    for (var i = 0; i < REGIONS.length; i++) if (REGIONS[i].id === id) return REGIONS[i];
+    return null;
+  }
+  function locationLabel(token) {
+    if (token === "all") return "Неважно";
+    var parts = token.split(":");
+    if (parts[0] === "ob") { var r = regionById(parts[1]); return r ? r.name : token; }
+    return parts.slice(2).join(":");
+  }
+
+  /* ================= state ================= */
+  var DEFAULT_STATE = { query: "", category: null, locations: ["all"], priceFrom: "", priceTo: "", currency: "BYN", filters: {} };
+  var state = clone(DEFAULT_STATE);
+  var manualTheme = null;
+  var undoSnapshot = null;
+  try {
+    var saved = JSON.parse(localStorage.getItem("kufar-radar-v4") || "null");
+    if (saved && typeof saved === "object") {
+      Object.keys(DEFAULT_STATE).forEach(function (k) { if (saved[k] !== undefined) state[k] = saved[k]; });
+    }
+  } catch (e) { /* приватный режим */ }
+  function persist() { try { localStorage.setItem("kufar-radar-v4", JSON.stringify(state)); } catch (e) {} }
+
+  function defaultFilters() {
+    var out = {};
+    currentSchema().forEach(function (f) {
+      if (f.type === "chips") out[f.key] = 0;
+      else if (f.type === "sheet-single") out[f.key] = -1;
+      else if (f.type === "range") out[f.key] = { from: "", to: "" };
+      else out[f.key] = [];
+    });
+    return out;
+  }
+  function ensureFilters() {
+    var have = state.filters || {};
+    var next = {};
+    currentSchema().forEach(function (f) {
+      next[f.key] = have[f.key] !== undefined ? have[f.key] :
+        (f.type === "chips" ? 0 : f.type === "sheet-single" ? -1 : f.type === "range" ? { from: "", to: "" } : []);
+    });
+    state.filters = next;
+  }
+
+  /* ================= theme ================= */
+  function applyTheme() {
+    var scheme = (TG && TG.colorScheme) ? TG.colorScheme : (manualTheme || "dark");
+    document.documentElement.setAttribute("data-theme", scheme);
+    var bg = scheme === "dark" ? "#0b100e" : "#f2f4f3";
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", bg);
+    if (TG && TG.themeParams) {
+      var p = TG.themeParams, st = document.documentElement.style;
+      if (p.bg_color) st.setProperty("--bg", p.bg_color);
+      if (p.secondary_bg_color) st.setProperty("--sf", p.secondary_bg_color);
+      if (p.text_color) st.setProperty("--tx", p.text_color);
+      if (p.hint_color) st.setProperty("--hn", p.hint_color);
+    }
+    try {
+      if (TG && TG.setHeaderColor) TG.setHeaderColor(bg);
+      if (TG && TG.setBackgroundColor) TG.setBackgroundColor(bg);
+    } catch (e) {}
+  }
+
+  /* ================= navigation stack ================= */
+  var stack = [];
+  function topEntry() { return stack.length ? stack[stack.length - 1] : null; }
+  function syncNav() {
+    document.body.classList.toggle("locked", stack.length > 0);
+    try { if (TG && TG.BackButton) { if (stack.length) TG.BackButton.show(); else TG.BackButton.hide(); } } catch (e) {}
+  }
+  function openPanel(title, depth, searchPlaceholder, footHtml) {
+    var el = document.createElement("section");
+    el.className = "panel";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-label", title);
+    var headLeft = depth > 0
+      ? '<button class="iconbtn" data-action="nav-back" aria-label="Назад">' + iconBack() + '</button>'
+      : '<button class="iconbtn" data-action="nav-close-all" aria-label="Закрыть">' + iconClose() + '</button>';
+    el.innerHTML =
+      '<div class="panelhead">' + headLeft + '<div class="title">' + esc(title) + '</div><span style="width:38px"></span></div>' +
+      (searchPlaceholder ? '<div class="panelsearch"><div class="searchbox">' + iconSearch() + '<input class="panel-search-input" placeholder="' + esc(searchPlaceholder) + '" autocomplete="off"></div></div>' : '') +
+      '<div class="panellist anim"></div>' +
+      (footHtml ? '<div class="panelfoot">' + footHtml + '</div>' : '');
+    byId("panels").appendChild(el);
+    void el.offsetWidth;
+    el.classList.add("in");
+    var entry = { el: el, kind: "panel", depth: depth, query: "", list: el.querySelector(".panellist"), refresh: null };
+    stack.push(entry);
+    syncNav();
+    if (searchPlaceholder) {
+      setTimeout(function () { var inp = el.querySelector(".panel-search-input"); if (inp) inp.focus({ preventScroll: true }); }, 420);
+    }
+    return entry;
+  }
+  function openSheet(title, searchPlaceholder, footHtml) {
+    var wrap = document.createElement("div");
+    wrap.className = "sheetwrap";
+    wrap.innerHTML =
+      '<div class="scrim" data-action="nav-close-all"></div>' +
+      '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+      '<div class="grab"></div>' +
+      '<div class="sheethead"><div class="title">' + esc(title) + '</div><button class="iconbtn" data-action="nav-close-all" aria-label="Закрыть">' + iconClose() + '</button></div>' +
+      (searchPlaceholder ? '<div class="panelsearch" style="padding:0 16px 8px"><div class="searchbox">' + iconSearch() + '<input class="panel-search-input" placeholder="' + esc(searchPlaceholder) + '" autocomplete="off"></div></div>' : '') +
+      '<div class="sheetbody anim"></div>' +
+      (footHtml ? '<div class="sheetfoot">' + footHtml + '</div>' : '') +
+      '</div>';
+    byId("sheets").appendChild(wrap);
+    void wrap.offsetWidth;
+    wrap.classList.add("in");
+    var entry = { el: wrap, kind: "sheet", query: "", list: wrap.querySelector(".sheetbody"), refresh: null };
+    stack.push(entry);
+    syncNav();
+    if (searchPlaceholder) {
+      setTimeout(function () { var inp = wrap.querySelector(".panel-search-input"); if (inp) inp.focus({ preventScroll: true }); }, 400);
+    }
+    return entry;
+  }
+  function closeTop() {
+    var entry = stack.pop();
+    if (!entry) return;
+    entry.el.classList.add("out");
+    setTimeout(function () { if (entry.el.parentNode) entry.el.parentNode.removeChild(entry.el); }, 440);
+    syncNav();
+    haptic();
+  }
+  function closeAll() {
+    var all = stack.slice();
+    stack = [];
+    all.forEach(function (entry) {
+      entry.el.classList.add("out");
+      setTimeout(function () { if (entry.el.parentNode) entry.el.parentNode.removeChild(entry.el); }, 440);
+    });
+    syncNav();
+  }
+
+  /* ================= toasts ================= */
+  function toast(message, withUndo) {
+    var el = document.createElement("div");
+    el.className = "toast";
+    el.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--gr)" stroke-width="2.4"><path d="m4.5 12.5 5 5 10-11"/></svg>' +
+      '<span class="msg">' + esc(message) + '</span>' +
+      (withUndo ? '<button data-action="undo-reset">ОТМЕНИТЬ</button>' : '');
+    byId("toasts").appendChild(el);
+    setTimeout(function () {
+      el.classList.add("bye");
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
+    }, withUndo ? 5000 : 3200);
+  }
+
+  /* ================= main render ================= */
+  function locationSummary() {
+    var t = state.locations;
+    if (t.length === 1 && t[0] === "all") return "Неважно";
+    if (t.length === 1) return locationLabel(t[0]);
+    return t.length + " локаций";
+  }
+  function filterValueText(f, value) {
+    if (f.type === "chips") return value > 0 ? f.options[value] : "";
+    if (f.type === "sheet-single") return value >= 0 ? f.options[value] : "";
+    if (f.type === "range") return (value.from || value.to) ? ("от " + (value.from || "…") + " до " + (value.to || "…")) : "";
+    if (value && value.length) return value.map(function (i) { return f.options[i]; }).join(", ");
+    return "";
+  }
+  function activeFilters() {
+    var out = [];
+    currentSchema().forEach(function (f) {
+      var text = filterValueText(f, state.filters[f.key]);
+      if (text) out.push({ field: f, text: text });
+    });
+    return out;
+  }
+  function renderSelectedChips() {
+    var active = activeFilters();
+    byId("selected-card").hidden = active.length === 0;
+    byId("selected-chips").innerHTML = active.map(function (x) {
+      return '<button class="chip remove" data-action="clear-filter" data-key="' + x.field.key + '">' +
+        esc(x.field.label + ": " + x.text) + '<i>✕</i></button>';
+    }).join("");
+  }
+  function renderFilterCards() {
+    var html = "";
+    currentSchema().forEach(function (f) {
+      var value = state.filters[f.key];
+      html += '<div class="card"><div class="label">' + esc(f.label) + '</div>';
+      if (f.type === "chips" || f.type === "chips-multi") {
+        html += '<div class="chips">' + f.options.map(function (opt, i) {
+          var on = f.type === "chips" ? value === i : value.indexOf(i) > -1;
+          return '<button class="chip' + (on ? " on" : "") + '" data-action="chip" data-key="' + f.key + '" data-index="' + i + '">' + esc(opt) + '</button>';
+        }).join("") + '</div>';
+      } else if (f.type === "checks") {
+        html += f.options.map(function (opt, i) {
+          var on = value.indexOf(i) > -1;
+          return '<button class="check' + (on ? " on" : "") + '" data-action="check" data-key="' + f.key + '" data-index="' + i + '">' + checkBox(on) + esc(opt) + '</button>';
+        }).join("");
+      } else if (f.type === "sheet-single" || f.type === "sheet-multi") {
+        var text = filterValueText(f, value);
+        html += '<button class="select' + (text ? " on" : "") + '" data-action="open-filter-sheet" data-key="' + f.key + '">' +
+          '<span class="grow">' + esc(text || (f.type === "sheet-multi" ? "Любое" : "Любой")) + '</span>' + CHEV_DOWN + '</button>';
+      } else if (f.type === "range") {
+        html += '<div class="range">' +
+          '<button data-action="open-range-sheet" data-key="' + f.key + '" data-part="from" class="' + (value.from ? "on" : "") + '"><span>' + esc(value.from || "от") + '</span>' + CHEV_DOWN + '</button>' +
+          '<button data-action="open-range-sheet" data-key="' + f.key + '" data-part="to" class="' + (value.to ? "on" : "") + '"><span>' + esc(value.to || "до") + '</span>' + CHEV_DOWN + '</button>' +
+          '</div>';
+      }
+      html += '</div>';
+    });
+    byId("filter-cards").innerHTML = html;
+  }
+  function updateMain() {
+    byId("query-input").value = state.query;
+    byId("category-value").textContent = state.category ? state.category.path.join(" › ") : "Выберите категорию";
+    byId("category-select").className = "select" + (state.category ? " on" : "");
+    byId("location-value").textContent = locationSummary();
+    byId("location-select").className = "select" + (state.locations[0] !== "all" ? " on" : "");
+    byId("price-from").value = state.priceFrom;
+    byId("price-to").value = state.priceTo;
+    byId("currency-value").textContent = state.currency === "BYN" ? "Б" : (state.currency === "USD" ? "$" : "€");
+    renderSelectedChips();
+    renderFilterCards();
+  }
+
+  /* ================= live count ================= */
+  var shownCount = 0, countRaf = null, countTimer = null;
+  function factor(key, value) { return 0.45 + (hash(key + ":" + value) % 50) / 100; }
+  function computeCount() {
+    var base = 6570000;
+    if (state.category) {
+      var leaf = { "realty/0": 73, "realty/1": 21000, "auto/0": 56000, "auto/2": 1000, "appliances/0": 18000, "appliances/1": 12000, "appliances/2": 8000, "computers/0": 8986 };
+      var topBase = { realty: 120000, auto: 300000, appliances: 60000, computers: 40000, phones: 50000 };
+      base = leaf[state.category.id] || topBase[state.category.top] || base;
+    }
+    var m = 1;
+    if (state.query) m *= 0.15 + (hash(state.query) % 20) / 100;
+    if (!(state.locations.length === 1 && state.locations[0] === "all")) {
+      var sum = 0;
+      state.locations.forEach(function (t) { sum += 0.06 + (hash(t) % 20) / 100; });
+      m *= Math.min(1, Math.max(0.03, sum));
+    }
+    if (state.priceFrom) m *= 0.75;
+    if (state.priceTo) m *= 0.6;
+    currentSchema().forEach(function (f) {
+      var value = state.filters[f.key];
+      var text = filterValueText(f, value);
+      if (!text) return;
+      if (f.type === "chips" && value === 0) return;
+      if (f.type === "range") m *= 0.7;
+      else if (f.type === "checks" || f.type === "sheet-multi" || f.type === "chips-multi") m *= Math.pow(0.82, value.length);
+      else m *= factor(f.key, text);
+    });
+    return Math.max(0, Math.round(base * m));
+  }
+  function tweenCount(target) {
+    if (countRaf) cancelAnimationFrame(countRaf);
+    var from = shownCount, start = null;
+    function step(ts) {
+      if (start === null) start = ts;
+      var p = Math.min(1, (ts - start) / 600);
+      var eased = 1 - Math.pow(1 - p, 3);
+      shownCount = Math.round(from + (target - from) * eased);
+      byId("count-num").textContent = fmt(shownCount);
+      byId("go-button").textContent = "Показать " + fmt(shownCount) + " объявлений";
+      if (p < 1) countRaf = requestAnimationFrame(step); else countRaf = null;
+    }
+    countRaf = requestAnimationFrame(step);
+  }
+  function recount(instant) {
+    if (instant) {
+      shownCount = computeCount();
+      byId("count-num").textContent = fmt(shownCount);
+      byId("go-button").textContent = "Показать " + fmt(shownCount) + " объявлений";
+      return;
+    }
+    clearTimeout(countTimer);
+    byId("count-label").textContent = "Считаем…";
+    byId("count-num").innerHTML = '<span class="shimmer"></span>';
+    countTimer = setTimeout(function () {
+      byId("count-label").textContent = "Найдено объявлений";
+      tweenCount(computeCount());
+    }, 340);
+  }
+
+  /* ================= category browser ================= */
+  function emptyState(title, subtitle) {
+    return '<div class="empty"><b>' + esc(title) + '</b>' + esc(subtitle) + '<br><button data-action="clear-panel-search">Сбросить поиск</button></div>';
+  }
+  function openCategories(node, depth) {
+    var entry = openPanel(depth === 0 ? "Категории" : node.name, depth, "Найти категорию", "");
+    entry.node = node;
+    entry.refresh = function (firstPaint) {
+      var q = entry.query.trim().toLowerCase();
+      var html = "", i = 0;
+      if (!firstPaint) entry.list.classList.remove("anim");
+      function row(id, name, action, hint) {
+        return '<button class="row" style="--i:' + (i++ % 12) + '" data-action="' + action + '" data-id="' + id + '">' +
+          '<span class="name">' + esc(name) + (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</span>' + CHEV_RIGHT + '</button>';
+      }
+      if (q) {
+        var pool = [];
+        CATEGORIES.forEach(function (top) {
+          if (!top.children.length) pool.push({ id: top.id, name: top.name, path: [top.name] });
+          top.children.forEach(function (child) { pool.push({ id: child.id, name: child.name, path: [top.name, child.name] }); });
+        });
+        var hits = pool.filter(function (x) {
+          return x.name.toLowerCase().indexOf(q) > -1 || x.path.join(" ").toLowerCase().indexOf(q) > -1;
+        });
+        html = hits.length
+          ? hits.map(function (x) { return row(x.id, x.name, "pick-category", x.path.slice(0, -1).join(" › ")); }).join("")
+          : emptyState("Ничего не найдено", "по запросу «" + entry.query + "»");
+      } else if (depth === 0) {
+        CATEGORIES.forEach(function (top) {
+          html += row(top.id, top.name, top.children.length ? "open-category-node" : "pick-category", top.note);
+        });
+      } else {
+        html += '<button class="row green" style="--i:0" data-action="pick-category" data-id="' + node.id + '"><span class="name">Все объявления категории</span></button>';
+        node.children.forEach(function (child) { html += row(child.id, child.name, "pick-category", ""); });
+      }
+      entry.list.innerHTML = html;
+    };
+    entry.refresh(true);
+  }
+  function pickCategory(id) {
+    var meta = CATEGORY_MAP[id];
+    if (!meta) return;
+    state.category = { id: id, name: meta.name, top: meta.top, path: meta.path };
+    state.filters = defaultFilters();
+    closeAll();
+    updateMain();
+    recount();
+    persist();
+    haptic("sel");
+  }
+
+  /* ================= location browser ================= */
+  function openLocations(node, depth) {
+    var entry = openPanel(depth === 0 ? "Местоположение" : node.name, depth, "Введите город",
+      '<button class="clear" data-action="locations-clear">Очистить</button><button class="apply" data-action="locations-apply">Применить</button>');
+    entry.node = node;
+    entry.draft = state.locations.slice();
+    function has(token) { return entry.draft.indexOf(token) > -1; }
+    entry.refresh = function (firstPaint) {
+      var q = entry.query.trim().toLowerCase();
+      var html = "", i = 0;
+      if (!firstPaint) entry.list.classList.remove("anim");
+      function checkRow(token, label, hint) {
+        var on = has(token);
+        return '<button class="row" style="--i:' + (i++ % 12) + '" data-action="location-toggle" data-token="' + esc(token) + '">' +
+          '<span class="name">' + esc(label) + (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</span>' + checkBox(on) + '</button>';
+      }
+      function openRow(id, label) {
+        return '<button class="row" style="--i:' + (i++ % 12) + '" data-action="open-region-node" data-id="' + id + '"><span class="name">' + esc(label) + '</span>' + CHEV_RIGHT + '</button>';
+      }
+      if (q) {
+        var hits = [];
+        if ("неважно вся беларусь".indexOf(q) > -1) hits.push({ token: "all", label: "Вся Беларусь", hint: "" });
+        REGIONS.forEach(function (r) {
+          if (r.name.toLowerCase().indexOf(q) > -1) hits.push({ token: "ob:" + r.id, label: "Вся " + r.name.toLowerCase(), hint: "" });
+          r.children.forEach(function (city) {
+            if (city.toLowerCase().indexOf(q) > -1) hits.push({ token: "ci:" + r.id + ":" + city, label: city, hint: r.name });
+          });
+        });
+        html = hits.length
+          ? hits.map(function (x) { return checkRow(x.token, x.label, x.hint); }).join("")
+          : emptyState("Ничего не найдено", "по запросу «" + entry.query + "»");
+      } else if (depth === 0) {
+        html += checkRow("all", "Вся Беларусь", "");
+        REGIONS.forEach(function (r) { html += openRow(r.id, r.id === "minsk" ? "Минск" : r.name); });
+      } else {
+        html += checkRow("ob:" + node.id, "Вся " + (node.id === "minsk" ? "Минск" : node.name.toLowerCase()), "");
+        node.children.forEach(function (city) { html += checkRow("ci:" + node.id + ":" + city, city, ""); });
+      }
+      entry.list.innerHTML = html;
+    };
+    entry.toggle = function (token) {
+      var draft = entry.draft;
+      if (token === "all") { entry.draft = ["all"]; entry.refresh(); return; }
+      draft = draft.filter(function (t) { return t !== "all"; });
+      var parts = token.split(":");
+      if (parts[0] === "ob") {
+        draft = draft.filter(function (t) { return t.indexOf("ci:" + parts[1] + ":") !== 0; });
+        var idx = draft.indexOf(token);
+        if (idx > -1) draft.splice(idx, 1); else draft.push(token);
+      } else {
+        draft = draft.filter(function (t) { return t !== "ob:" + parts[1]; });
+        var idx2 = draft.indexOf(token);
+        if (idx2 > -1) draft.splice(idx2, 1); else draft.push(token);
+      }
+      if (!draft.length) draft = ["all"];
+      entry.draft = draft;
+      entry.refresh();
+      haptic();
+    };
+    entry.refresh(true);
+  }
+
+  /* ================= filter sheets ================= */
+  function openFilterSheet(f) {
+    var multi = f.type === "sheet-multi";
+    var entry = openSheet(f.label, (multi || f.options.length > 8) ? "Введите название" : null,
+      multi ? '<button class="clear" data-action="sheet-multi-clear">Очистить</button><button class="apply" data-action="sheet-multi-apply">Применить</button>' : "");
+    entry.field = f;
+    entry.selection = multi ? (state.filters[f.key] || []).slice() : [];
+    entry.refresh = function (firstPaint) {
+      var q = entry.query.trim().toLowerCase();
+      var html = "", i = 0;
+      if (!firstPaint) entry.list.classList.remove("anim");
+      var options = f.options.map(function (opt, idx) { return { opt: opt, idx: idx }; })
+        .filter(function (x) { return !q || x.opt.toLowerCase().indexOf(q) > -1; });
+      if (!options.length) html = emptyState("Ничего не найдено", "по запросу «" + entry.query + "»");
+      options.forEach(function (x) {
+        if (multi) {
+          var on = entry.selection.indexOf(x.idx) > -1;
+          html += '<button class="row" style="--i:' + (i++ % 12) + '" data-action="sheet-multi-toggle" data-index="' + x.idx + '"><span class="name">' + esc(x.opt) + '</span>' + checkBox(on) + '</button>';
+        } else {
+          var selected = state.filters[f.key] === x.idx;
+          html += '<button class="row" style="--i:' + (i++ % 12) + '" data-action="sheet-single-set" data-index="' + x.idx + '">' +
+            '<span class="name" style="' + (selected ? "color:var(--gr);font-weight:700" : "") + '">' + esc(x.opt) + '</span>' +
+            (selected ? CHECK_GREEN : RADIO_EMPTY) + '</button>';
+        }
+      });
+      entry.list.innerHTML = html;
+    };
+    entry.refresh(true);
+  }
+  function openRangeSheet(f, part) {
+    var entry = openSheet(f.label + " — " + (part === "from" ? "от" : "до"), f.options.length > 10 ? "Поиск" : null, "");
+    entry.field = f;
+    entry.part = part;
+    entry.refresh = function (firstPaint) {
+      var q = entry.query.trim().toLowerCase();
+      var html = "", i = 0;
+      if (!firstPaint) entry.list.classList.remove("anim");
+      var current = (state.filters[f.key] || {})[part];
+      html += '<button class="row" style="--i:0" data-action="range-set" data-value="">' +
+        '<span class="name" style="' + (!current ? "color:var(--gr);font-weight:700" : "") + '">Не важно</span>' + (!current ? CHECK_GREEN : "") + '</button>';
+      f.options.filter(function (opt) { return !q || opt.toLowerCase().indexOf(q) > -1; }).forEach(function (opt) {
+        var on = current === opt;
+        html += '<button class="row" style="--i:' + (i++ % 12) + '" data-action="range-set" data-value="' + esc(opt) + '">' +
+          '<span class="name" style="' + (on ? "color:var(--gr);font-weight:700" : "") + '">' + esc(opt) + '</span>' + (on ? CHECK_GREEN : "") + '</button>';
+      });
+      entry.list.innerHTML = html;
+    };
+    entry.refresh(true);
+  }
+  function openCurrencySheet() {
+    var entry = openSheet("Валюта", null, "");
+    entry.refresh = function () {
+      entry.list.innerHTML = ["BYN", "USD", "EUR"].map(function (code) {
+        var on = state.currency === code;
+        return '<button class="row" data-action="currency-set" data-value="' + code + '">' +
+          '<span class="name" style="' + (on ? "color:var(--gr);font-weight:700" : "") + '">' + code + '</span>' + (on ? CHECK_GREEN : "") + '</button>';
+      }).join("");
+    };
+    entry.refresh(true);
+  }
+
+  /* ================= save / payload ================= */
+  function buildPayload() {
+    var filters = {};
+    currentSchema().forEach(function (f) {
+      var text = filterValueText(f, state.filters[f.key]);
+      if (text) filters[f.key] = { label: f.label, values: text.split(", ") };
+    });
+    return {
+      search: state.query,
+      category: state.category ? state.category.name : "Все категории",
+      categoryPath: state.category ? state.category.path : [],
+      location: locationSummary(),
+      locations: state.locations.map(function (t) { return { token: t, label: locationLabel(t) }; }),
+      priceFrom: state.priceFrom,
+      priceTo: state.priceTo,
+      currency: state.currency,
+      filters: filters,
+      name: (state.query || (state.category && state.category.name) || "Все категории") + " · " + locationSummary(),
+      ts: Date.now()
+    };
+  }
+  var lastPayloadJson = "";
+  function saveSearch() {
+    var payload = buildPayload();
+    lastPayloadJson = JSON.stringify(payload);
+    haptic("ok");
+    if (TG && TG.initData) {
+      try { TG.sendData(lastPayloadJson); TG.close(); return; } catch (e) { /* fallthrough to demo */ }
+    }
+    var entry = openSheet("Поиск готов", null, '<button class="apply" data-action="copy-json">Скопировать JSON</button>');
+    entry.list.innerHTML =
+      '<div class="sumrow"><span class="k">Запрос</span><span class="v">' + esc(payload.search || "—") + '</span></div>' +
+      '<div class="sumrow"><span class="k">Категория</span><span class="v">' + esc(payload.category) + '</span></div>' +
+      '<div class="sumrow"><span class="k">Регион</span><span class="v">' + esc(payload.location) + '</span></div>' +
+      '<div class="sumrow"><span class="k">Цена</span><span class="v">' + esc((payload.priceFrom || "0") + " – " + (payload.priceTo || "∞") + " " + payload.currency) + '</span></div>' +
+      '<div class="sumrow"><span class="k">Фильтров</span><span class="v">' + Object.keys(payload.filters).length + '</span></div>' +
+      '<pre class="json">' + esc(lastPayloadJson) + '</pre>';
+  }
+  function copyJson() {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastPayloadJson).then(function () { toast("JSON скопирован"); }, function () { toast("Не удалось скопировать"); });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = lastPayloadJson;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast("JSON скопирован"); } catch (e) { toast("Скопируйте вручную"); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ================= events ================= */
+  document.addEventListener("click", function (ev) {
+    var target = ev.target.closest("[data-action]");
+    if (!target) return;
+    var action = target.getAttribute("data-action");
+    var entry = topEntry();
+    var key, index, fieldDef, arr, pos, sheetEntry, panelEntry;
+
+    switch (action) {
+      case "back-noop": haptic(); break;
+      case "toggle-theme":
+        manualTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(); haptic(); break;
+      case "open-categories": openCategories({ children: CATEGORIES }, 0); break;
+      case "open-locations": openLocations(null, 0); break;
+      case "open-category-node":
+        var nodeId = target.getAttribute("data-id"), node = null;
+        CATEGORIES.forEach(function (c) { if (c.id === nodeId) node = c; });
+        if (node) openCategories(node, (entry ? entry.depth : 0) + 1);
+        break;
+      case "pick-category": pickCategory(target.getAttribute("data-id")); break;
+      case "open-region-node":
+        var region = regionById(target.getAttribute("data-id"));
+        if (region) openLocations(region, 1);
+        break;
+      case "location-toggle": if (entry && entry.toggle) entry.toggle(target.getAttribute("data-token")); break;
+      case "locations-clear": if (entry) { entry.draft = ["all"]; entry.refresh(); } break;
+      case "locations-apply":
+        if (entry && entry.draft) {
+          state.locations = entry.draft.slice();
+          closeAll(); updateMain(); recount(); persist();
+          toast("Регион: " + locationSummary()); haptic("ok");
+        }
+        break;
+      case "chip":
+        key = target.getAttribute("data-key"); index = +target.getAttribute("data-index");
+        fieldDef = findField(key); if (!fieldDef) break;
+        if (fieldDef.type === "chips") state.filters[key] = index;
+        else {
+          arr = state.filters[key] || []; pos = arr.indexOf(index);
+          if (pos > -1) arr.splice(pos, 1); else arr.push(index);
+          state.filters[key] = arr;
+        }
+        updateMain(); recount(); persist(); haptic("sel"); break;
+      case "check":
+        key = target.getAttribute("data-key"); index = +target.getAttribute("data-index");
+        arr = state.filters[key] || []; pos = arr.indexOf(index);
+        if (pos > -1) arr.splice(pos, 1); else arr.push(index);
+        state.filters[key] = arr;
+        updateMain(); recount(); persist(); haptic("sel"); break;
+      case "clear-filter":
+        key = target.getAttribute("data-key"); fieldDef = findField(key);
+        if (fieldDef) {
+          state.filters[key] = fieldDef.type === "chips" ? 0 : fieldDef.type === "sheet-single" ? -1 : fieldDef.type === "range" ? { from: "", to: "" } : [];
+        }
+        updateMain(); recount(); persist(); haptic(); break;
+      case "open-filter-sheet":
+        fieldDef = findField(target.getAttribute("data-key"));
+        if (fieldDef) openFilterSheet(fieldDef);
+        break;
+      case "sheet-single-set":
+        sheetEntry = topEntry();
+        if (sheetEntry && sheetEntry.field) {
+          state.filters[sheetEntry.field.key] = +target.getAttribute("data-index");
+          closeTop(); updateMain(); recount(); persist(); haptic("sel");
+        }
+        break;
+      case "sheet-multi-toggle":
+        sheetEntry = topEntry();
+        if (sheetEntry && sheetEntry.selection) {
+          index = +target.getAttribute("data-index"); pos = sheetEntry.selection.indexOf(index);
+          if (pos > -1) sheetEntry.selection.splice(pos, 1); else sheetEntry.selection.push(index);
+          sheetEntry.refresh(); haptic();
+        }
+        break;
+      case "sheet-multi-clear":
+        sheetEntry = topEntry();
+        if (sheetEntry) { sheetEntry.selection = []; sheetEntry.refresh(); }
+        break;
+      case "sheet-multi-apply":
+        sheetEntry = topEntry();
+        if (sheetEntry && sheetEntry.field) {
+          state.filters[sheetEntry.field.key] = sheetEntry.selection.slice();
+          closeTop(); updateMain(); recount(); persist(); haptic("ok");
+        }
+        break;
+      case "open-range-sheet":
+        fieldDef = findField(target.getAttribute("data-key"));
+        if (fieldDef) openRangeSheet(fieldDef, target.getAttribute("data-part"));
+        break;
+      case "range-set":
+        sheetEntry = topEntry();
+        if (sheetEntry && sheetEntry.field) {
+          var value = state.filters[sheetEntry.field.key] || { from: "", to: "" };
+          value[sheetEntry.part] = target.getAttribute("data-value");
+          state.filters[sheetEntry.field.key] = value;
+          closeTop(); updateMain(); recount(); persist(); haptic("sel");
+        }
+        break;
+      case "open-currency": openCurrencySheet(); break;
+      case "currency-set":
+        state.currency = target.getAttribute("data-value");
+        closeTop(); updateMain(); persist(); haptic("sel"); break;
+      case "reset-all":
+        undoSnapshot = clone(state);
+        state.filters = defaultFilters();
+        state.priceFrom = ""; state.priceTo = ""; state.query = "";
+        updateMain(); recount(); persist();
+        toast("Фильтры сброшены", true); haptic(); break;
+      case "undo-reset":
+        if (undoSnapshot) {
+          state = undoSnapshot; undoSnapshot = null;
+          ensureFilters(); updateMain(); recount(); persist();
+          toast("Восстановлено");
+        }
+        var toastEl = target.closest(".toast");
+        if (toastEl) { toastEl.classList.add("bye"); setTimeout(function () { if (toastEl.parentNode) toastEl.parentNode.removeChild(toastEl); }, 320); }
+        break;
+      case "save-search": saveSearch(); break;
+      case "copy-json": copyJson(); break;
+      case "nav-back": closeTop(); break;
+      case "nav-close-all": closeAll(); break;
+      case "clear-panel-search":
+        if (entry) {
+          entry.query = "";
+          var input = entry.el.querySelector(".panel-search-input");
+          if (input) input.value = "";
+          if (entry.refresh) entry.refresh();
+        }
+        break;
+    }
+  });
+
+  document.addEventListener("input", function (ev) {
+    var el = ev.target;
+    if (el.id === "query-input") { state.query = el.value; recount(); persist(); return; }
+    if (el.id === "price-from") { state.priceFrom = el.value; recount(); persist(); return; }
+    if (el.id === "price-to") { state.priceTo = el.value; recount(); persist(); return; }
+    if (el.classList && el.classList.contains("panel-search-input")) {
+      var entry = topEntry();
+      if (entry) { entry.query = el.value; if (entry.refresh) entry.refresh(); }
+    }
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && stack.length) closeTop();
+  });
+
+  /* ================= init ================= */
+  document.body.classList.toggle("demo", !(TG && TG.initData));
+  applyTheme();
+  ensureFilters();
+  try {
+    if (TG) {
+      TG.ready();
+      TG.expand();
+      if (TG.disableVerticalSwipes) TG.disableVerticalSwipes();
+      if (TG.BackButton) TG.BackButton.onClick(function () { closeTop(); });
+      if (TG.onEvent) TG.onEvent("themeChanged", applyTheme);
+    }
+  } catch (e) {}
+  updateMain();
+  recount(true);
+  syncNav();
+})();
+</script>
+</body>
+</html>
