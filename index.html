@@ -323,10 +323,11 @@
         <button class="toolbtn" data-action="bulk-mode" id="bulk-btn">Выбрать</button>
       </div>
       <div class="chips" id="manager-filters">
-        <button class="chip small on" data-action="manager-filter" data-value="all">Все</button>
+        <button class="chip small on" data-action="manager-filter" data-value="all">Все профили</button>
         <button class="chip small" data-action="manager-filter" data-value="active">Активные</button>
         <button class="chip small" data-action="manager-filter" data-value="paused">На паузе</button>
       </div>
+      <button class="toolbtn" style="justify-content:center;color:var(--rd)" data-action="clear-all-records">Очистить все профили</button>
     </div>
     <div id="records-list"></div>
     <button class="syncbtn idle" id="sync-btn" data-action="sync-bot">Синхронизировать с ботом</button>
@@ -1481,6 +1482,13 @@
       case "bulk-pause": if (view.selected.length) setPaused(view.selected.slice(), true); break;
       case "bulk-resume": if (view.selected.length) setPaused(view.selected.slice(), false); break;
       case "bulk-delete": if (view.selected.length) deleteRecords(view.selected.slice()); break;
+      case "clear-all-records":
+        if (records.length && window.confirm("Удалить все профили поиска? Это действие нельзя отменить после синхронизации с ботом.")) {
+          deleteRecords(records.map(function (r) { return r.id; }));
+          view.bulk = false; renderManager();
+          toast("Все профили удалены. Синхронизируй изменения с ботом.");
+        }
+        break;
       case "undo-records":
         if (recordsUndo) { records = recordsUndo; recordsUndo = null; markPending(); renderManager(); toast("Восстановлено"); }
         var t2 = target.closest(".toast"); if (t2) { t2.classList.add("bye"); setTimeout(function () { if (t2.parentNode) t2.parentNode.removeChild(t2); }, 320); }
