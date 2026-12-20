@@ -17,7 +17,7 @@ DB=Path(os.getenv("KUFAR_DB_PATH","searches.json"))
 API="https://cre-api.kufar.by/ads-search/v1/engine/v1/search/rendered-paginated"
 HEADERS={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36","Accept":"application/json","Accept-Language":"ru","Origin":"https://www.kufar.by","Referer":"https://www.kufar.by/"}
 # IDs verified against publicly available Kufar category references; unknown leaf IDs use known parent where possible.
-CAT_IDS={"realty":1000,"realty/1":1010,"auto":2000,"auto/0":2010,"electronics":5000,"appliances":15000,"computers":16000,"computers/0":16040,"phones":17000,"phones/0":17010,"kids":12000,"furniture":21000}
+CAT_IDS={"realty":1000,"realty/1":1010,"auto":2000,"auto/0":2010,"electronics":5000,"computers":16000,"computers/0":16040,"computers/1":16020,"computers/2":16030,"computers/3":16010,"phones":17000,"phones/0":17010}
 REGIONS={"Брест":1,"Брестская область":1,"Гомель":2,"Гомельская область":2,"Гродно":3,"Гродненская область":3,"Могилев":4,"Могилевская область":4,"Минская область":5,"Витебск":6,"Витебская область":6,"Минск":7}
 lock=Lock()
 http=requests.Session()
@@ -157,9 +157,12 @@ def ad_message(a):
 def monitor():
     while True:
         try:
-            with lock: data=load_db()
-            changed=False
-            for uid,ud in list(data["users"].items()):
+            # Hold the DB lock for one polling pass so Mini App sync/delete cannot
+            # be overwritten by a stale snapshot while network requests are running.
+            with lock:
+                data=load_db()
+                changed=False
+                for uid,ud in list(data["users"].items()):
                 for r in ud.get("searches",[]):
                     if not r.get("active",True):
                         continue
@@ -240,10 +243,11 @@ def callbacks(c):
         with lock:
             d=load_db(); rows=user_searches(d,c.from_user.id)
             if idx<0 or idx>=len(rows): raise IndexError()
+            selected=dict(rows[idx])
             if kind=="del": rows.pop(idx); save_db(d); bot.answer_callback_query(c.id,"Удалено")
             else: bot.answer_callback_query(c.id,"Проверяю Kufar…")
         if kind=="run":
-            a,t,p=fetch(rows[idx]); bot.send_message(c.message.chat.id,f"Проверка успешна: объявлений на странице {len(a)}, всего {t if t is not None else 'не определено'}.")
+            a,t,p=fetch(selected); bot.send_message(c.message.chat.id,f"Проверка успешна: объявлений на странице {len(a)}, всего {t if t is not None else 'не определено'}.")
     except Exception as e: bot.answer_callback_query(c.id,"Ошибка: "+str(e)[:150],show_alert=True)
 
 @bot.message_handler(func=lambda m:True)
