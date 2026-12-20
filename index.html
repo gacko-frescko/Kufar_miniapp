@@ -758,7 +758,9 @@
     if (snapshot.query) parts.push(snapshot.query);
     if (snapshot.search) parts.push(snapshot.search);
     var catName = snapshot.category ? snapshot.category.name : snapshot.categoryName || snapshot.category;
-    if (catName && catName !== "Все категории") parts.push(catName);
+    var selectedCatId = snapshot.categoryId || (snapshot.category && snapshot.category.id) || null;
+    var selectedTopId = snapshot.categoryTop || (snapshot.category && snapshot.category.top) || null;
+    if (catName && catName !== "Все категории" && !(selectedCatId && CAT_IDS[selectedCatId]) && !(selectedTopId && CAT_IDS[selectedTopId])) parts.push(catName);
     var filters = snapshot.filters || {};
     ["brand","vendor","type","rooms","body"].forEach(function (k) {
       var v = filters[k];
@@ -784,7 +786,9 @@
     var rgn = singleRgn(snapshot);
     if (rgn) params.rgn = rgn;
     var catId = snapshot.categoryId || (snapshot.category && snapshot.category.id) || null;
+    var topId = snapshot.categoryTop || (snapshot.category && snapshot.category.top) || null;
     if (catId && CAT_IDS[catId]) params.cat = CAT_IDS[catId];
+    else if (topId && CAT_IDS[topId]) params.cat = CAT_IDS[topId];
     return params;
   }
   function apiQs(params) {
