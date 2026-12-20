@@ -4,6 +4,8 @@ import json, os, time, logging, shutil
 from pathlib import Path
 from threading import Lock
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 import telebot
 from telebot import types
 
@@ -18,6 +20,13 @@ HEADERS={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome
 CAT_IDS={"realty":1000,"realty/1":1010,"auto":2000,"auto/0":2010,"electronics":5000,"appliances":15000,"computers":16000,"computers/0":16040,"phones":17000,"phones/0":17010,"kids":12000,"furniture":21000}
 REGIONS={"Брест":1,"Брестская область":1,"Гомель":2,"Гомельская область":2,"Гродно":3,"Гродненская область":3,"Могилев":4,"Могилевская область":4,"Минская область":5,"Витебск":6,"Витебская область":6,"Минск":7}
 lock=Lock()
+http=requests.Session()
+retry=Retry(total=3,connect=3,read=3,status=3,backoff_factor=1,
+            status_forcelist=(429,500,502,503,504),allowed_methods=frozenset(["GET"]),
+            respect_retry_after_header=True)
+adapter=HTTPAdapter(max_retries=retry,pool_connections=4,pool_maxsize=4)
+http.mount("https://",adapter)
+http.mount("http://",adapter)
 logging.basicConfig(level=os.getenv("LOG_LEVEL","INFO"),format="%(asctime)s %(levelname)s %(message)s")
 log=logging.getLogger("kufar")
 if not TOKEN: raise SystemExit("Не задан TELEGRAM_BOT_TOKEN в .env")
@@ -62,6 +71,7 @@ def clean_record(r):
     if not isinstance(r,dict): return None
     r=dict(r)
     r["name"]=str(r.get("name") or r.get("query") or "Поиск Kufar")[:100]
+    r["active"]=bool(r.get("active",True))
     r["seen"]=list(dict.fromkeys(str(x) for x in r.get("seen",[]) if x))[-3000:]
     return r
 
@@ -151,6 +161,8 @@ def monitor():
             changed=False
             for uid,ud in list(data["users"].items()):
                 for r in ud.get("searches",[]):
+                    if not r.get("active",True):
+                        continue
                     try:
                         ads,total,_=fetch(r)
                         fresh=[]
