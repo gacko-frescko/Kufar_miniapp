@@ -121,9 +121,12 @@ def query_and_params(r):
         if locs:
             x=locs[0]; label=x.get("label","") if isinstance(x,dict) else str(x)
             if label and label.lower() not in ("вся беларусь","неважно","all"): parts.append(label)
-    # Kufar expects a non-empty query even when category/region filters do all the narrowing.
-    query_text=" ".join(dict.fromkeys(p.strip() for p in parts if p.strip())) or " "
-    params={"lang":"ru","size":str(PAGE_SIZE),"query":query_text,"cur":"BYR","sort":"lst.d","cursor":""}
+    # An empty/whitespace query is a literal text search on Kufar and yields zero.
+    # Omit query entirely for category-only or whole-catalogue searches.
+    query_text=" ".join(dict.fromkeys(p.strip() for p in parts if p.strip()))
+    params={"lang":"ru","size":str(PAGE_SIZE),"cur":"BYR","sort":"lst.d","cursor":""}
+    if query_text:
+        params["query"]=query_text
     if cat: params["cat"]=str(cat)
     if rg: params["rgn"]=rg
     lo=r.get("priceFrom"); hi=r.get("priceTo")
