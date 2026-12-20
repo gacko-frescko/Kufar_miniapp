@@ -1,7 +1,5 @@
-// api/kufar.js — серверный прокси к публичному search-api Куфара.
-// Живёт в репо мини-аппа; Vercel сам поднимает его как /api/kufar.
-// CommonJS + global fetch (Node 18+ на Vercel по умолчанию).
-
+// Vercel serverless proxy: ходит в публичный search-api Куфара сервер-сайдом,
+// поэтому CORS не мешает мини-аппу. Отдаёт нормализованные total и ads.
 const API = "https://api.kufar.by/search-api/v2/search/rendered-paginated";
 const HEADERS = {
   "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36",
@@ -10,12 +8,9 @@ const HEADERS = {
 };
 
 async function fetchKufar(query, size) {
-  if (typeof fetch !== "function") throw new Error("runtime without fetch");
   const base = { lang: "ru", size: String(size), query: query || " " };
-  let res = await fetch(API + "?" + new URLSearchParams(Object.assign({}, base, { sort: "lst.d" })), { headers: HEADERS });
-  if (res.status === 400) {
-    res = await fetch(API + "?" + new URLSearchParams(base), { headers: HEADERS });
-  }
+  let res = await fetch(API + "?" + new URLSearchParams({ ...base, sort: "lst.d" }), { headers: HEADERS });
+  if (res.status === 400) res = await fetch(API + "?" + new URLSearchParams(base), { headers: HEADERS });
   if (!res.ok) throw new Error("kufar " + res.status);
   return res.json();
 }
@@ -26,8 +21,8 @@ function normalizeAd(ad) {
   let image = null;
   if (images.length) {
     const first = images[0];
-    const url = typeof first === "string" ? first : (first.url || first.path);
-    if (typeof url === "string" && url.indexOf("http") === 0) image = url;
+    const url = typeof first === "string" ? first : first.url || first.path;
+    if (typeof url === "string" && url.startsWith("http")) image = url;
   }
   const rawPrice = ad.price_byn || ad.price || 0;
   return {
@@ -36,25 +31,24 @@ function normalizeAd(ad) {
     price: Number(rawPrice) / 100,
     region: ad.region || ad.area || "",
     url: "https://www.kufar.by/item/" + id,
-    image: image,
+    image,
   };
 }
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=120");
-  res.setHeader("Content-Type", "application/json; charset=utf-8");
-  const query = (req.query && req.query.q ? String(req.query.q) : "").slice(0, 200);
-  const mode = req.query && req.query.mode ? String(req.query.mode) : "count";
+  const mode = (req.query.mode || "count").toString();
+  const q = (req.query.q || "").toString().slice(0, 200);
   try {
     if (mode === "preview") {
-      const data = await fetchKufar(query, 8);
+      const data = await fetchKufar(q, 8);
       const ads = (data.ads || data.items || []).map(normalizeAd);
-      res.status(200).json({ ok: true, total: Number(data.total || ads.length), ads: ads });
+      res.status(200).json({ ok: true, total: data.total || ads.length, ads });
     } else {
-      const data = await fetchKufar(query, 1);
+      const data = await fetchKufar(q, 1);
       res.status(200).json({ ok: true, total: Number(data.total || 0) });
     }
   } catch (err) {
-    res.status(200).json({ ok: false, error: String((err && err.message) || err) });
+    res.status(200).json({ ok: false, error: String(err && err.message || err) });
   }
-};
+}
