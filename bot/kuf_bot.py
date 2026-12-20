@@ -62,9 +62,15 @@ def kb_main():
 def searches_kb(uid):
     d=load_db(); rows=user_searches(d,uid)
     k=types.InlineKeyboardMarkup()
+    ud=d["users"].get(str(uid),{})
+    selected=ud.get("selected_profile")
     for i,r in enumerate(rows[:30]):
-        k.add(types.InlineKeyboardButton("▶ "+str(r.get("name") or r.get("query") or "Поиск")[:45],callback_data=f"run:{i}"),
+        rid=str(r.get("id") or i)
+        mark="🟢 " if rid==str(selected) else "📁 "
+        k.add(types.InlineKeyboardButton(mark+str(r.get("name") or r.get("query") or "Профиль")[:38],callback_data=f"profile:{i}"),
+              types.InlineKeyboardButton("▶",callback_data=f"run:{i}"),
               types.InlineKeyboardButton("✖",callback_data=f"del:{i}"))
+    if rows: k.add(types.InlineKeyboardButton("🗑 Очистить все профили",callback_data="clear"))
     return k
 
 def clean_record(r):
@@ -250,19 +256,39 @@ def web_data(m):
         log.exception("Ошибка обработки данных Mini App")
         bot.send_message(m.chat.id,"Не удалось сохранить поиск. Проверь журнал бота.")
 
-@bot.callback_query_handler(func=lambda c:c.data.startswith(("del:","run:")))
+@bot.callback_query_handler(func=lambda c:c.data=="clear" or c.data.startswith(("del:","run:","profile:")))
 def callbacks(c):
     try:
+        if c.data=="clear":
+            with lock:
+                d=load_db(); ud=d["users"].setdefault(str(c.from_user.id),{"searches":[]})
+                ud["searches"]=[]; ud.pop("selected_profile",None); save_db(d)
+            bot.answer_callback_query(c.id,"Все профили очищены")
+            bot.send_message(c.message.chat.id,"Все профили поиска удалены.",reply_markup=kb_main())
+            return
         kind,idx=c.data.split(":"); idx=int(idx)
         with lock:
-            d=load_db(); rows=user_searches(d,c.from_user.id)
+            d=load_db(); ud=d["users"].setdefault(str(c.from_user.id),{"searches":[]}); rows=user_searches(d,c.from_user.id)
             if idx<0 or idx>=len(rows): raise IndexError()
             selected=dict(rows[idx])
-            if kind=="del": rows.pop(idx); save_db(d); bot.answer_callback_query(c.id,"Удалено")
-            else: bot.answer_callback_query(c.id,"Проверяю Kufar…")
+            if kind=="del":
+                removed=rows.pop(idx)
+                if str(ud.get("selected_profile"))==str(removed.get("id") or idx):
+                    ud["selected_profile"]=str(rows[0].get("id") or 0) if rows else None
+                save_db(d); bot.answer_callback_query(c.id,"Профиль удалён")
+            elif kind=="profile":
+                ud["selected_profile"]=str(selected.get("id") or idx); save_db(d)
+                bot.answer_callback_query(c.id,"Профиль выбран")
+                bot.send_message(c.message.chat.id,"Выбран профиль: <b>"+telebot.formatting.escape_html(selected.get("name","Поиск"))+"</b>\nНажми ▶ рядом с ним для проверки.",reply_markup=searches_kb(c.from_user.id))
+                return
+            else:
+                bot.answer_callback_query(c.id,"Проверяю Kufar…")
         if kind=="run":
             a,t,p=fetch(selected); bot.send_message(c.message.chat.id,f"Проверка успешна: объявлений на странице {len(a)}, всего {t if t is not None else 'не определено'}.")
-    except Exception as e: bot.answer_callback_query(c.id,"Ошибка: "+str(e)[:150],show_alert=True)
+        elif kind=="del":
+            bot.send_message(c.message.chat.id,"Профиль удалён.",reply_markup=searches_kb(c.from_user.id))
+    except Exception as e:
+        bot.answer_callback_query(c.id,"Ошибка: "+str(e)[:150],show_alert=True)
 
 @bot.message_handler(func=lambda m:True)
 def fallback(m): bot.send_message(m.chat.id,"Нажми «Новый поиск» или отправь /help.",reply_markup=kb_main())
