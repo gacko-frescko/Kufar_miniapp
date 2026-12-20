@@ -233,10 +233,6 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>
       Новый поиск
     </button>
-    <button class="tab" id="tab-manager" data-action="view-manager">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-      Мои поиски <span class="n" id="tab-count">0</span>
-    </button>
   </div>
 
   <div class="brand">
@@ -1149,7 +1145,7 @@
     return locs.length + " локаций";
   }
   function renderManager() {
-    byId("tab-count").textContent = records.length;
+    if (byId("tab-count")) byId("tab-count").textContent = records.length;
     byId("manager-search").value = view.search;
     byId("sort-btn").className = "toolbtn" + (view.sort!=="date" ? " on" : "");
     byId("bulk-btn").className = "toolbtn" + (view.bulk ? " on" : "");
@@ -1385,12 +1381,12 @@
       case "toggle-theme": manualTheme = document.documentElement.getAttribute("data-theme")==="dark" ? "light" : "dark"; applyTheme(); haptic(); break;
       case "view-config":
         document.body.setAttribute("data-view","config");
-        byId("tab-config").className = "tab on"; byId("tab-manager").className = "tab";
+        byId("tab-config").className = "tab on";
         byId("top-title").textContent = "Фильтры"; byId("top-reset").style.display = "";
         haptic(); break;
       case "view-manager":
         document.body.setAttribute("data-view","manager");
-        byId("tab-manager").className = "tab on"; byId("tab-config").className = "tab";
+        byId("tab-config").className = "tab";
         byId("top-title").textContent = "Мои поиски"; byId("top-reset").style.display = "none";
         renderManager(); haptic(); break;
       case "open-categories": openCategories({ children:CATEGORIES }, 0); break;
@@ -1464,7 +1460,7 @@
       case "open-detail": openDetail(target.getAttribute("data-id")); break;
       case "record-edit":
         id = target.getAttribute("data-id"); var re = recordById(id);
-        if (re) { snapshotToState(re); editingId = id; closeAll(); document.body.setAttribute("data-view","config"); byId("tab-config").className="tab on"; byId("tab-manager").className="tab"; byId("top-title").textContent="Фильтры"; byId("top-reset").style.display=""; updateMain(); recount(); toast("Редактирование: " + re.name); }
+        if (re) { snapshotToState(re); editingId = id; closeAll(); document.body.setAttribute("data-view","config"); byId("tab-config").className="tab on"; byId("top-title").textContent="Фильтры"; byId("top-reset").style.display=""; updateMain(); recount(); toast("Редактирование: " + re.name); }
         break;
       case "record-pause": id = target.getAttribute("data-id"); var rr = recordById(id); if (rr) { setPaused([id], rr.active); closeTop(); } break;
       case "record-duplicate":
