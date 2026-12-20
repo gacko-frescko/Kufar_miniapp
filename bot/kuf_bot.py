@@ -142,10 +142,19 @@ def fetch(r):
     ads=j.get("ads") if isinstance(j,dict) else None
     if ads is None and isinstance(j,dict): ads=j.get("items")
     if not isinstance(ads,list): raise ValueError("API ответил без массива ads/items")
+    # Kufar may place the result count at the root or inside pagination;
+    # accept the common field spellings and prefer a non-zero reported count.
     pg=j.get("pagination") or {}
-    total=j.get("total",pg.get("total"))
-    try: total=int(total) if total is not None else None
-    except (ValueError,TypeError): total=None
+    count_keys=("total","total_count","totalCount","count","total_ads","totalAds")
+    candidates=[]
+    for obj in (pg,j):
+        if isinstance(obj,dict):
+            for key in count_keys:
+                value=obj.get(key)
+                if value is not None:
+                    try: candidates.append(int(value))
+                    except (ValueError,TypeError): pass
+    total=next((value for value in candidates if value>0),candidates[0] if candidates else None)
     log.info("Kufar HTTP %s ads=%s total=%s cat=%s query=%r",resp.status_code,len(ads),total,params.get("cat"),params.get("query"))
     return ads,total,params
 
@@ -172,7 +181,12 @@ def monitor():
                 data=load_db()
                 changed=False
                 for uid,ud in list(data["users"].items()):
-                    for r in ud.get("searches",[]):
+                    selected_idx=ud.get("selected_profile_index")
+                    for profile_idx,r in enumerate(ud.get("searches",[])):
+                        # When a profile is selected in the bot, send alerts
+                        # only for that profile. Other saved profiles remain intact.
+                        if isinstance(selected_idx,int) and profile_idx!=selected_idx:
+                            continue
                         if not r.get("active",True):
                             continue
                         try:
