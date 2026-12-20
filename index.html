@@ -25,6 +25,7 @@
     --sc:rgba(18,28,23,.42); --sh:0 12px 28px rgba(30,50,40,.12);
   }
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  [hidden] { display:none !important; }
   html { scroll-behavior:smooth; }
   body { min-height:100vh; background:var(--bg); color:var(--tx); font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; overflow-x:hidden; transition:background .4s var(--eo),color .4s var(--eo); }
   body.locked { overflow:hidden; }
@@ -730,19 +731,36 @@
     setTimeout(function () { el.classList.add("bye"); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320); }, undoAction ? 6000 : 3200);
   }
 
+  /* ---------- live count: честные параметры запроса ---------- */
   var shownCount = null, countRaf = null, countTimer = null, countReq = 0, lastCountError = "";
+  var CAT_IDS = { "computers/0": 16040 };
+  function locTokenToRgn(token) {
+    var p = String(token).split(":");
+    if ((p[0] === "ob" || p[0] === "ci") && REGIONS_MAP[p[1]]) return REGIONS_MAP[p[1]];
+    return null;
+  }
+  function singleRgn(snapshot) {
+    var locs = snapshot.locations || [];
+    if (locs.length !== 1) return null;
+    var t = typeof locs[0] === "string" ? locs[0] : locs[0].token;
+    if (!t || t === "all") return null;
+    return locTokenToRgn(t);
+  }
   function buildQuery(snapshot) {
     var parts = [];
     if (snapshot.query) parts.push(snapshot.query);
     if (snapshot.search) parts.push(snapshot.search);
+    var catId = snapshot.categoryId || (snapshot.category && snapshot.category.id) || null;
     var catName = snapshot.category ? snapshot.category.name : snapshot.categoryName || snapshot.category;
-    if (catName && catName !== "Все категории") parts.push(catName);
+    if (catName && catName !== "Все категории" && !CAT_IDS[catId]) parts.push(catName);
     var filters = snapshot.filters || {};
     ["brand","vendor","type","rooms","body"].forEach(function (k) {
       var v = filters[k];
       if (v && v.values && v.values.length) parts.push(v.values.join(" "));
     });
+    var rgnMapped = singleRgn(snapshot);
     (snapshot.locations || []).forEach(function (l) {
+      if (rgnMapped) return;
       var label = typeof l === "string" ? locationLabel(l) : (l.label || "");
       if (label && label !== "Неважно" && label !== "Вся Беларусь") parts.push(label);
     });
@@ -756,24 +774,17 @@
     var pt = parseFloat(snapshot.priceTo);
     if (isFinite(pf)) params.price_from = pf;
     if (isFinite(pt)) params.price_to = pt;
-    var locs = snapshot.locations || [];
-    if (locs.length && locs[0] !== "all") {
-      var token = locs[0];
-      var p = token.split(":");
-      if (p[0] === "ob" && REGIONS_MAP[p[1]]) {
-        params.rgn = REGIONS_MAP[p[1]];
-      }
-    }
-    if (snapshot.categoryId) {
-      var catId = snapshot.categoryId;
-      if (catId === "computers/0") params.cat = 16040;
-    }
+    var rgn = singleRgn(snapshot);
+    if (rgn) params.rgn = rgn;
+    var catId = snapshot.categoryId || (snapshot.category && snapshot.category.id) || null;
+    if (catId && CAT_IDS[catId]) params.cat = CAT_IDS[catId];
     return params;
   }
+  function apiQs(params) {
+    return Object.keys(params).map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
+  }
   function fetchCount(snapshot) {
-    var params = buildApiParams(snapshot);
-    var qs = Object.keys(params).map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
-    return fetch("/api/kufar?" + qs)
+    return fetch("/api/kufar?" + apiQs(buildApiParams(snapshot)))
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (data) {
         if (data && data.ok && typeof data.total === "number") return { ok:true, total:data.total };
@@ -1051,8 +1062,7 @@
       entry.list.innerHTML = '<div class="skel"><div class="a"></div><div class="b"><i></i><i></i></div></div>'.repeat(4);
       var params = buildApiParams(snap);
       params.mode = "preview";
-      var qs = Object.keys(params).map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
-      fetch("/api/kufar?" + qs)
+      fetch("/api/kufar?" + apiQs(params))
         .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
         .then(function (data) {
           if (!data || !data.ok) throw new Error((data && data.error) || "прокси не ответил");
@@ -1072,8 +1082,7 @@
       entry.list.innerHTML = '<div class="skel"><div class="b"><i></i><i></i></div></div>'.repeat(3);
       var params = buildApiParams(state);
       params.mode = "diag";
-      var qs = Object.keys(params).map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
-      fetch("/api/kufar?" + qs)
+      fetch("/api/kufar?" + apiQs(params))
         .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status + " — прокси не задеплоен"); return r.json(); })
         .then(function (data) {
           if (!data || !data.tried) throw new Error("нет отчёта");
@@ -1273,8 +1282,22 @@
     } else {
       btn.disabled = false;
       btn.textContent = "Начать поиск";
-      toast("Открывай из Telegram");
+      toast("Открывай мини-апп из Telegram");
     }
+  }
+  function syncToBot(focusId) {
+    var payload = { action:"sync", searches:records, focus:focusId || null };
+    var json = JSON.stringify(payload);
+    if (TG && TG.initData) {
+      try { TG.sendData(json); pendingSync = 0; persistRecords(); TG.close(); return; } catch (e) {}
+    }
+    pendingSync = 0; persistRecords(); renderSyncButton();
+    var entry = openSheet("Синхронизация", null, '<button class="apply" data-action="copy-json">Скопировать JSON</button>');
+    window.__lastJson = json;
+    entry.list.innerHTML = '<div class="sumrow"><span class="k">Поисков</span><span class="v">' + records.length + '</span></div>' +
+      '<div class="sumrow"><span class="k">Активных</span><span class="v">' + records.filter(function (r) { return r.active; }).length + '</div>' +
+      '<pre class="json">' + esc(json) + '</pre>';
+    toast("Вне Telegram: JSON готов к отправке");
   }
   function deleteRecords(ids) {
     recordsUndo = clone(records);
