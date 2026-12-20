@@ -157,35 +157,45 @@ def ad_message(a):
 def monitor():
     while True:
         try:
-            # Hold the DB lock for one polling pass so Mini App sync/delete cannot
-            # be overwritten by a stale snapshot while network requests are running.
+            # Serialize polling and DB writes so Mini App sync/delete cannot be
+            # overwritten by a stale snapshot while network requests are running.
             with lock:
                 data=load_db()
                 changed=False
                 for uid,ud in list(data["users"].items()):
-                for r in ud.get("searches",[]):
-                    if not r.get("active",True):
-                        continue
-                    try:
-                        ads,total,_=fetch(r)
-                        fresh=[]
-                        seen=set(r.get("seen",[]))
-                        for a in ads:
-                            aid=ad_id(a)
-                            if aid and aid not in seen: fresh.append(a); seen.add(aid)
-                        if not r.get("initialized"):
-                            r["seen"]=list(seen)[-3000:]; r["initialized"]=True; changed=True
+                    for r in ud.get("searches",[]):
+                        if not r.get("active",True):
                             continue
-                        for a in fresh[:5]:
-                            bot.send_message(int(uid),ad_message(a),disable_web_page_preview=False)
-                        if fresh: log.info("Для %s найдено %s новых объявлений",r.get("name"),len(fresh))
-                        r["seen"]=list(seen)[-3000:]; r["last_total"]=total; r["last_error"]=None; changed=True
-                    except Exception as e:
-                        r["last_error"]=str(e)[:250]; changed=True
-                        log.exception("Ошибка поиска %s",r.get("name"))
-            if changed:
-                with lock: save_db(data)
-        except Exception: log.exception("Ошибка цикла мониторинга")
+                        try:
+                            ads,total,_=fetch(r)
+                            fresh=[]
+                            seen=set(r.get("seen",[]))
+                            for ad in ads:
+                                aid=ad_id(ad)
+                                if aid and aid not in seen:
+                                    fresh.append(ad)
+                                    seen.add(aid)
+                            if not r.get("initialized"):
+                                r["seen"]=list(seen)[-3000:]
+                                r["initialized"]=True
+                                changed=True
+                                continue
+                            for ad in fresh[:5]:
+                                bot.send_message(int(uid),ad_message(ad),disable_web_page_preview=False)
+                            if fresh:
+                                log.info("Для %s найдено %s новых объявлений",r.get("name"),len(fresh))
+                            r["seen"]=list(seen)[-3000:]
+                            r["last_total"]=total
+                            r["last_error"]=None
+                            changed=True
+                        except Exception as e:
+                            r["last_error"]=str(e)[:250]
+                            changed=True
+                            log.exception("Ошибка поиска %s",r.get("name"))
+                if changed:
+                    save_db(data)
+        except Exception:
+            log.exception("Ошибка цикла мониторинга")
         time.sleep(INTERVAL)
 
 @bot.message_handler(commands=["start","help"])
