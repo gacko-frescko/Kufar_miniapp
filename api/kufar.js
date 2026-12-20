@@ -10,7 +10,7 @@ const HEADERS = {
 
 const REGIONS = { 1: "Брест", 2: "Гомель", 3: "Гродно", 4: "Могилев", 5: "Минская область", 6: "Витебск", 7: "Минск" };
 
-function getJson(url) {
+function getJsonOnce(url) {
   return new Promise(function (resolve, reject) {
     const req = https.get(url, { headers: HEADERS, timeout: 15000 }, function (res) {
       let buf = "";
@@ -24,6 +24,22 @@ function getJson(url) {
     req.on("timeout", function () { req.destroy(new Error("timeout 15s")); });
     req.on("error", reject);
   });
+}
+
+async function getJson(url) {
+  let last;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const result = await getJsonOnce(url);
+      if (![429, 500, 502, 503, 504].includes(result.status) || attempt === 2) return result;
+      last = new Error("HTTP " + result.status);
+    } catch (err) {
+      last = err;
+      if (attempt === 2) throw err;
+    }
+    await new Promise(function (resolve) { setTimeout(resolve, 500 * Math.pow(2, attempt)); });
+  }
+  throw last || new Error("Kufar request failed");
 }
 
 function candidates(query, size, extra) {
