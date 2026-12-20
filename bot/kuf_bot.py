@@ -71,7 +71,7 @@ def region_id(r):
     x=locs[0]
     if isinstance(x,dict):
         token=str(x.get("token") or "")
-        if token.startswith("ob:"): return {"ob:br":"1","ob:ho":"2","ob:hr":"3","ob:mo":"4","ob:mi":"5","ob:vi":"6","ob:mn":"7"}.get(token)
+        if token.startswith("ob:"): return {"brest":"1","gomel":"2","grodno":"3","mogilev":"4","minsk_obl":"5","vitebsk":"6","minsk":"7"}.get(token)
         label=x.get("label","")
     else: label=str(x)
     for k,v in REGIONS.items():
