@@ -108,8 +108,11 @@
   .bar .count { font-size:11px; color:var(--hn); display:flex; align-items:center; gap:6px; justify-content:center; }
   .src { padding:2px 8px; border-radius:99px; font-size:10px; font-weight:800; letter-spacing:.06em; }
   .src.live { color:var(--gr); border:1px solid var(--gr2); }
-  .src.est { color:var(--am); border:1px solid var(--ln2); }
+  .src.off { color:var(--am); border:1px solid var(--am); }
+  .countretry { width:22px; height:22px; border-radius:99px; border:1px solid var(--ln2); display:flex; align-items:center; justify-content:center; color:var(--hn); transition:transform .4s var(--sp),color .2s var(--eo); }
+  .countretry:active { transform:rotate(-180deg); color:var(--gr); }
   .pulse { width:7px; height:7px; border-radius:99px; background:var(--gr); animation:pulse 2s var(--eo) infinite; }
+  .pulse.off { background:var(--am); animation:none; }
   @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(47,213,117,.45); } 100% { box-shadow:0 0 0 10px rgba(47,213,117,0); } }
   .countnum { font-weight:800; font-variant-numeric:tabular-nums; color:var(--tx); }
   .shimmer { display:inline-block; width:70px; height:12px; border-radius:6px; background:linear-gradient(90deg,var(--sf2) 25%,var(--ln2) 50%,var(--sf2) 75%); background-size:200% 100%; animation:shim 1.4s var(--eo) infinite; }
@@ -137,6 +140,7 @@
   .empty { padding:44px 20px; text-align:center; color:var(--hn); animation:rowin .4s var(--eo) both; }
   .empty b { display:block; color:var(--tx); margin-bottom:4px; }
   .empty button { margin-top:12px; color:var(--gr); font-weight:700; }
+  .empty .err { display:block; margin-top:8px; font-size:12px; color:var(--dm); word-break:break-word; }
   #sheets { position:fixed; inset:0; z-index:60; pointer-events:none; }
   .sheetwrap { position:absolute; inset:0; pointer-events:auto; }
   .scrim { position:absolute; inset:0; background:var(--sc); opacity:0; transition:opacity .32s var(--eo); }
@@ -154,6 +158,11 @@
   .sumrow { display:flex; justify-content:space-between; gap:12px; padding:9px 2px; border-bottom:1px solid var(--ln); font-size:14px; }
   .sumrow .k { color:var(--hn); }
   .sumrow .v { font-weight:600; text-align:right; }
+  .diagrow { padding:10px 2px; border-bottom:1px solid var(--ln); font-size:12px; }
+  .diagrow .u { color:var(--hn); word-break:break-all; font-family:ui-monospace,Consolas,monospace; }
+  .diagrow .s { font-weight:800; margin-top:3px; }
+  .diagrow .s.ok { color:var(--gr); }
+  .diagrow .s.bad { color:var(--rd); }
   #toasts { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(150px + env(safe-area-inset-bottom)); z-index:80; width:min(520px,calc(100% - 32px)); display:flex; flex-direction:column; gap:8px; pointer-events:none; }
   .toast { pointer-events:auto; display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:12px; background:var(--sf); border:1px solid var(--ln2); box-shadow:var(--sh); font-size:14px; animation:toastin .34s var(--eo) both; }
   .toast .msg { flex:1; }
@@ -161,7 +170,6 @@
   .toast.bye { animation:toastout .3s var(--eo) both; }
   @keyframes toastin { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
   @keyframes toastout { to { opacity:0; transform:translateY(14px); } }
-  /* manager */
   body[data-view="config"] #manager { display:none; }
   body[data-view="manager"] #configurator, body[data-view="manager"] #config-bar { display:none; }
   .toolbar { display:flex; flex-direction:column; gap:9px; }
@@ -311,6 +319,7 @@
           <input id="manager-search" placeholder="Найти поиск" autocomplete="off">
         </div>
         <button class="toolbtn" data-action="open-sort" id="sort-btn">Сортировка</button>
+        <button class="toolbtn" data-action="refresh-counts" id="counts-btn">Счётчики</button>
         <button class="toolbtn" data-action="bulk-mode" id="bulk-btn">Выбрать</button>
       </div>
       <div class="chips" id="manager-filters">
@@ -325,13 +334,21 @@
 </main>
 
 <div class="bar" id="config-bar">
-  <div class="count"><span class="pulse"></span><span id="count-label">Найдено объявлений</span><span class="countnum" id="count-num">0</span><span class="src est" id="count-src">оценка</span></div>
+  <div class="count">
+    <span class="pulse" id="count-pulse"></span>
+    <span id="count-label">Считаем…</span>
+    <span class="countnum" id="count-num"><span class="shimmer"></span></span>
+    <span class="src off" id="count-src">…</span>
+    <button class="countretry" data-action="recount-retry" aria-label="Пересчитать">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+    </button>
+  </div>
   <div class="rowline">
     <button class="savelink" data-action="save-search">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6M8 11h6"/></svg>
       Сохранить
     </button>
-    <button class="go" data-action="save-search" id="go-button">Показать объявления</button>
+    <button class="go" data-action="save-search" id="go-button">Сохранить и начать</button>
   </div>
 </div>
 
@@ -361,7 +378,6 @@
   }
   function byId(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-  function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
   function nums(a, b, step) { var out = []; for (var i = a; i <= b; i += step) out.push(String(i)); return out; }
@@ -567,10 +583,10 @@
   var state = clone(DEFAULT_STATE);
   var manualTheme = null, undoSnapshot = null, editingId = null;
   try {
-    var saved = JSON.parse(localStorage.getItem("kufar-radar-v5") || "null");
+    var saved = JSON.parse(localStorage.getItem("kufar-radar-v6") || "null");
     if (saved && typeof saved === "object") Object.keys(DEFAULT_STATE).forEach(function (k) { if (saved[k] !== undefined) state[k] = saved[k]; });
   } catch (e) {}
-  function persist() { try { localStorage.setItem("kufar-radar-v5", JSON.stringify(state)); } catch (e) {} }
+  function persist() { try { localStorage.setItem("kufar-radar-v6", JSON.stringify(state)); } catch (e) {} }
 
   var records = [];
   var recordsStored = false;
@@ -590,7 +606,7 @@
       var meta = CATEGORY_MAP[catId];
       return {
         id:id, name:name, active:true, created:now - ageMin*60000, updated:now - ageMin*60000,
-        lastCheck:now - Math.round(ageMin/3)*60000, newCount:0,
+        lastCheck:null, newCount:0, total:null,
         search:"", category:meta.name, categoryPath:meta.path, categoryId:catId,
         locations:locs.map(function (t) { return { token:t, label:locationLabel(t) }; }),
         priceFrom:pf, priceTo:pt, currency:"BYN", filters:filters
@@ -723,101 +739,85 @@
     setTimeout(function () { el.classList.add("bye"); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320); }, undoAction ? 6000 : 3200);
   }
 
-  /* ---------- count ---------- */
-  function estimateFor(snapshot) {
-    var base = 6570000;
-    var catId = snapshot.categoryId || (snapshot.category && snapshot.category.id);
-    var topId = snapshot.categoryTop || (snapshot.category && snapshot.category.top);
-    if (catId) {
-      var leaf = {"realty/0":73,"realty/1":21000,"auto/0":56000,"auto/2":1000,"appliances/0":18000,"appliances/1":12000,"appliances/2":8000,"computers/0":8986,"phones/0":43120};
-      var tops = {realty:120000,auto:300000,appliances:60000,computers:40000,phones:50000};
-      base = leaf[catId] || tops[topId] || base;
-    }
-    var m = 1;
-    if (snapshot.search || snapshot.query) m *= 0.15 + (hash(snapshot.search || snapshot.query) % 20) / 100;
-    var locs = snapshot.locations || [];
-    var tokens = locs.length && typeof locs[0] === "object" ? locs.map(function (l) { return l.token; }) : locs;
-    if (!(tokens.length===1 && tokens[0]==="all")) {
-      var sum = 0; tokens.forEach(function (t) { sum += 0.06 + (hash(t) % 20) / 100; });
-      m *= Math.min(1, Math.max(0.03, sum));
-    }
-    if (snapshot.priceFrom) m *= 0.75;
-    if (snapshot.priceTo) m *= 0.6;
-    var filters = snapshot.filters || {};
-    Object.keys(filters).forEach(function (k) {
-      var v = filters[k];
-      var vals = v && v.values ? v.values : null;
-      if (vals) { if (vals.length) m *= Math.pow(0.82, vals.length); return; }
-      var f = null; schemaFor(snapshot).forEach(function (fd) { if (fd.key===k) f = fd; });
-      if (!f) return;
-      var text = filterValueText(f, v);
-      if (!text) return;
-      if (f.type==="chips" && v===0) return;
-      if (f.type==="range") m *= 0.7;
-      else if (f.type==="checks"||f.type==="sheet-multi"||f.type==="chips-multi") m *= Math.pow(0.82, v.length);
-      else m *= 0.45 + (hash(k+":"+text) % 50) / 100;
-    });
-    return Math.max(0, Math.round(base * m));
-  }
-  var shownCount = 0, countRaf = null, countTimer = null, liveCount = null, countReq = 0;
+  /* ---------- live count: только реальные данные, без выдуманных чисел ---------- */
+  var shownCount = null, countRaf = null, countTimer = null, countReq = 0, lastCountError = "";
   function buildQuery(snapshot) {
     var parts = [];
     if (snapshot.query) parts.push(snapshot.query);
     if (snapshot.search) parts.push(snapshot.search);
-    var catName = snapshot.category ? snapshot.category.name : snapshot.categoryName;
+    var catName = snapshot.category ? snapshot.category.name : snapshot.categoryName || snapshot.category;
     if (catName && catName !== "Все категории") parts.push(catName);
     var filters = snapshot.filters || {};
     ["brand","vendor","type","rooms","body"].forEach(function (k) {
       var v = filters[k];
-      if (v && v.values) parts.push(v.values.join(" "));
+      if (v && v.values && v.values.length) parts.push(v.values.join(" "));
     });
-    return parts.join(" ").trim();
+    (snapshot.locations || []).forEach(function (l) {
+      var label = typeof l === "string" ? locationLabel(l) : (l.label || "");
+      if (label && label !== "Неважно" && label !== "Вся Беларусь") parts.push(label);
+    });
+    var seen = {}, out = [];
+    parts.forEach(function (p) { p = String(p).trim(); if (p && !seen[p]) { seen[p] = 1; out.push(p); } });
+    return out.join(" ");
   }
-  function fetchLiveCount() {
-    var req = ++countReq;
-    var q = buildQuery(state);
-    fetch("/api/kufar?mode=count&q=" + encodeURIComponent(q))
-      .then(function (r) { return r.json(); })
+  function fetchCount(snapshot) {
+    return fetch("/api/kufar?mode=count&q=" + encodeURIComponent(buildQuery(snapshot)))
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (data) {
-        if (req !== countReq) return;
-        if (data && data.ok && typeof data.total === "number") {
-          liveCount = data.total;
-          byId("count-src").textContent = "Куфар";
-          byId("count-src").className = "src live";
-          tweenCount(liveCount);
-        } else throw new Error("bad");
-      })
-      .catch(function () {
-        if (req !== countReq) return;
-        liveCount = null;
-        byId("count-src").textContent = "оценка";
-        byId("count-src").className = "src est";
-        tweenCount(estimateFor(state));
+        if (data && data.ok && typeof data.total === "number") return { ok:true, total:data.total };
+        throw new Error((data && data.error) || "прокси не вернул total");
       });
+  }
+  function setCountLoading() {
+    byId("count-label").textContent = "Считаем…";
+    byId("count-num").innerHTML = '<span class="shimmer"></span>';
+    byId("count-src").textContent = "…";
+    byId("count-src").className = "src off";
+    byId("count-pulse").className = "pulse";
+  }
+  function setCountLive(total) {
+    byId("count-label").textContent = "Найдено объявлений";
+    byId("count-src").textContent = "Куфар";
+    byId("count-src").className = "src live";
+    byId("count-pulse").className = "pulse";
+    byId("go-button").textContent = "Показать " + fmt(total);
+    tweenCount(total);
+  }
+  function setCountOffline(reason) {
+    lastCountError = reason || "";
+    byId("count-label").textContent = "счётчик недоступен";
+    byId("count-num").textContent = "—";
+    byId("count-src").textContent = "офлайн";
+    byId("count-src").className = "src off";
+    byId("count-pulse").className = "pulse off";
+    byId("go-button").textContent = "Сохранить и начать";
+    shownCount = null;
   }
   function tweenCount(target) {
     if (countRaf) cancelAnimationFrame(countRaf);
-    var from = shownCount, start = null;
+    var from = shownCount === null ? target : shownCount, start = null;
     function step(ts) {
       if (start === null) start = ts;
-      var p = Math.min(1, (ts - start) / 600), e = 1 - Math.pow(1 - p, 3);
+      var p = Math.min(1, (ts - start) / 500), e = 1 - Math.pow(1 - p, 3);
       shownCount = Math.round(from + (target - from) * e);
       byId("count-num").textContent = fmt(shownCount);
-      byId("go-button").textContent = "Показать " + fmt(shownCount);
       if (p < 1) countRaf = requestAnimationFrame(step); else countRaf = null;
     }
     countRaf = requestAnimationFrame(step);
   }
-  function recount(instant) {
-    if (instant) { shownCount = estimateFor(state); byId("count-num").textContent = fmt(shownCount); byId("go-button").textContent = "Показать " + fmt(shownCount); fetchLiveCount(); return; }
+  function recount() {
+    var req = ++countReq;
     clearTimeout(countTimer);
-    byId("count-label").textContent = "Считаем…";
-    byId("count-num").innerHTML = '<span class="shimmer"></span>';
+    setCountLoading();
     countTimer = setTimeout(function () {
-      byId("count-label").textContent = "Найдено объявлений";
-      tweenCount(estimateFor(state));
-      fetchLiveCount();
-    }, 340);
+      fetchCount(state).then(function (res) {
+        if (req !== countReq) return;
+        setCountLive(res.total);
+      }).catch(function (err) {
+        if (req !== countReq) return;
+        setCountOffline(String(err && err.message || err));
+      });
+    }, 350);
   }
 
   /* ---------- configurator render ---------- */
@@ -883,9 +883,11 @@
     renderFilterCards();
   }
 
-  /* ---------- category / location browsers ---------- */
-  function emptyState(title, subtitle) {
-    return '<div class="empty"><b>' + esc(title) + '</b>' + esc(subtitle) + '<br><button data-action="clear-panel-search">Сбросить поиск</button></div>';
+  /* ---------- browsers ---------- */
+  function emptyState(title, subtitle, err) {
+    return '<div class="empty"><b>' + esc(title) + '</b>' + esc(subtitle) +
+      (err ? '<span class="err">' + esc(err) + '</span>' : '') +
+      '<br><button data-action="clear-panel-search">Сбросить поиск</button></div>';
   }
   function openCategories(node, depth) {
     var entry = openPanel(depth===0 ? "Категории" : node.name, depth, "Найти категорию", "");
@@ -1021,28 +1023,52 @@
     entry.refresh(true);
   }
 
-  /* ---------- preview ---------- */
-  function openPreview() {
-    var entry = openSheet("Выдача Куфара", null, '<button class="apply" data-action="preview-retry">Обновить</button>');
+  /* ---------- preview & diagnostics ---------- */
+  function adCardHtml(ad, i) {
+    var img = ad.image
+      ? '<img src="' + esc(ad.image) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=noimg>нет фото</div>\'">'
+      : '<div class="noimg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 5-5 3 3 3-3 3 3"/></svg></div>';
+    return '<div class="adcard" style="--i:' + i + '">' + img + '<div class="body"><div class="subj">' + esc(ad.subject) + '</div>' +
+      '<div class="price">' + (ad.price ? fmt(Math.round(ad.price)) + " BYN" : "Договорная") + '</div>' +
+      '<div class="reg">' + esc(ad.region || "Беларусь") + '</div>' +
+      '<a href="' + esc(ad.url) + '" target="_blank" rel="noopener">Открыть на Куфаре ↗</a></div></div>';
+  }
+  function openPreview(snapshot) {
+    var snap = snapshot || state;
+    var entry = openSheet("Выдача Куфара", null,
+      '<button class="clear" data-action="open-diag">Диагностика</button><button class="apply" data-action="preview-retry">Обновить</button>');
+    entry.snapshot = snap;
     entry.load = function () {
       entry.list.innerHTML = '<div class="skel"><div class="a"></div><div class="b"><i></i><i></i></div></div>'.repeat(4);
-      var q = buildQuery(state);
-      fetch("/api/kufar?mode=preview&q=" + encodeURIComponent(q))
-        .then(function (r) { return r.json(); })
+      fetch("/api/kufar?mode=preview&q=" + encodeURIComponent(buildQuery(snap)))
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
         .then(function (data) {
-          if (!data || !data.ok) throw new Error("bad");
-          if (!data.ads.length) { entry.list.innerHTML = emptyState("Пусто", "по запросу «" + (q||"все объявления") + "»"); return; }
-          entry.list.innerHTML = data.ads.map(function (ad, i) {
-            var img = ad.image ? '<img src="' + esc(ad.image) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=noimg>нет фото</div>\'">' : '<div class="noimg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 5-5 3 3 3-3 3 3"/></svg></div>';
-            return '<div class="adcard" style="--i:' + i + '">' + img + '<div class="body"><div class="subj">' + esc(ad.subject) + '</div>' +
-              '<div class="price">' + (ad.price ? fmt(Math.round(ad.price)) + " BYN" : "Договорная") + '</div>' +
-              '<div class="reg">' + esc(ad.region || "Беларусь") + '</div>' +
-              '<a href="' + esc(ad.url) + '" target="_blank" rel="noopener">Открыть на Куфаре ↗</a></div></div>';
-          }).join("");
+          if (!data || !data.ok) throw new Error((data && data.error) || "прокси не ответил");
+          if (!data.ads || !data.ads.length) { entry.list.innerHTML = emptyState("Пусто", "по запросу «" + (buildQuery(snap) || "все объявления") + "»"); return; }
+          entry.list.innerHTML = '<div class="sumrow"><span class="k">Всего по запросу</span><span class="v">' + fmt(data.total) + '</span></div>' +
+            data.ads.map(adCardHtml).join("");
         })
-        .catch(function () {
-          entry.list.innerHTML = emptyState("Куфар не ответил", "прокси недоступен или сеть离线".replace("离线","офлайн") + " — оценка снизу остаётся рабочей") ;
+        .catch(function (err) {
+          entry.list.innerHTML = emptyState("Куфар не ответил", "живая выдача недоступна", String(err && err.message || err));
         });
+    };
+    entry.load();
+  }
+  function openDiag() {
+    var entry = openSheet("Диагностика прокси", null, '<button class="apply" data-action="diag-retry">Повторить</button>');
+    entry.load = function () {
+      entry.list.innerHTML = '<div class="skel"><div class="b"><i></i><i></i></div></div>'.repeat(3);
+      fetch("/api/kufar?mode=diag&q=" + encodeURIComponent(buildQuery(state)))
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status + " — прокси не задеплоен"); return r.json(); })
+        .then(function (data) {
+          if (!data || !data.tried) throw new Error("нет отчёта");
+          entry.list.innerHTML = data.tried.map(function (t) {
+            var good = t.status === 200;
+            return '<div class="diagrow"><div class="u">' + esc(t.url) + '</div><div class="s ' + (good?"ok":"bad") + '">' +
+              (good ? "200 OK · total " + (t.total === undefined ? "—" : t.total) : esc(String(t.status || t.error))) + '</div></div>';
+          }).join("") + (data.ok ? '<div class="sumrow"><span class="k">Итог</span><span class="v" style="color:var(--gr)">прокси работает</span></div>' : '<div class="sumrow"><span class="k">Итог</span><span class="v" style="color:var(--rd)">Куфар недоступен с сервера</span></div>');
+        })
+        .catch(function (err) { entry.list.innerHTML = emptyState("Прокси не найден", "проверь файл api/kufar.js в репо", String(err && err.message || err)); });
     };
     entry.load();
   }
@@ -1060,7 +1086,7 @@
     list.sort(function (a,b) {
       if (view.sort==="name") return a.name.localeCompare(b.name, "ru");
       if (view.sort==="active") return (b.active?1:0) - (a.active?1:0) || b.updated - a.updated;
-      if (view.sort==="count") return estimateFor(b) - estimateFor(a);
+      if (view.sort==="count") return (b.total||0) - (a.total||0);
       return b.updated - a.updated;
     });
     return list;
@@ -1074,6 +1100,12 @@
       if (v && v.values && v.values.length) chips.push(v.values.join(", "));
     });
     return chips.slice(0,4).map(function (c) { return '<span class="chip small">' + esc(c) + '</span>'; }).join("");
+  }
+  function locationSummaryFor(r) {
+    var locs = r.locations || [];
+    if (!locs.length || (locs.length===1 && locs[0].token==="all")) return "Неважно";
+    if (locs.length===1) return locs[0].label;
+    return locs.length + " локаций";
   }
   function renderManager() {
     byId("tab-count").textContent = records.length;
@@ -1095,7 +1127,7 @@
           '</div>' +
           '<div class="rmeta">' + esc((r.categoryPath||[]).join(" › ") || r.category || "Все категории") + " · " + esc(locationSummaryFor(r)) + '</div>' +
           '<div class="chips">' + recordChips(r) + '</div>' +
-          '<div class="rfoot"><span>' + ago(r.lastCheck) + (r.active ? "" : " · на паузе") + '</span><span class="rcount">~' + fmt(estimateFor(r)) + '</span></div>' +
+          '<div class="rfoot"><span>' + ago(r.lastCheck) + (r.active ? "" : " · на паузе") + '</span><span class="rcount" data-total-for="' + r.id + '">' + (typeof r.total === "number" ? fmt(r.total) + " об." : "—") + '</span></div>' +
           '</article>';
       }).join("");
     }
@@ -1103,16 +1135,37 @@
     byId("bulk-count").textContent = view.selected.length + " выбрано";
     renderSyncButton();
   }
-  function locationSummaryFor(r) {
-    var locs = r.locations || [];
-    if (!locs.length || (locs.length===1 && locs[0].token==="all")) return "Неважно";
-    if (locs.length===1) return locs[0].label;
-    return locs.length + " локаций";
-  }
   function renderSyncButton() {
     var btn = byId("sync-btn");
     if (pendingSync > 0) { btn.className = "syncbtn"; btn.textContent = "Синхронизировать с ботом (" + pendingSync + ")"; }
     else { btn.className = "syncbtn idle"; btn.textContent = "Бот синхронизирован"; }
+  }
+  var countsBusy = false;
+  function refreshCounts() {
+    if (countsBusy) return;
+    countsBusy = true;
+    var btn = byId("counts-btn");
+    btn.className = "toolbtn on"; btn.textContent = "Считаем…";
+    var list = visibleRecords().slice(0, 12);
+    var chain = Promise.resolve();
+    list.forEach(function (r) {
+      chain = chain.then(function () {
+        return fetchCount(r).then(function (res) {
+          r.total = res.total;
+          var node = document.querySelector('[data-total-for="' + r.id + '"]');
+          if (node) node.textContent = fmt(res.total) + " об.";
+        }).catch(function () {
+          var node = document.querySelector('[data-total-for="' + r.id + '"]');
+          if (node) node.textContent = "офлайн";
+        });
+      });
+    });
+    chain.then(function () {
+      countsBusy = false;
+      btn.className = "toolbtn"; btn.textContent = "Счётчики";
+      persistRecords();
+      toast("Счётчики обновлены по данным Куфара");
+    });
   }
   function openDetail(id) {
     var r = recordById(id); if (!r) return;
@@ -1129,6 +1182,7 @@
     var filters = r.filters || {};
     Object.keys(filters).forEach(function (k) { rows.push([filters[k].label, (filters[k].values||[]).join(", ")]); });
     entry.list.innerHTML = rows.map(function (x) { return '<div class="sumrow"><span class="k">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span></div>'; }).join("") +
+      '<div class="sumrow"><span class="k">Выдача сейчас</span><span class="v" data-role="live-total">…</span></div>' +
       '<div class="drawer-actions">' +
       '<button data-action="record-edit" data-id="' + r.id + '">Редактировать</button>' +
       '<button data-action="record-pause" data-id="' + r.id + '">' + (r.active ? "Пауза" : "Возобновить") + '</button>' +
@@ -1138,6 +1192,15 @@
       '<button data-action="record-down" data-id="' + r.id + '">↓ Ниже</button>' +
       '<button class="danger wide" data-action="record-delete" data-id="' + r.id + '">Удалить поиск</button>' +
       '</div>';
+    var liveNode = entry.list.querySelector('[data-role="live-total"]');
+    fetchCount(r).then(function (res) {
+      r.total = res.total; persistRecords();
+      if (liveNode) { liveNode.textContent = fmt(res.total) + " об. · Куфар"; liveNode.style.color = "var(--gr)"; }
+      var cardNode = document.querySelector('[data-total-for="' + r.id + '"]');
+      if (cardNode) cardNode.textContent = fmt(res.total) + " об.";
+    }).catch(function (err) {
+      if (liveNode) { liveNode.textContent = "офлайн"; liveNode.style.color = "var(--am)"; liveNode.title = String(err && err.message || err); }
+    });
   }
   function snapshotToState(r) {
     state.query = r.search || "";
@@ -1187,7 +1250,7 @@
       editingId = null;
     } else {
       base.id = "s" + now.toString(36) + Math.floor(Math.random()*1e4).toString(36);
-      base.active = true; base.created = now; base.updated = now; base.lastCheck = null; base.newCount = 0;
+      base.active = true; base.created = now; base.updated = now; base.lastCheck = null; base.newCount = 0; base.total = null;
       records.unshift(base);
     }
     markPending();
@@ -1345,11 +1408,14 @@
         break;
       case "cancel-edit": editingId = null; updateMain(); haptic(); break;
       case "save-search": saveSearch(); break;
-      case "open-preview": openPreview(); break;
+      case "recount-retry": recount(); haptic(); break;
+      case "open-preview": openPreview(state); break;
       case "preview-retry": se = topEntry(); if (se && se.load) se.load(); break;
+      case "open-diag": openDiag(); break;
+      case "diag-retry": se = topEntry(); if (se && se.load) se.load(); break;
       case "record-preview":
         id = target.getAttribute("data-id"); var rp = recordById(id);
-        if (rp) { snapshotToState(rp); closeAll(); openPreview(); }
+        if (rp) { closeAll(); openPreview(rp); }
         break;
       case "open-detail": openDetail(target.getAttribute("data-id")); break;
       case "record-edit":
@@ -1359,14 +1425,12 @@
       case "record-pause": id = target.getAttribute("data-id"); var rr = recordById(id); if (rr) { setPaused([id], rr.active); closeTop(); } break;
       case "record-duplicate":
         id = target.getAttribute("data-id"); var rd = recordById(id);
-        if (rd) { var copy = clone(rd); copy.id = "s" + Date.now().toString(36) + Math.floor(Math.random()*1e4).toString(36); copy.name = rd.name + " (копия)"; copy.created = Date.now(); copy.updated = Date.now(); copy.lastCheck = null; records.unshift(copy); markPending(); renderManager(); closeTop(); toast("Дублировано"); }
+        if (rd) { var copy = clone(rd); copy.id = "s" + Date.now().toString(36) + Math.floor(Math.random()*1e4).toString(36); copy.name = rd.name + " (копия)"; copy.created = Date.now(); copy.updated = Date.now(); copy.lastCheck = null; copy.total = null; records.unshift(copy); markPending(); renderManager(); closeTop(); toast("Дублировано"); }
         break;
       case "record-up": moveRecord(target.getAttribute("data-id"), -1); break;
       case "record-down": moveRecord(target.getAttribute("data-id"), 1); break;
       case "record-delete": id = target.getAttribute("data-id"); closeTop(); deleteRecords([id]); break;
-      case "bulk-mode":
-        view.bulk = !view.bulk; view.selected = [];
-        renderManager(); haptic(); break;
+      case "bulk-mode": view.bulk = !view.bulk; view.selected = []; renderManager(); haptic(); break;
       case "bulk-toggle":
         id = target.getAttribute("data-id"); pos = view.selected.indexOf(id);
         if (pos>-1) view.selected.splice(pos,1); else view.selected.push(id);
@@ -1379,6 +1443,7 @@
         var t2 = target.closest(".toast"); if (t2) { t2.classList.add("bye"); setTimeout(function () { if (t2.parentNode) t2.parentNode.removeChild(t2); }, 320); }
         break;
       case "manager-filter": view.filter = target.getAttribute("data-value"); persistRecords(); renderManager(); haptic(); break;
+      case "refresh-counts": refreshCounts(); break;
       case "open-sort":
         var so = openSheet("Сортировка", null, "");
         so.refresh = function () {
@@ -1426,7 +1491,7 @@
   } catch (e) {}
   updateMain();
   renderManager();
-  recount(true);
+  recount();
   syncNav();
 })();
 </script>
