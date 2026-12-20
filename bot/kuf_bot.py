@@ -98,9 +98,13 @@ def query_and_params(r):
     cname=r.get("category") or r.get("categoryName") or ""
     if cname and cname!="Все категории" and not cat: parts.append(str(cname))
     filters=r.get("filters") or {}
-    for key in ("brand","vendor","type","rooms","body"):
-        v=filters.get(key)
-        if isinstance(v,dict) and v.get("values"): parts.extend(map(str,v["values"]))
+    for key,v in filters.items():
+        # Selected filter values are used as a text fallback where Kufar's
+        # structured filter parameter mapping is not available in this client.
+        if key in ("sort","media","seller"):
+            continue
+        if isinstance(v,dict) and isinstance(v.get("values"),list):
+            parts.extend(map(str,v["values"]))
     rg=region_id(r)
     if not rg:
         locs=r.get("locations") or []
