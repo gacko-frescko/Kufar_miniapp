@@ -43,7 +43,10 @@ async function getJson(url) {
 }
 
 function candidates(query, size, extra) {
-  const base = Object.assign({ lang: "ru", size: String(size), query: query || " " }, extra || {});
+  // Do not send a whitespace query: Kufar treats it as a literal text search
+  // and returns zero results. Omitting query allows category-only/catalogue browse.
+  const base = Object.assign({ lang: "ru", size: String(size) }, extra || {});
+  if (query && String(query).trim()) base.query = String(query).trim();
   base.cur = "BYR";
   base.sort = "lst.d";
   base.cursor = "";
