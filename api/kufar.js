@@ -28,32 +28,24 @@ function getJson(url) {
 
 function candidates(query, size, extra) {
   const base = Object.assign({ lang: "ru", size: String(size), query: query || " " }, extra || {});
-  const hosts = [
-    "https://api.kufar.by/search-api/v2/search/rendered-paginated",
-    "https://www.kufar.by/l/api/search-api/v2/search/rendered-paginated",
-  ];
-  const variants = [
-    Object.assign({}, base, { sort: "lst.d" }),
-    Object.assign({}, base),
-    Object.assign({}, base, { sort: "lst.d", cursor: "*" }),
-  ];
-  const out = [];
-  hosts.forEach(function (host) {
-    variants.forEach(function (params) {
-      out.push(host + "?" + new URLSearchParams(params));
-    });
-  });
-  return out;
+  base.cur = "BYR";
+  base.sort = "lst.d";
+  base.cursor = "";
+  const endpoint = "https://cre-api.kufar.by/ads-search/v1/engine/v1/search/rendered-paginated";
+  return [endpoint + "?" + new URLSearchParams(base)];
 }
 
 async function tryFetch(url) {
   const r = await getJson(url);
   if (r.status !== 200) return { status: r.status, error: "HTTP " + r.status };
   if (!r.json) return { status: r.status, error: "ответ не JSON" };
-  const ads = r.json.ads || r.json.items || [];
-  const rawTotal = r.json.total != null ? r.json.total : (r.json.pagination && r.json.pagination.total != null ? r.json.pagination.total : ads.length);
+  const ads = Array.isArray(r.json.ads) ? r.json.ads : (Array.isArray(r.json.items) ? r.json.items : null);
+  if (!ads) return { status: r.status, error: "в ответе нет массива ads/items" };
+  const rawTotal = r.json.total != null ? r.json.total :
+    (r.json.pagination && r.json.pagination.total != null ? r.json.pagination.total : null);
   const total = Number(rawTotal);
-  if (!isFinite(total)) return { status: r.status, error: "нет total в ответе" };
+  if (rawTotal == null || !isFinite(total) || total < 0)
+    return { status: r.status, error: "в ответе нет достоверного total", adsCount: ads.length };
   return { status: 200, total: total, ads: ads };
 }
 
