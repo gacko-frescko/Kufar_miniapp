@@ -48,13 +48,28 @@ function candidates(query, size, extra) {
 
 async function tryFetch(url) {
   const r = await getJson(url);
-  if (r.status !== 200) return { status: r.status, error: "HTTP " + r.status };
-  if (!r.json) return { status: r.status, error: "ответ не JSON" };
-  const ads = r.json.ads || r.json.items || [];
-  const rawTotal = r.json.total != null ? r.json.total : (r.json.pagination && r.json.pagination.total != null ? r.json.pagination.total : ads.length);
-  const total = Number(rawTotal);
-  if (!isFinite(total)) return { status: r.status, error: "нет total в ответе" };
-  return { status: 200, total: total, ads: ads };
+  if (r.status !== 200) return { status: r.status, ok: false, error: "HTTP " + r.status };
+  if (!r.json || typeof r.json !== "object") {
+    return { status: r.status, ok: false, error: "ответ не JSON-объект" };
+  }
+
+  // Accept known list containers, but never treat an arbitrary HTTP 200 as a search result.
+  const ads = Array.isArray(r.json.ads)
+    ? r.json.ads
+    : (Array.isArray(r.json.items) ? r.json.items : null);
+  if (!ads) {
+    return { status: r.status, ok: false, error: "в ответе нет массива объявлений" };
+  }
+
+  const paginationTotal = r.json.pagination && r.json.pagination.total;
+  const rawTotal = r.json.total != null ? r.json.total : paginationTotal;
+  const total = rawTotal == null ? null : Number(rawTotal);
+  if (total !== null && (!Number.isFinite(total) || total < 0)) {
+    return { status: r.status, ok: false, error: "некорректное поле total" };
+  }
+
+  // Page length is not the total number of matching ads.
+  return { status: r.status, ok: true, total: total, ads: ads };
 }
 
 function adRegionName(ad) {
@@ -92,8 +107,8 @@ async function run(query, size, extra) {
   for (let i = 0; i < urls.length; i++) {
     try {
       const r = await tryFetch(urls[i]);
-      tried.push({ url: urls[i], status: r.status, total: r.total, error: r.error });
-      if (r.status === 200) return { ok: true, total: r.total, ads: r.ads, tried: tried };
+      tried.push({ url: urls[i], status: r.status, ok: r.ok, total: r.total, error: r.error });
+      if (r.ok) return { ok: true, total: r.total, ads: r.ads, tried: tried };
     } catch (err) {
       tried.push({ url: urls[i], status: 0, error: String((err && err.message) || err) });
     }
@@ -128,7 +143,7 @@ export default async function handler(req, res) {
     return;
   }
   if (mode === "diag") {
-    res.status(200).json({ ok: result.ok, tried: result.tried });
+    res.status(200).json({ ok: result.ok && Number.isFinite(result.total), tried: result.tried });
     return;
   }
   if (mode === "preview") {
