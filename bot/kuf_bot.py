@@ -246,9 +246,15 @@ def show_searches(m):
 def diag(m):
     d=load_db(); rows=user_searches(d,m.from_user.id)
     if not rows: bot.reply_to(m,"Нет сохранённых поисков."); return
-    out=[]
-    for r in rows[:15]:
-        out.append(f"• {telebot.formatting.escape_html(r.get('name','Поиск'))}: total={r.get('last_total','—')}; ошибка={telebot.formatting.escape_html(r.get('last_error') or 'нет')}")
+    out=["Прямая проверка Kufar:"]
+    for r in rows[:10]:
+        name=telebot.formatting.escape_html(r.get("name","Поиск"))
+        try:
+            ads,total,params=fetch(r)
+            query=telebot.formatting.escape_html(str(params.get("query",""))[:45])
+            out.append(f"• <b>{name}</b>: HTTP OK; объявлений на странице={len(ads)}; всего={total if total is not None else 'не передано'}; cat={params.get('cat','—')}; rgn={params.get('rgn','—')}; запрос={query}")
+        except Exception as e:
+            out.append(f"• <b>{name}</b>: ОШИБКА API: {telebot.formatting.escape_html(str(e)[:180])}")
     bot.reply_to(m,"\n".join(out))
 
 @bot.message_handler(func=lambda m:m.text=="ℹ️ Помощь")
