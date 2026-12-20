@@ -15,7 +15,7 @@ DB=Path(os.getenv("KUFAR_DB_PATH","searches.json"))
 API="https://cre-api.kufar.by/ads-search/v1/engine/v1/search/rendered-paginated"
 HEADERS={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36","Accept":"application/json","Accept-Language":"ru","Origin":"https://www.kufar.by","Referer":"https://www.kufar.by/"}
 # IDs verified against publicly available Kufar category references; unknown leaf IDs use known parent where possible.
-CAT_IDS={"realty":1000,"realty/1":1010,"auto":2000,"auto/0":2010,"computers":5030,"computers/0":16040,"phones":17000,"phones/0":17010,"services":13000,"construction":14000}
+CAT_IDS={"realty":1000,"realty/1":1010,"auto":2000,"auto/0":2010,"electronics":5000,"appliances":15000,"computers":16000,"computers/0":16040,"phones":17000,"phones/0":17010,"kids":12000,"furniture":21000}
 REGIONS={"Брест":1,"Брестская область":1,"Гомель":2,"Гомельская область":2,"Гродно":3,"Гродненская область":3,"Могилев":4,"Могилевская область":4,"Минская область":5,"Витебск":6,"Витебская область":6,"Минск":7}
 lock=Lock()
 logging.basicConfig(level=os.getenv("LOG_LEVEL","INFO"),format="%(asctime)s %(levelname)s %(message)s")
@@ -117,7 +117,7 @@ def get_price(ad):
 
 def fetch(r):
     params=query_and_params(r)
-    resp=requests.get(API,params=params,headers=HEADERS,timeout=20)
+    resp=http.get(API,params=params,headers=HEADERS,timeout=(8,20))
     resp.raise_for_status()
     j=resp.json()
     ads=j.get("ads") if isinstance(j,dict) else None
