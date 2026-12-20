@@ -101,10 +101,9 @@
   .range button.on { color:var(--tx); font-weight:600; }
   .range button:active { background:var(--sf2); }
   .bar { position:fixed; left:50%; transform:translateX(-50%); bottom:0; width:min(560px,100%); z-index:30; padding:10px 14px calc(12px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,transparent,var(--bg) 30%); display:flex; flex-direction:column; gap:8px; }
-  .bar .rowline { display:flex; gap:8px; }
-  .bar .savelink { flex:1; display:flex; align-items:center; justify-content:center; gap:7px; color:var(--gr); font-weight:700; font-size:14px; padding:10px; border:1px solid var(--ln2); border-radius:12px; background:var(--sf); }
-  .bar .go { flex:1.5; display:flex; align-items:center; justify-content:center; gap:9px; padding:14px; border-radius:12px; font-weight:800; font-size:15px; color:#fff; background:linear-gradient(135deg,var(--mn),var(--gr) 45%,var(--gr2)); box-shadow:0 8px 26px rgba(0,166,81,.35); transition:transform .2s var(--eo),box-shadow .3s var(--eo); }
-  .bar .go:active { transform:scale(.97); }
+  .bar .startbtn { flex:1; display:flex; align-items:center; justify-content:center; gap:9px; padding:16px; border-radius:14px; font-weight:800; font-size:16px; color:#fff; background:linear-gradient(135deg,var(--mn),var(--gr) 45%,var(--gr2)); box-shadow:0 8px 26px rgba(0,166,81,.35); transition:transform .2s var(--eo),box-shadow .3s var(--eo); }
+  .bar .startbtn:active { transform:scale(.97); }
+  .bar .startbtn:disabled { opacity:.5; }
   .bar .count { font-size:11px; color:var(--hn); display:flex; align-items:center; gap:6px; justify-content:center; }
   .src { padding:2px 8px; border-radius:99px; font-size:10px; font-weight:800; letter-spacing:.06em; }
   .src.live { color:var(--gr); border:1px solid var(--gr2); }
@@ -343,13 +342,7 @@
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
     </button>
   </div>
-  <div class="rowline">
-    <button class="savelink" data-action="save-search">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6M8 11h6"/></svg>
-      Сохранить
-    </button>
-    <button class="go" data-action="save-search" id="go-button">Сохранить и начать</button>
-  </div>
+  <button class="startbtn" data-action="start-search" id="start-button">Начать поиск</button>
 </div>
 
 <div class="bulkbar" id="bulk-bar" hidden>
@@ -399,7 +392,8 @@
   function iconClose() { return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg>'; }
   function iconSearch() { return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'; }
 
-  /* ---------- DATA ---------- */
+  var REGIONS_MAP = { minsk: 7, minsk_obl: 5, brest: 1, vitebsk: 6, gomel: 2, grodno: 3, mogilev: 4 };
+
   var BRANDS = ["AC","AM General","Abarth","Acura","Aeolus","Aito","Alfa Romeo","Apal","Arcfox","Ariel","Audi","Austin Healey","Autobianchi","Avatr","BAIC","BAW","BMW","BYD","Bajaj","Baojun","BelGee","Bentley","Brilliance","Buick","Cadillac","Changan","Chery","Chevrolet","Chrysler","Citroen","DFSK","DS","Dacia","Daewoo","Daihatsu","Datsun","Denza","Derways","Dodge","DongFeng","Dongfeng Honda","EXEED","Epai","FAW","FangChengBao","Fiat","Ford","Foton","GAC","GMC","Geely","Genesis","Geo","Gonow","Great Wall","Hafei","Haima","Haval","Hispano-Suiza","Honda","Hongqi","Hozon","HuangHai","Hummer","Hycan","Hyundai","Infiniti","Iran Khodro","Isuzu","Iveco","JAC","JMC","Jaguar","Jeep","Jensen","Jetour","Jetta","Jmev","KGM","Kaiyi","Kia","LADA (ВАЗ)","Lancia","Land Rover","Leapmotor","Lexus","Li Auto","Lifan","Lincoln","Lotus","Lynk","M-Hero","MG","MINI","Maextro","Maserati","Maxus","Mazda","Mercedes-Benz","Mercury","Microcar","Mitsubishi","Nissan","ORA","Oldsmobile","Omoda","Opel","Oting","PUCH","Peugeot","Piaggio","Plymouth","Polestar","Pontiac","Porsche","Premier","Proton","RAM","Ravon","Reliant","Renault","Renault Samsung","Roewe","Rover","SEAT","Saab","Saturn","Scion","Shenlan (Deepal)","Shineray","Skoda","Skywell","Smart","SsangYong","Stelato","Subaru","Suzuki","TATA","Tank","Tesla","Toyota","Trabant","Volkswagen","Volvo","Vortex","Voyah","Wartburg","Weltmeister","Wuling","Xiaomi","Xpeng","ZX","Zastava","Zeekr","Zotye","ГАЗ","Гоночный Автомобиль","ЗАЗ","ИЖ","ЛуАЗ","Москвич","СМЗ","ТагАЗ","УАЗ"];
   var DEVELOPERS = ["А-100","ГП \"Главное управление капитального строительства\"","ГП \"УКС города Витебска\"","ГП \"УКС Ленинского района\"","ГП \"УКС Смолевичского района\"","ГП \"УКС Советского района\"","ГПО \"Минскстрой\"","Гомельский домостроительный комбинат","ДРУП \"ГосСтройИнжиниринг\"","ЗАО \"Апартмент Три\"","ЗАО \"ПМК-55\"","ИООО \"Босфор-Строй\"","ИООО \"Дана Астра\"","ИП Рачицкий","КУДП \"УКС г. Бобруйска\"","КУДП \"УКС Заводского района г.Минска\"","КУП Брестское областное УКС","ОАО \"10УНР-инвест\"","ОАО \"Бобруйский завод КПД\"","ОАО \"Мапид\"","ОАО \"Гродножилстрой\"","ОАО \"Могилевский домостроительный комбинат\"","ОАО \"Полесьежилстрой\"","ОАО \"Пинское РСУ\"","ОАО «БелАТЭП»","ОДО \"АЙРОН\"","ОДО \"Ингрант\"","ОДО \"МакроИнжиниринг\"","ООО \"АгроСтаф Групп\"","ООО \"АйронИнвестПроект\"","ООО \"Акватерминал\"","ООО \"Альбивита\"","ООО \"АМКОДОР-Промстрой\"","ООО \"Артес-Стройинвест\"","ООО \"Астострой\"","ООО \"Атомжилстрой\" (простое товарищество)","ООО \"БелБизнесРесурс\"","ООО \"БелКитСтрой и Ко\"","ООО \"Белпрок Строй Групп\"","ООО \"Бир Бай\"","ООО \"Бобруйский инвестиционный центр\"","ООО \"Дана Астра\"","ООО \"Деватрейд\"","ООО \"ДомСтройАгент\"","ООО \"Жилстройкомплект\"","ООО \"КМК-Инвест\"","ООО \"Лайбари Лэйн\"","ООО \"Люкслизинг\"","ООО \"Металлстройпрофиль\"","ООО \"Миллениум Сити\"","ООО \"ММК-Фанинвест\"","ООО \"Монолитсбытстрой\"","ООО \"Миракш Инвест\"","ООО \"НикаПроект\"","ООО \"Нордкомстрой\""];
   var COMPLEXES = ["Дом № 4 по ул. Пролетарской - Щорса","Дом № 603Б в мкр. №6 жилого района Аэропорт","Дом № 615А в мкр. №6 жилого района Аэропорт","Дом №1 по ул. Комсомольская","Дом №1 по ул. Курчатова","Дом №11 по ул.Суворова ЖК Колбасино","Дом №2 по ул. Ленина","Дом №2 по ул. Пролетарской - Щорса","Дом №28 в мкрн. Спутник","Дом №312А по ул.Суворова ЖК Колбасино","Дом №34 в мкрн. Спутник","Дом №35 по ул. Труда","Дом №4 в мкр. Лошица-6","Дом №41 по ул. Огинского","Дом №56","Дом №6 по ул. Пролетарской - Щорса","Дом «Амстердам» в квартале «Западная Европа» (Minsk World)","Дом «Бангкок» в квартале «Азия» (Minsk World)","Дом «Белград» в квартале «Центральная Европа» (Minsk World)","Дом «Берлин» в квартале «Западная Европа» (Minsk World)","Дом «Бразилиа» в квартале «Южная Америка» (Minsk World)","Дом «Бухарест» в квартале «Центральная Европа» (Minsk World)","Дом «Варшава» в квартале «Центральная Европа» (Minsk World)","Дом «Гайд Парк» в квартале «Happy Planet» (Minsk World)","Дом «Голден Гейт Парк» в квартале «Happy Planet» (Minsk World)","Дом «Ёёги Парк» (Minsk World)","Дом «Лима» в квартале «Южная Америка» (Minsk World)","Дом «Лимасол» в квартале «Средиземноморский» (Minsk World)","Дом «Лиссабон» в квартале «Западная Европа» (Minsk World)","Дом «Лондон» в квартале «Западная Европа» (Minsk World)","Дом «Мадрид» в квартале «Западная Европа» (Minsk World)","Дом «Манчестер» в квартале «Западная Европа» (Minsk World)","Дом «Марсель» в квартале «Западная Европа» (Minsk World)","Дом «Мехико-Сити» в квартале «Южная Америка» (Minsk World)","Дом «Монтевидео» в квартале «Южная Америка» (Minsk World)","Дом «Мюнхен» в квартале «Западная Европа» (Minsk World)"];
@@ -578,7 +572,6 @@
     return p.slice(2).join(":");
   }
 
-  /* ---------- state ---------- */
   var DEFAULT_STATE = { query:"", category:null, locations:["all"], priceFrom:"", priceTo:"", currency:"BYN", filters:{} };
   var state = clone(DEFAULT_STATE);
   var manualTheme = null, undoSnapshot = null, editingId = null;
@@ -664,7 +657,6 @@
     return "";
   }
 
-  /* ---------- theme ---------- */
   function applyTheme() {
     var scheme = (TG && TG.colorScheme) ? TG.colorScheme : (manualTheme || "dark");
     document.documentElement.setAttribute("data-theme", scheme);
@@ -681,7 +673,6 @@
     try { if (TG && TG.setHeaderColor) TG.setHeaderColor(bg); if (TG && TG.setBackgroundColor) TG.setBackgroundColor(bg); } catch (e) {}
   }
 
-  /* ---------- navigation ---------- */
   var stack = [];
   function topEntry() { return stack.length ? stack[stack.length-1] : null; }
   function syncNav() {
@@ -739,7 +730,6 @@
     setTimeout(function () { el.classList.add("bye"); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320); }, undoAction ? 6000 : 3200);
   }
 
-  /* ---------- live count: только реальные данные, без выдуманных чисел ---------- */
   var shownCount = null, countRaf = null, countTimer = null, countReq = 0, lastCountError = "";
   function buildQuery(snapshot) {
     var parts = [];
@@ -760,8 +750,30 @@
     parts.forEach(function (p) { p = String(p).trim(); if (p && !seen[p]) { seen[p] = 1; out.push(p); } });
     return out.join(" ");
   }
+  function buildApiParams(snapshot) {
+    var params = { mode: "count", q: buildQuery(snapshot) };
+    var pf = parseFloat(snapshot.priceFrom);
+    var pt = parseFloat(snapshot.priceTo);
+    if (isFinite(pf)) params.price_from = pf;
+    if (isFinite(pt)) params.price_to = pt;
+    var locs = snapshot.locations || [];
+    if (locs.length && locs[0] !== "all") {
+      var token = locs[0];
+      var p = token.split(":");
+      if (p[0] === "ob" && REGIONS_MAP[p[1]]) {
+        params.rgn = REGIONS_MAP[p[1]];
+      }
+    }
+    if (snapshot.categoryId) {
+      var catId = snapshot.categoryId;
+      if (catId === "computers/0") params.cat = 16040;
+    }
+    return params;
+  }
   function fetchCount(snapshot) {
-    return fetch("/api/kufar?mode=count&q=" + encodeURIComponent(buildQuery(snapshot)))
+    var params = buildApiParams(snapshot);
+    var qs = Object.keys(params).map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
+    return fetch("/api/kufar?" + qs)
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (data) {
         if (data && data.ok && typeof data.total === "number") return { ok:true, total:data.total };
@@ -774,13 +786,14 @@
     byId("count-src").textContent = "…";
     byId("count-src").className = "src off";
     byId("count-pulse").className = "pulse";
+    byId("start-button").disabled = true;
   }
   function setCountLive(total) {
     byId("count-label").textContent = "Найдено объявлений";
     byId("count-src").textContent = "Куфар";
     byId("count-src").className = "src live";
     byId("count-pulse").className = "pulse";
-    byId("go-button").textContent = "Показать " + fmt(total);
+    byId("start-button").disabled = false;
     tweenCount(total);
   }
   function setCountOffline(reason) {
@@ -790,7 +803,7 @@
     byId("count-src").textContent = "офлайн";
     byId("count-src").className = "src off";
     byId("count-pulse").className = "pulse off";
-    byId("go-button").textContent = "Сохранить и начать";
+    byId("start-button").disabled = false;
     shownCount = null;
   }
   function tweenCount(target) {
@@ -820,7 +833,6 @@
     }, 350);
   }
 
-  /* ---------- configurator render ---------- */
   function locationSummary() {
     var t = state.locations;
     if (t.length===1 && t[0]==="all") return "Неважно";
@@ -883,7 +895,6 @@
     renderFilterCards();
   }
 
-  /* ---------- browsers ---------- */
   function emptyState(title, subtitle, err) {
     return '<div class="empty"><b>' + esc(title) + '</b>' + esc(subtitle) +
       (err ? '<span class="err">' + esc(err) + '</span>' : '') +
@@ -971,7 +982,6 @@
     entry.refresh(true);
   }
 
-  /* ---------- filter sheets ---------- */
   function openFilterSheet(f) {
     var multi = f.type === "sheet-multi";
     var entry = openSheet(f.label, (multi || f.options.length>8) ? "Введите название" : null,
@@ -1023,7 +1033,6 @@
     entry.refresh(true);
   }
 
-  /* ---------- preview & diagnostics ---------- */
   function adCardHtml(ad, i) {
     var img = ad.image
       ? '<img src="' + esc(ad.image) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=noimg>нет фото</div>\'">'
@@ -1040,7 +1049,10 @@
     entry.snapshot = snap;
     entry.load = function () {
       entry.list.innerHTML = '<div class="skel"><div class="a"></div><div class="b"><i></i><i></i></div></div>'.repeat(4);
-      fetch("/api/kufar?mode=preview&q=" + encodeURIComponent(buildQuery(snap)))
+      var params = buildApiParams(snap);
+      params.mode = "preview";
+      var qs = Object.keys(params).map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
+      fetch("/api/kufar?" + qs)
         .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
         .then(function (data) {
           if (!data || !data.ok) throw new Error((data && data.error) || "прокси не ответил");
@@ -1058,7 +1070,10 @@
     var entry = openSheet("Диагностика прокси", null, '<button class="apply" data-action="diag-retry">Повторить</button>');
     entry.load = function () {
       entry.list.innerHTML = '<div class="skel"><div class="b"><i></i><i></i></div></div>'.repeat(3);
-      fetch("/api/kufar?mode=diag&q=" + encodeURIComponent(buildQuery(state)))
+      var params = buildApiParams(state);
+      params.mode = "diag";
+      var qs = Object.keys(params).map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
+      fetch("/api/kufar?" + qs)
         .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status + " — прокси не задеплоен"); return r.json(); })
         .then(function (data) {
           if (!data || !data.tried) throw new Error("нет отчёта");
@@ -1073,7 +1088,6 @@
     entry.load();
   }
 
-  /* ---------- records manager ---------- */
   function recordById(id) { for (var i=0;i<records.length;i++) if (records[i].id===id) return records[i]; return null; }
   function visibleRecords() {
     var q = view.search.trim().toLowerCase();
@@ -1241,36 +1255,26 @@
       filters:filters, name:name
     };
   }
-  function saveSearch() {
-    var base = stateToRecord((state.query || (state.category && state.category.name) || "Все категории") + " · " + locationSummary());
-    var now = Date.now();
-    if (editingId) {
-      var rec = recordById(editingId);
-      if (rec) { Object.assign(rec, base, { updated:now }); }
-      editingId = null;
+  function startSearch() {
+    var btn = byId("start-button");
+    btn.disabled = true;
+    btn.textContent = "Отправляю…";
+    var payload = stateToRecord((state.query || (state.category && state.category.name) || "Все категории") + " · " + locationSummary());
+    payload.action = "start";
+    if (TG && TG.sendData) {
+      try {
+        TG.sendData(JSON.stringify(payload));
+        setTimeout(function () { TG.close(); }, 500);
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = "Начать поиск";
+        toast("Ошибка отправки");
+      }
     } else {
-      base.id = "s" + now.toString(36) + Math.floor(Math.random()*1e4).toString(36);
-      base.active = true; base.created = now; base.updated = now; base.lastCheck = null; base.newCount = 0; base.total = null;
-      records.unshift(base);
+      btn.disabled = false;
+      btn.textContent = "Начать поиск";
+      toast("Открывай из Telegram");
     }
-    markPending();
-    updateMain(); renderManager(); persist();
-    haptic("ok");
-    syncToBot(base.id);
-  }
-  function syncToBot(focusId) {
-    var payload = { action:"sync", searches:records, focus:focusId || null };
-    var json = JSON.stringify(payload);
-    if (TG && TG.initData) {
-      try { TG.sendData(json); pendingSync = 0; persistRecords(); TG.close(); return; } catch (e) {}
-    }
-    pendingSync = 0; persistRecords(); renderSyncButton();
-    var entry = openSheet("Синхронизация", null, '<button class="apply" data-action="copy-json">Скопировать JSON</button>');
-    window.__lastJson = json;
-    entry.list.innerHTML = '<div class="sumrow"><span class="k">Поисков</span><span class="v">' + records.length + '</span></div>' +
-      '<div class="sumrow"><span class="k">Активных</span><span class="v">' + records.filter(function (r) { return r.active; }).length + '</span></div>' +
-      '<pre class="json">' + esc(json) + '</pre>';
-    toast("Вне Telegram: JSON готов к отправке");
   }
   function deleteRecords(ids) {
     recordsUndo = clone(records);
@@ -1294,7 +1298,6 @@
     markPending(); renderManager(); haptic();
   }
 
-  /* ---------- drag reorder ---------- */
   var dragId = null;
   document.addEventListener("dragstart", function (ev) {
     var card = ev.target.closest && ev.target.closest(".rcard");
@@ -1330,7 +1333,6 @@
     markPending(); renderManager(); haptic();
   });
 
-  /* ---------- events ---------- */
   document.addEventListener("click", function (ev) {
     var target = ev.target.closest("[data-action]");
     if (!target) return;
@@ -1407,7 +1409,7 @@
         var t1 = target.closest(".toast"); if (t1) { t1.classList.add("bye"); setTimeout(function () { if (t1.parentNode) t1.parentNode.removeChild(t1); }, 320); }
         break;
       case "cancel-edit": editingId = null; updateMain(); haptic(); break;
-      case "save-search": saveSearch(); break;
+      case "start-search": startSearch(); break;
       case "recount-retry": recount(); haptic(); break;
       case "open-preview": openPreview(state); break;
       case "preview-retry": se = topEntry(); if (se && se.load) se.load(); break;
@@ -1477,7 +1479,6 @@
   });
   document.addEventListener("keydown", function (ev) { if (ev.key==="Escape" && stack.length) closeTop(); });
 
-  /* ---------- init ---------- */
   document.body.classList.toggle("demo", !(TG && TG.initData));
   applyTheme();
   ensureFilters();
