@@ -63,10 +63,9 @@ def searches_kb(uid):
     d=load_db(); rows=user_searches(d,uid)
     k=types.InlineKeyboardMarkup()
     ud=d["users"].get(str(uid),{})
-    selected=ud.get("selected_profile")
+    selected=ud.get("selected_profile_index")
     for i,r in enumerate(rows[:30]):
-        rid=str(r.get("id") or i)
-        mark="🟢 " if rid==str(selected) else "📁 "
+        mark="🟢 " if selected is not None and int(selected)==i else "📁 "
         k.add(types.InlineKeyboardButton(mark+str(r.get("name") or r.get("query") or "Профиль")[:38],callback_data=f"profile:{i}"),
               types.InlineKeyboardButton("▶",callback_data=f"run:{i}"),
               types.InlineKeyboardButton("✖",callback_data=f"del:{i}"))
@@ -282,11 +281,13 @@ def callbacks(c):
             selected=dict(rows[idx])
             if kind=="del":
                 removed=rows.pop(idx)
-                if str(ud.get("selected_profile"))==str(removed.get("id") or idx):
-                    ud["selected_profile"]=str(rows[0].get("id") or 0) if rows else None
+                if ud.get("selected_profile_index")==idx:
+                    ud["selected_profile_index"]=0 if rows else None
+                elif isinstance(ud.get("selected_profile_index"),int) and ud["selected_profile_index"]>idx:
+                    ud["selected_profile_index"]-=1
                 save_db(d); bot.answer_callback_query(c.id,"Профиль удалён")
             elif kind=="profile":
-                ud["selected_profile"]=str(selected.get("id") or idx); save_db(d)
+                ud["selected_profile_index"]=idx; save_db(d)
                 bot.answer_callback_query(c.id,"Профиль выбран")
                 bot.send_message(c.message.chat.id,"Выбран профиль: <b>"+telebot.formatting.escape_html(selected.get("name","Поиск"))+"</b>\nНажми ▶ рядом с ним для проверки.",reply_markup=searches_kb(c.from_user.id))
                 return
