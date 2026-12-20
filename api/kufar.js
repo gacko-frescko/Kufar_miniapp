@@ -1,6 +1,8 @@
-// Серверный прокси к публичному search-api Куфара.
-// Перебирает несколько вариантов запроса, пока один не ответит 200,
-// и отдаёт мини-аппу нормализованные total/ads плюс отчёт по попыткам.
+// api/kufar.js — серверный прокси к публичному search-api Куфара (ESM).
+// Перебирает варианты запроса, пока один не ответит 200; отдаёт total/ads и отчёт.
+// Ходит через node:https, поэтому не зависит от наличия global fetch в рантайме.
+import https from "node:https";
+
 const HEADERS = {
   "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36",
   Accept: "application/json",
@@ -9,10 +11,25 @@ const HEADERS = {
   Referer: "https://www.kufar.by/",
 };
 
+function getJson(url) {
+  return new Promise(function (resolve, reject) {
+    const req = https.get(url, { headers: HEADERS, timeout: 15000 }, function (res) {
+      let buf = "";
+      res.on("data", function (d) { buf += d; });
+      res.on("end", function () {
+        let json = null;
+        try { json = JSON.parse(buf); } catch (e) { json = null; }
+        resolve({ status: res.statusCode || 0, json: json });
+      });
+    });
+    req.on("timeout", function () { req.destroy(new Error("timeout 15s")); });
+    req.on("error", reject);
+  });
+}
+
 function candidates(query, size) {
   const base = { lang: "ru", size: String(size), query: query || " " };
   const hosts = [
-    "https://api.kufar.by/search-api/v2/search/rendered-paginated",
     "https://api.kufar.by/search-api/v2/search/rendered-paginated",
     "https://www.kufar.by/l/api/search-api/v2/search/rendered-paginated",
   ];
@@ -22,22 +39,22 @@ function candidates(query, size) {
     Object.assign({}, base, { sort: "lst.d", cursor: "*" }),
   ];
   const out = [];
-  hosts.forEach(function (host, hi) {
-    variants.forEach(function (params, vi) {
-      if (hi === 2 && vi === 2) return;
-      out.push({ url: host + "?" + new URLSearchParams(params), params: params });
+  hosts.forEach(function (host) {
+    variants.forEach(function (params) {
+      out.push(host + "?" + new URLSearchParams(params));
     });
   });
   return out;
 }
 
 async function tryFetch(url) {
-  const res = await fetch(url, { headers: HEADERS });
-  if (!res.ok) return { status: res.status, error: "HTTP " + res.status };
-  const data = await res.json();
-  const ads = data.ads || data.items || [];
-  const total = Number(data.total != null ? data.total : (data.pagination && data.pagination.total != null ? data.pagination.total : ads.length));
-  if (!isFinite(total)) return { status: res.status, error: "нет total в ответе" };
+  const r = await getJson(url);
+  if (r.status !== 200) return { status: r.status, error: "HTTP " + r.status };
+  if (!r.json) return { status: r.status, error: "ответ не JSON" };
+  const ads = r.json.ads || r.json.items || [];
+  const rawTotal = r.json.total != null ? r.json.total : (r.json.pagination && r.json.pagination.total != null ? r.json.pagination.total : ads.length);
+  const total = Number(rawTotal);
+  if (!isFinite(total)) return { status: r.status, error: "нет total в ответе" };
   return { status: 200, total: total, ads: ads };
 }
 
@@ -63,24 +80,31 @@ function normalizeAd(ad) {
 
 async function run(query, size) {
   const tried = [];
-  for (const c of candidates(query, size)) {
+  const urls = candidates(query, size);
+  for (let i = 0; i < urls.length; i++) {
     try {
-      const r = await tryFetch(c.url);
-      tried.push({ url: c.url, status: r.status, total: r.total, error: r.error });
+      const r = await tryFetch(urls[i]);
+      tried.push({ url: urls[i], status: r.status, total: r.total, error: r.error });
       if (r.status === 200) return { ok: true, total: r.total, ads: r.ads, tried: tried };
     } catch (err) {
-      tried.push({ url: c.url, status: 0, error: String((err && err.message) || err) });
+      tried.push({ url: urls[i], status: 0, error: String((err && err.message) || err) });
     }
   }
   return { ok: false, total: 0, ads: [], tried: tried };
 }
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=120");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   const q = (req.query && req.query.q ? String(req.query.q) : "").slice(0, 200);
   const mode = req.query && req.query.mode ? String(req.query.mode) : "count";
-  const result = await run(q, mode === "preview" ? 8 : 1);
+  let result;
+  try {
+    result = await run(q, mode === "preview" ? 8 : 1);
+  } catch (err) {
+    res.status(200).json({ ok: false, total: 0, ads: [], tried: [], error: String((err && err.message) || err) });
+    return;
+  }
   if (mode === "diag") {
     res.status(200).json({ ok: result.ok, tried: result.tried });
     return;
@@ -90,4 +114,4 @@ module.exports = async function handler(req, res) {
     return;
   }
   res.status(200).json({ ok: result.ok, total: result.total, error: result.ok ? undefined : "все попытки не удались" });
-};
+}
